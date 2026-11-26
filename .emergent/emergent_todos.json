@@ -1,0 +1,30 @@
+[
+  {
+    "content": "Backend: refactor quiz to per-group schema; new endpoints; remove /api/quiz/*; update members_of, draw, demo seeding",
+    "status": "completed"
+  },
+  {
+    "content": "Backend: add Quizmaster handling (leader has no quiz result, counts as Good); santas-list per group",
+    "status": "completed"
+  },
+  {
+    "content": "Frontend: remove /quiz page, nav link and Santa's quiz route; keep Santa's list inside group",
+    "status": "completed"
+  },
+  {
+    "content": "Frontend: QuizBuilder UI (3–10 questions, 2–4 answers, Nice/Meh/Naughty, pass-mark slider, examples, preview, publish, edit-until-first-submission)",
+    "status": "completed"
+  },
+  {
+    "content": "Frontend: TakeQuiz page routed as /groups/:id/quiz with ornament dots; result seal; one attempt only",
+    "status": "completed"
+  },
+  {
+    "content": "Frontend: GroupDetail updates — leader prompt, member CTA with leader name, Draw button \"Waiting for the quiz\"",
+    "status": "completed"
+  },
+  {
+    "content": "Call testing agent to verify the whole quiz builder flow",
+    "status": "completed"
+  }
+]
