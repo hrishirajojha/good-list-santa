@@ -116,7 +116,7 @@ export async function renderVerdictCard(v, siteUrl) {
   pctx.fillStyle = "#FFFFFF"; pctx.fillRect(0, 0, 24, 24);
   pctx.strokeStyle = "#C41E3A"; pctx.lineWidth = 8.5;
   for (const o of [-24, 0, 24]) { pctx.beginPath(); pctx.moveTo(o, 0); pctx.lineTo(o + 24, 24); pctx.stroke(); }
-  ctx.font = '700 190px "Last Christmas", Georgia, serif';
+  ctx.font = '700 190px "Averia Serif", Georgia, serif';
   ctx.fillStyle = ctx.createPattern(pc, "repeat");
   ctx.fillText(`${v.score}/10`, x0 - 4, y);
   ctx.lineWidth = 3; ctx.strokeStyle = "#8E1428";
@@ -136,7 +136,7 @@ export async function renderVerdictCard(v, siteUrl) {
   // headline — Last Christmas Bold 34px
   y += barH + 90;
   ctx.fillStyle = C.ink;
-  ctx.font = '700 34px "Last Christmas", Georgia, serif';
+  ctx.font = '700 34px "Last Christmas", "Averia Serif", Georgia, serif';
   for (const l of wrap(ctx, v.headline, maxW, 3)) { ctx.fillText(l, x0, y); y += 46; }
 
   // gift quote — Averia Serif italic
@@ -153,7 +153,7 @@ export async function renderVerdictCard(v, siteUrl) {
 
   // signature — Last Christmas Bold
   ctx.fillStyle = "#5A0B16";
-  ctx.font = '700 72px "Last Christmas", Georgia, serif';
+  ctx.font = '700 72px "Last Christmas", "Averia Serif", Georgia, serif';
   ctx.textAlign = "right";
   ctx.fillText("\u2014 Santa", cx + cw - 70, cy + ch - 60);
 

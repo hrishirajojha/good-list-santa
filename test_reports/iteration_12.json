@@ -1,0 +1,41 @@
+{
+  "summary": "Completed end-to-end verification of the gift unwrapping fix on /groups/:id/draw. The single canonical stage machine (wrapped → untying → tearing → revealed) is working correctly, and the CSS rules properly hide the reveal card until stage='revealed'. Tested on desktop (1440x900) and mobile (390x844) viewports.",
+  "backend_issues": {
+    "critical_bugs": [],
+    "flaky_endpoints": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "UnwrapGift dialog close button",
+        "issue": "Close button (✕) is being intercepted by the site header bar, making it unclickable. The header's z-index appears to be higher than the dialog's close button.",
+        "selector": "[data-testid='unwrap-close']",
+        "fix_priority": "MEDIUM",
+        "note": "This is a separate issue from the card visibility fix being tested. The dialog can still be closed by clicking outside or completing the flow."
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_tests": [
+    "First visit: stage='wrapped', card invisible (visibility:hidden, opacity:0), only 'Untie it for me' button visible, hint text correct",
+    "Untie click: stage transitions wrapped → untying → tearing, button becomes 'Tear it for me', card remains invisible",
+    "Tear click: stage becomes 'revealed', card becomes visible (visibility:visible, opacity:1), only 'Unwrap again' button visible",
+    "Reload: dialog opens with stage='revealed', card visible immediately, only 'Unwrap again' button present",
+    "Unwrap again: resets to stage='wrapped', card hides again (visibility:hidden, opacity:0), 'Untie it for me' button returns",
+    "Force-fresh URL (?unwrap=1): opens with stage='wrapped' even after already opened, card hidden",
+    "Mobile viewport (390x844): same behavior as desktop, no visual overlap or leak",
+    "Button label exclusivity: only one button type visible at any time across all stages",
+    "Paper canvas: painted correctly on both desktop and mobile, width matches gift element",
+    "Hint text accuracy: 'Pull the bow...' (wrapped), 'Now tear the paper open...' (tearing), 'Shh! Top secret.' (revealed)"
+  ],
+  "test_report_links": [],
+  "success_percentage": {
+    "frontend": "100%",
+    "integration": "100%"
+  },
+  "updated_files": [],
+  "action_item_for_main_agent": "Optional: Fix the close button z-index issue where the site header intercepts clicks on the unwrap dialog's close button. The unwrap fix itself is working perfectly.",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_test_itself": true
+}

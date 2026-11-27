@@ -188,7 +188,7 @@ export function Stocking({ member, index, isYou }) {
             <circle key={i} cx={19 + i * 9.6} cy="42" r="4.6" fill="#FBF4EA" />
           ))}
           <rect x="18" y="16" width="60" height="22" rx="6" fill="none" stroke="#3A0A12" strokeOpacity=".35" strokeDasharray="3 3" />
-          <text x="48" y="33" textAnchor="middle" fontFamily="Last Christmas, Georgia, serif" fontSize="17" fontWeight="700" letterSpacing="0" fill="#3A0A12">
+          <text x="48" y="33" textAnchor="middle" fontFamily="Last Christmas, Averia Serif, Georgia, serif" fontSize="17" fontWeight="700" letterSpacing="0" fill="#3A0A12">
             {member.initials}
           </text>
         </svg>

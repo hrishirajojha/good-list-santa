@@ -59,7 +59,7 @@ function TileArt({ kind }) {
           <text x="100" y="138" textAnchor="middle" fontFamily="Averia Serif, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">You{"’"}re</text>
           <text x="100" y="150" textAnchor="middle" fontFamily="Averia Serif, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">Santa for</text>
           <rect x="84" y="158" width="32" height="9" rx="2" fill="#3a0a12" />
-          <text x="100" y="190" textAnchor="middle" fontFamily="Last Christmas, Georgia, serif" fontWeight="700" fontSize="14" fill="#7a1020">Shh!</text>
+          <text x="100" y="190" textAnchor="middle" fontFamily="Last Christmas, Averia Serif, Georgia, serif" fontWeight="700" fontSize="14" fill="#7a1020">Shh!</text>
         </g></g>
         <g transform="translate(100 34)">
           <path d="M0 0 C-14 -22 -40 -18 -34 -2 C-30 8 -12 6 0 0 Z M0 0 C14 -22 40 -18 34 -2 C30 8 12 6 0 0 Z" fill="#fbf4ea" stroke="#7a1020" strokeWidth="3" />
@@ -89,8 +89,12 @@ function TileArt({ kind }) {
     return (
       <div className="t-envelope">
         <div className="t-env-back" />
-        <div className="t-letter">{"Santa’s verdict"}<span className="t-score">{"3/10"}</span><strong>{"Regifted, but with confidence."}</strong></div>
-        <div className="t-env-front"><span>{"— Santa"}</span></div>
+        <div className="t-letter" data-testid="verdict-tile-letter">
+          <span className="t-letter-label">Santa{"\u2019"}s verdict</span>
+          <span className="t-score num">3/10</span>
+          <strong className="t-headline">Regifted, but with confidence.</strong>
+        </div>
+        <div className="t-env-front"><span>{"\u2014 Santa"}</span></div>
         <div className="t-flap" />
       </div>
     );

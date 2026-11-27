@@ -171,10 +171,39 @@ export default function Intro({ onEnter }) {
         <img ref={endRef} className="intro-end-still" alt="" aria-hidden="true" data-testid="intro-end-still" />
         <div className="vignette" />
         <div className="title">
-          <h1 className="typed" ref={titleRef} data-testid="intro-title">
+          <h1 className="typed intro-title" ref={titleRef} data-testid="intro-title">
             <span className="sr-only">{TITLE}</span>
             {letters(TITLE)}
             <i className="caret" aria-hidden="true" />
+            <span className="intro-sparkles" aria-hidden="true">
+              {[
+                { l: "6%",   t: "-10%", s: 16, d: 2.4, dl: 0.0 },
+                { l: "22%",  t: "42%",  s: 12, d: 2.0, dl: 0.6 },
+                { l: "40%",  t: "-12%", s: 10, d: 2.8, dl: 1.1 },
+                { l: "52%",  t: "26%",  s: 14, d: 1.8, dl: 0.3 },
+                { l: "66%",  t: "58%",  s: 11, d: 2.6, dl: 1.4 },
+                { l: "78%",  t: "-8%",  s: 18, d: 3.2, dl: 0.9 },
+                { l: "90%",  t: "32%",  s: 12, d: 2.2, dl: 1.7 },
+                { l: "-2%",  t: "48%",  s: 10, d: 2.4, dl: 2.0 },
+              ].map((p, i) => (
+                <svg
+                  key={i}
+                  className="intro-sparkle"
+                  viewBox="0 0 24 24"
+                  style={{
+                    left: p.l,
+                    top: p.t,
+                    width: p.s,
+                    height: p.s,
+                    animationDuration: `${p.d}s`,
+                    animationDelay: `${p.dl}s`,
+                  }}
+                  aria-hidden="true"
+                >
+                  <path d="M12 0l1.8 8.2 8.2 1.8-8.2 1.8L12 24l-1.8-10.2L2 12l8.2-1.8z" />
+                </svg>
+              ))}
+            </span>
           </h1>
           <a className="enter xmas-btn" ref={enterRef} href="/home" onClick={handleEnter} data-testid="intro-enter-button">
             <span className="bulbs" aria-hidden="true" />

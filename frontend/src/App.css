@@ -25,8 +25,10 @@
   --cream-text: #FBF4EA;       /* main text on dark / photo backgrounds — AA on burgundy/pine */
   --card-pine: #1F4A33;        /* eyebrow labels on cream */
   --card-burgundy: #7A1020;    /* display titles on cream */
-  /* Two fonts only across the entire site. Georgia fallback carries the ₹ symbol. */
-  --font-heading: "Last Christmas", Georgia, serif;
+  /* Two fonts only across the entire site. Averia Serif sits between Last Christmas and
+     Georgia so that the digit-excluded Last Christmas falls back to Averia Serif (not
+     Georgia) for the characters it doesn't ship (digits, punctuation under PUA licence). */
+  --font-heading: "Last Christmas", "Averia Serif", Georgia, serif;
   --font-body: "Averia Serif", Georgia, "Noto Serif", serif;
   /* Legacy aliases — resolve to the two allowed families so older rules keep working */
   --font-display: var(--font-heading);
@@ -403,7 +405,56 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 .title { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; padding: 0 24px calc(max(10vh, 64px) + env(safe-area-inset-bottom, 0px)); text-align: center; pointer-events: none; }
 .title > h1 { align-self: center; }
-.title h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 9vw, 8.6rem); line-height: 1.1; letter-spacing: .01em; color: var(--cream-text); text-shadow: 0 0 40px rgba(232,182,76,.5), 0 4px 24px rgba(18,13,10,.7); }
+.title h1 { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: clamp(3rem, 9vw, 8.6rem); line-height: 1.1; letter-spacing: 0; color: var(--cream-text); }
+
+/* Intro final-screen gold shimmer on "Secret Santa" */
+.intro-title { position: relative; display: inline-block; isolation: isolate; }
+.intro-title span[data-l] {
+  background: linear-gradient(100deg, #8A5A14 0%, #E8B64C 16%, #FFF3C4 28%, #F5D27A 40%, #B8862C 55%, #FFE9A8 70%, #C9952F 85%, #8A5A14 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.55)) drop-shadow(0 0 22px rgba(255,214,120,0.45));
+  animation: goldShimmer 5s linear infinite;
+}
+@keyframes goldShimmer { from { background-position: 0% center; } to { background-position: 220% center; } }
+/* Soft dark glow behind the title so it stays legible over the brightest part of the lit tree */
+.intro-title::before {
+  content: ""; position: absolute; inset: -30% -8%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(20,8,5,0.45), transparent 70%);
+}
+
+/* Sparkles: 8 four-point gold stars that appear after the title has finished revealing */
+.intro-sparkles { position: absolute; inset: -14% -6%; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
+.title:has(.enter.show) .intro-sparkles { opacity: 1; }
+.intro-sparkle {
+  position: absolute; display: block;
+  fill: #FFF6D8;
+  filter: drop-shadow(0 0 6px #FFD36B);
+  opacity: 0;
+  animation-name: introTwinkle;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+@keyframes introTwinkle {
+  0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); }
+  50%      { opacity: 1; transform: scale(1)  rotate(45deg); }
+}
+
+/* Enter button label: gold gradient with a dark outline on the red button */
+.xmas-btn .label {
+  position: relative;
+  font: 700 calc(var(--w) * 0.18)/1 var(--font-heading);
+  letter-spacing: 0;
+  background: linear-gradient(100deg, #8A5A14 0%, #E8B64C 16%, #FFF3C4 28%, #F5D27A 40%, #B8862C 55%, #FFE9A8 70%, #C9952F 85%, #8A5A14 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.6px rgba(90,11,22,0.6);
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+  animation: goldShimmer 5s linear infinite;
+  text-shadow: none;
+}
 .typed span { display: inline-block; white-space: pre; opacity: 0; transform: translateY(.12em); transition: opacity .12s ease, transform .18s ease; }
 .typed span.on { opacity: 1; transform: none; }
 .caret { display: inline-block; width: .06em; height: .92em; margin-left: .04em; vertical-align: -.08em; background: var(--gold); border-radius: 2px; opacity: 0; }
@@ -418,8 +469,8 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .loader > div { display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--gold-soft); font-style: italic; font-size: 1.1rem; }
 .loader .bar { width: min(260px, 60vw); height: 2px; background: rgba(251,244,234,.15); border-radius: 2px; overflow: hidden; }
 .loader .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s ease; }
-.skip-intro { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 5; background: rgba(28, 15, 10, .55); color: var(--cream-text); padding: 6px 14px; border-radius: 999px; font: 400 .95rem var(--font-display); letter-spacing: .04em; text-decoration: none; border: 1px solid rgba(251, 244, 234, .3); backdrop-filter: blur(4px); transition: background-color .2s ease, border-color .2s ease; }
-.skip-intro:hover { background: rgba(28, 15, 10, .8); border-color: rgba(232, 182, 76, .7); }
+.skip-intro { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 5; background: rgba(28, 15, 10, .55); color: #F3D9A4; padding: 6px 14px; border-radius: 999px; font: 700 .95rem var(--font-body); letter-spacing: 0; text-decoration: none; border: 1px solid rgba(243, 217, 164, 0.6); backdrop-filter: blur(4px); transition: color .2s ease, background-color .2s ease, border-color .2s ease; }
+.skip-intro:hover { color: #FFE9A8; background: rgba(28, 15, 10, .8); border-color: rgba(255, 233, 168, 0.85); }
 .skip-intro:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 /* ================================================================ photo backgrounds (bokeh) + snow */
@@ -459,13 +510,22 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
   background: radial-gradient(ellipse at center, rgba(36,6,12,0.6), rgba(36,6,12,0) 70%);
 }
 
-/* ---------------------------------------------------------------- Knitted divider */
+/* ---------------------------------------------------------------- Knitted divider (edge-to-edge) */
 .knit-divider {
-  display: block; width: 100%; height: 84px;
+  display: block;
+  /* Break out of any max-width parent column so the band runs 100% of the viewport */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  height: 84px;
   background: var(--u-knit-band) repeat-x center / auto 84px;
   box-shadow: 0 -6px 12px rgba(0,0,0,0.35), 0 6px 12px rgba(0,0,0,0.35);
-  margin: 32px 0;
+  border-radius: 0;
+  margin-top: 32px; margin-bottom: 32px;
 }
+/* Prevent horizontal scrollbar from the viewport-width breakout */
+html, body, .photo-bg, .page { overflow-x: clip; }
+@supports not (overflow-x: clip) { html, body, .photo-bg, .page { overflow-x: hidden; } }
 .photo-bg .label-mono:not(:is(.lace, .parchment, [role="dialog"], [role="alertdialog"]) *),
 .photo-bg > .page-inner > h1,
 .photo-bg > .page-inner > h2,
@@ -583,6 +643,16 @@ b, strong { font-weight: 700; font-family: inherit; }
 .seal .txt span { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
 .candy-text { font-family: var(--font-heading); font-weight: 700; text-transform: none; letter-spacing: 0; background: repeating-linear-gradient(-45deg, #C41E3A 0 6px, #FFFFFF 6px 12px); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px #8E1428; text-shadow: none; }
 .seal .txt b.candy-text { filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); }
+
+/* Numbers / scores / counts / years / budgets / step indicators always use Averia Serif 700.
+ * Even with unicode-range on Last Christmas, this adds a safety net and sets weight. */
+.num, .ss-num, .score-num,
+.step-indicator, .count, .year, .budget, .quiz-stepper {
+  font-family: var(--font-body) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
 /* Page-title cap for long names: clamp(2.6rem, 5.5vw, 4.2rem), Last Christmas Bold, two-line max */
 .page-inner h1 .font-script, .welcome-head h1 .font-script { font-family: var(--font-heading); font-weight: 700; font-size: clamp(2.6rem, 5.5vw, 4.2rem); letter-spacing: 0; line-height: 1.1; text-transform: none; }
 /* Small sibling under H1 titles on dark photo pages: Averia Serif italic 20px in gold-soft */
@@ -648,13 +718,14 @@ b, strong { font-weight: 700; font-family: inherit; }
 @keyframes feat-line { 0% { opacity: 0; transform: translateY(4px); } 6%, 80% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; } }
 
 /* 3 · Get the verdict: envelope + letter */
-.t-envelope { position: relative; width: 66%; aspect-ratio: 4 / 3; margin-top: 18%; perspective: 800px; }
+.t-envelope { position: relative; width: 72%; aspect-ratio: 4 / 3.5; margin-top: 12%; perspective: 800px; }
 .t-envelope .t-env-back { position: absolute; inset: 0; background: #f2c6d0; border-radius: 6px; }
-.t-envelope .t-letter { position: absolute; left: 8%; right: 8%; top: 8%; height: 86%; padding: 10px 12px; background: var(--paper); color: var(--ink); border-radius: 3px; font: .68rem/1.35 var(--serif); text-align: center; box-shadow: 0 -4px 10px rgba(0,0,0,.12); animation: feat-rise 7s cubic-bezier(.3,.7,.3,1) infinite; z-index: 1; }
-.t-envelope .t-letter .t-score { display: block; margin: 2px 0; font: 400 1.9rem/1 var(--font-display); color: var(--red); }
-.t-envelope .t-letter strong { display: block; font-size: .78rem; }
+.t-envelope .t-letter { position: absolute; left: 4%; right: 4%; top: -8%; height: 108%; padding: 10px 6px; background: var(--paper); color: var(--ink); border-radius: 3px; font: 400 11px/1.25 var(--font-body); text-align: center; box-shadow: 0 -4px 10px rgba(0,0,0,.12); animation: feat-rise 7s cubic-bezier(.3,.7,.3,1) infinite; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; overflow: hidden; }
+.t-envelope .t-letter .t-letter-label { display: block; font: italic 400 11px/1.1 var(--font-body); color: #7A1020; }
+.t-envelope .t-letter .t-score { display: block; font: 700 26px/1 var(--font-body); color: #C41E3A; letter-spacing: 0; font-variant-numeric: lining-nums tabular-nums; }
+.t-envelope .t-letter .t-headline { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font: 700 11px/1.22 var(--font-body); color: #3A0A12; padding: 0 2px; margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; hyphens: auto; word-break: normal; overflow-wrap: break-word; }
 .t-envelope .t-env-front { position: absolute; inset: 0; background: #f7d4dc; border-radius: 6px; clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); z-index: 2; box-shadow: inset 0 -6px 0 rgba(122,16,32,.08); }
-.t-envelope .t-env-front span { position: absolute; right: 10%; bottom: 12%; font: italic 700 .95rem var(--font-display); color: var(--red); transform: rotate(-6deg); }
+.t-envelope .t-env-front span { position: absolute; right: 10%; bottom: 12%; font: italic 700 .95rem var(--font-heading); color: var(--red); transform: rotate(-6deg); }
 .t-envelope .t-flap { position: absolute; left: 0; right: 0; top: 0; height: 60%; background: #eeb8c5; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; animation: feat-flap 7s ease infinite; z-index: 3; }
 @keyframes feat-flap { 0%, 8% { transform: rotateX(0); z-index: 3; } 24% { transform: rotateX(180deg); z-index: 0; } 82% { transform: rotateX(180deg); z-index: 0; } 96%, 100% { transform: rotateX(0); z-index: 3; } }
 @keyframes feat-rise { 0%, 22% { transform: translateY(0); } 42%, 74% { transform: translateY(-62%); } 86%, 100% { transform: translateY(0); } }
@@ -705,12 +776,11 @@ b, strong { font-weight: 700; font-family: inherit; }
 .xmas-btn .bulbs::after { content: ""; inset: -4px; border-color: #fff1c4; opacity: 0; animation: xmas-twinkle 1.6s steps(1) .8s infinite; }
 @keyframes xmas-twinkle { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .55; } }
 
-.xmas-btn .label { position: relative; font: 700 calc(var(--w) * 0.18)/1 var(--font-heading); letter-spacing: 0; color: #FFFFFF; text-shadow: 0 2px 0 var(--wine-xb), 0 0 14px rgba(255,214,140,0.45); }
 .xmas-btn .snowcap { position: absolute; left: -6px; right: -6px; top: calc(var(--w) * -0.055); height: calc(var(--w) * 0.12); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(90,11,22,0.35)); }
 .xmas-btn .star { position: absolute; width: calc(var(--w) * 0.05); fill: var(--bulb); filter: drop-shadow(0 0 3px var(--bulb-glow)); }
 
 @media (max-width: 560px) { .xmas-btn { --w: 180px; } }
-@media (prefers-reduced-motion: reduce) { .xmas-btn, .xmas-btn .bulbs, .xmas-btn .bulbs::after { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .xmas-btn, .xmas-btn .bulbs, .xmas-btn .bulbs::after { animation: none; transition: none; } .xmas-btn .label { animation: none; background-position: 0% center; } .intro-title span[data-l] { animation: none; background-position: 0% center; } .intro-sparkle { animation: none; opacity: 1; } .intro-sparkles .intro-sparkle:nth-child(n+4) { display: none; } }
 
 /* ---------------------------------------------------------------- House scene (Draw page) */
 .house-page { padding-top: 24px; padding-bottom: 48px; }
@@ -750,6 +820,10 @@ b, strong { font-weight: 700; font-family: inherit; }
 .unwrap .gift { position: relative; width: min(84vw, 360px); aspect-ratio: 1; touch-action: none; }
 .unwrap .gift.done { aspect-ratio: auto; height: auto; min-height: min(84vw, 360px); width: min(84vw, 360px); }
 .unwrap .card { position: absolute; inset: 0; z-index: 0; border-radius: 10px; padding: 34px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: var(--ink); background: radial-gradient(circle, rgba(201,149,47,0.16) 0 1.6px, transparent 2px) 0 0 / 26px 26px, radial-gradient(circle at 50% 30%, #fffdf6, #f3e4c6); box-shadow: inset 0 0 0 8px #fbf4ea, inset 0 0 0 10px #c9952f, inset 0 0 0 13px #fbf4ea, inset 0 0 0 14px #c9952f, 0 24px 50px rgba(0,0,0,0.45); }
+/* Guarantee: the reveal card is invisible until the gift reaches the "revealed" stage,
+ * even if the paper canvas hasn't finished painting yet. */
+.unwrap .gift .card { visibility: hidden; opacity: 0; }
+.unwrap .gift.revealed .card, .unwrap .gift.done .card { visibility: visible; opacity: 1; transition: opacity .35s ease .15s; }
 .unwrap .gift.done .card { position: relative; inset: auto; min-height: min(84vw, 360px); padding: 40px 28px 32px; gap: 12px; }
 .unwrap .gift.done canvas.layer, .unwrap .gift.done .rib, .unwrap .gift.done .lid, .unwrap .gift.done .bowsvg, .unwrap .gift.done .flap { display: none !important; }
 .unwrap .card .pre { font: italic 18px/1.3 var(--serif); color: #5A2A30 !important; margin: 0; }
@@ -913,7 +987,7 @@ html.house-no-scroll, html.house-no-scroll body { overflow: hidden; height: 100%
 .stocking-tag { color: var(--gold-soft); }
 
 /* Intro-skip button already solid */
-.skip-intro { color: var(--cream-text); }
+.skip-intro { color: #F3D9A4; }
 
 /* Table rows / list rows */
 .list-row { color: var(--ink); }

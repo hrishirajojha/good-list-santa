@@ -1,11 +1,22 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SantaMood } from "@/components/Decor";
 import { cleanHeading } from "@/lib/text";
 
 /**
- * Ported from the updated secret-santa-house.html.
- * The paper is painted at mount so the card is never visible until it has been torn.
- * resetGift() mirrors the uploaded function exactly.
+ * Gift-unwrap experience with a single canonical stage machine.
+ *
+ * Stage transitions:
+ *   wrapped → untying → tearing → revealed
+ * Every visible piece (gift CSS classes, hint text, which button shows and its label,
+ * whether the card is visible) is derived from `stage`.
+ *
+ * The paper canvas is painted lazily: we keep requesting animation frames until the
+ * gift element has a non-zero width, then draw. On resize while the gift is still
+ * being unwrapped (wrapped or tearing), we rebuild the paper so it keeps covering
+ * the card at the new size.
+ *
+ * ?unwrap=1 in the URL forces a fresh wrapped state regardless of alreadyOpened,
+ * for testing and filming.
  */
 export default function UnwrapGift({ open, onClose, match, group, onOpened, alreadyOpened: initialAlreadyOpened, groupId }) {
   const unwrapRef = useRef(null);
@@ -14,14 +25,41 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
   const paperRef = useRef(null);
   const rimRef = useRef(null);
   const lidRef = useRef(null);
-  const [hint, setHint] = useState("Pull the bow to untie the ribbon.");
-  const [stage, setStage] = useState(initialAlreadyOpened ? "done" : "ribbon");
-  const [resetKey, setResetKey] = useState(0);
   const apiRef = useRef({});
+
+  // ---- Single source of truth: stage ---------------------------------------
+  const forceFresh = useMemo(() => {
+    if (typeof window === "undefined") return false;
+    try { return new URLSearchParams(window.location.search).get("unwrap") === "1"; } catch { return false; }
+  }, []);
+  const initialStage = forceFresh ? "wrapped" : (initialAlreadyOpened ? "revealed" : "wrapped");
+  const [stage, setStage] = useState(initialStage);
+  const [resetKey, setResetKey] = useState(0);
   const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Hint text derived from stage
+  const hint = (
+    stage === "wrapped" ? "Pull the bow to untie the ribbon." :
+    stage === "untying" ? "Hold tight\u2026" :
+    stage === "tearing" ? "Now tear the paper open. Drag across it." :
+    "Shh! Top secret."
+  );
+
+  // Focus the dialog when it opens
   useEffect(() => { if (!open) return; const t = setTimeout(() => unwrapRef.current && unwrapRef.current.focus({ preventScroll: true }), 50); return () => clearTimeout(t); }, [open]);
 
+  // Keep a CSS class on .gift that matches the stage so existing CSS keeps working.
+  // Legacy class names (.untied, .done) are maintained alongside the new .wrapped/.tearing/.revealed.
+  useEffect(() => {
+    const gift = giftRef.current;
+    if (!gift) return;
+    gift.classList.remove("wrapped", "untying", "tearing", "revealed", "untied", "done");
+    gift.classList.add(stage);
+    if (stage === "tearing" || stage === "revealed") gift.classList.add("untied");
+    if (stage === "revealed") gift.classList.add("done");
+  }, [stage, open, resetKey]);
+
+  // ---- Main effect: interaction, canvas, animations ------------------------
   useEffect(() => {
     if (!open) return;
     const C = { x: 180, y: 6 }, T0 = { x: 58, y: 92 };
@@ -29,8 +67,11 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
     if (!gift || !bowsvg) return;
     const bowG = bowsvg.querySelector("#bowG");
     const el = (id) => bowsvg.querySelector("#" + id);
-    let P = 0, drag = null, pull = { x: 0, y: 0 }, anim = null, alive = true, stageLocal = "ribbon", tearing = false, last = null, holes = 0, flaps = 0;
+    let P = 0, drag = null, pull = { x: 0, y: 0 }, anim = null, alive = true;
+    let stageLocal = initialStage;
+    let tearing = false, last = null, holes = 0, flaps = 0;
     let pctx, rctx, bigM, smallM, pattern, W = 0, H = 0, dpr = 1;
+    let paperReady = false;
 
     // ---------- bow drawing ----------
     const ribbonPath = (x1, y1, x2, y2, sag) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + sag; return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
@@ -56,61 +97,90 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
     const tween = (from, to, ms, ease, onDone) => { cancelAnimationFrame(anim); const t0 = performance.now(); const step = (now) => { if (!alive) return; const t = Math.min(1, (now - t0) / ms), e = ease(t); P = from.p + (to.p - from.p) * e; pull = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e }; drawBow(P, pull); if (t < 1) anim = requestAnimationFrame(step); else if (onDone) onDone(); }; anim = requestAnimationFrame(step); };
     const puffs = () => { if (reduce) return; for (let i = 0; i < 18; i++) { const d = document.createElement("span"), a = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 60; d.className = "puff"; d.style.left = "50%"; d.style.top = "50%"; d.style.background = i % 2 ? "#f5d98a" : "#fff4d6"; d.style.setProperty("--tx", (Math.cos(a) * dist).toFixed(0) + "px"); d.style.setProperty("--ty", (Math.sin(a) * dist).toFixed(0) + "px"); gift.append(d); setTimeout(() => d.remove(), 900); } };
 
-    // ---------- paper setup ----------
+    // ---------- paper setup (lazy, retries until layout settles) ----------
     const img = new Image(); img.src = "/patterns/harlequin-berry.png"; img.crossOrigin = "anonymous";
     if (lidRef.current) lidRef.current.style.backgroundImage = "linear-gradient(rgba(0,0,0,.12), rgba(0,0,0,.12)), url('/patterns/harlequin-berry.png')";
-    const render = () => { if (!pctx) return; pctx.globalCompositeOperation = "source-over"; pctx.clearRect(0, 0, W, H); pctx.fillStyle = pattern; pctx.fillRect(0, 0, W, H); pctx.fillStyle = "rgba(0,0,0,0.06)"; pctx.fillRect(0, 0, W, H); pctx.globalCompositeOperation = "destination-out"; pctx.drawImage(bigM, 0, 0); rctx.globalCompositeOperation = "source-over"; rctx.clearRect(0, 0, W, H); const g = rctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#ece3d6"); rctx.fillStyle = g; rctx.fillRect(0, 0, W, H); rctx.globalCompositeOperation = "destination-in"; rctx.drawImage(bigM, 0, 0); rctx.globalCompositeOperation = "destination-out"; rctx.drawImage(smallM, 0, 0); };
+
+    const render = () => {
+      if (!pctx || !W || !H) return;
+      pctx.globalCompositeOperation = "source-over"; pctx.clearRect(0, 0, W, H);
+      if (pattern) { pctx.fillStyle = pattern; pctx.fillRect(0, 0, W, H); }
+      pctx.fillStyle = "rgba(0,0,0,0.06)"; pctx.fillRect(0, 0, W, H);
+      pctx.globalCompositeOperation = "destination-out"; pctx.drawImage(bigM, 0, 0);
+      rctx.globalCompositeOperation = "source-over"; rctx.clearRect(0, 0, W, H);
+      const g = rctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#ece3d6");
+      rctx.fillStyle = g; rctx.fillRect(0, 0, W, H);
+      rctx.globalCompositeOperation = "destination-in"; rctx.drawImage(bigM, 0, 0);
+      rctx.globalCompositeOperation = "destination-out"; rctx.drawImage(smallM, 0, 0);
+    };
     const jag = (ctx, x, y, r, seed) => { ctx.beginPath(); const n = 14; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, k = 0.72 + 0.4 * Math.abs(Math.sin(seed * 12.9 + i * 7.3)); const px = x + Math.cos(a) * r * k, py = y + Math.sin(a) * r * k; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.closePath(); ctx.fill(); };
     const addFlap = (x, y, r) => { const a = Math.random() * Math.PI * 2, f = document.createElement("div"); const size = 26 + Math.random() * 22; f.className = "flap"; f.style.width = f.style.height = size + "px"; f.style.left = (x + Math.cos(a) * r * 1.05 - size / 2) + "px"; f.style.top = (y + Math.sin(a) * r * 1.05 - size / 2) + "px"; f.style.background = "url('/patterns/harlequin-berry.png') " + Math.round(Math.random() * 200) + "px " + Math.round(Math.random() * 200) + "px / 140px auto"; const pts = Array.from({ length: 7 }, (_, i) => { const t = (i / 7) * Math.PI * 2, k = 0.6 + Math.random() * 0.4; return (50 + Math.cos(t) * 50 * k).toFixed(0) + "% " + (50 + Math.sin(t) * 50 * k).toFixed(0) + "%"; }); f.style.clipPath = "polygon(" + pts.join(",") + ")"; f.style.transform = "rotate(" + (a * 57.3 + 90) + "deg) perspective(120px) rotateX(" + (35 + Math.random() * 30) + "deg)"; gift.append(f); flaps++; };
-    const hole = (x, y) => { const r = (24 + Math.random() * 18) * dpr, s = Math.random() * 100; jag(bigM.getContext("2d"), x, y, r * 1.28, s); jag(smallM.getContext("2d"), x, y, r, s + 3); holes++; if (flaps < 34 && Math.random() < 0.4) addFlap(x / dpr, y / dpr, r / dpr); };
+    const hole = (x, y) => { if (!bigM || !smallM) return; const r = (24 + Math.random() * 18) * dpr, s = Math.random() * 100; jag(bigM.getContext("2d"), x, y, r * 1.28, s); jag(smallM.getContext("2d"), x, y, r, s + 3); holes++; if (flaps < 34 && Math.random() < 0.4) addFlap(x / dpr, y / dpr, r / dpr); };
     const cleared = () => { if (!smallM) return 0; const d = smallM.getContext("2d").getImageData(0, 0, W, H).data; let on = 0, n = 0; for (let i = 3; i < d.length; i += 4 * 97) { n++; if (d[i] > 0) on++; } return on / n; };
+
+    // Try to paint the paper. If the gift has not been laid out yet (width 0),
+    // schedule another frame and try again. Returns true once set up.
     const setupPaper = () => {
       const r = gift.getBoundingClientRect();
-      dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
+      if (r.width < 4 || r.height < 4) {
+        // Not laid out yet — try again next frame.
+        requestAnimationFrame(setupPaper);
+        return false;
+      }
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
       const paper = paperRef.current, rim = rimRef.current;
-      if (!paper || !rim) return;
+      if (!paper || !rim) return false;
       for (const c of [paper, rim]) { c.width = W; c.height = H; }
       pctx = paper.getContext("2d"); rctx = rim.getContext("2d");
       bigM = document.createElement("canvas"); smallM = document.createElement("canvas");
       bigM.width = smallM.width = W; bigM.height = smallM.height = H;
-      const draw = () => { pattern = pctx.createPattern(img, "repeat"); if (pattern && pattern.setTransform) pattern.setTransform(new DOMMatrix().scale(dpr * 0.55)); render(); };
-      img.complete ? draw() : (img.onload = draw);
+      const draw = () => {
+        try { pattern = pctx.createPattern(img, "repeat"); if (pattern && pattern.setTransform) pattern.setTransform(new DOMMatrix().scale(dpr * 0.55)); } catch { pattern = null; }
+        render();
+        paperReady = true;
+      };
+      if (img.complete && img.naturalWidth > 0) draw();
+      else { img.onload = draw; img.onerror = () => { pattern = null; render(); paperReady = true; }; }
+      return true;
     };
-    const starterTear = () => { if (!pctx) setupPaper(); const cx = W * 0.5, cy = H * 0.52; for (let i = 0; i < 3; i++) hole(cx + (Math.random() - 0.5) * 30 * dpr, cy + (Math.random() - 0.5) * 30 * dpr); render(); };
+    const starterTear = () => { if (!paperReady) setupPaper(); const cx = W * 0.5, cy = H * 0.52; for (let i = 0; i < 3; i++) hole(cx + (Math.random() - 0.5) * 30 * dpr, cy + (Math.random() - 0.5) * 30 * dpr); render(); };
 
-    // ---------- confetti and finish ----------
+    // ---------- confetti + finish ----------
     const confetti = () => { if (reduce) return; const cols = ["#e8b64c", "#c41e3a", "#fbf4ea", "#2f6b45", "#f4c9d1"]; const host = unwrapRef.current; for (let i = 0; i < 90; i++) { const c = document.createElement("span"), a = Math.random() * Math.PI * 2, d = 160 + Math.random() * 320; c.className = "confetti"; c.style.background = cols[i % cols.length]; c.style.borderRadius = i % 3 ? "2px" : "50%"; c.style.setProperty("--tx", (Math.cos(a) * d).toFixed(0) + "px"); c.style.setProperty("--ty", (Math.sin(a) * d + 260).toFixed(0) + "px"); c.style.setProperty("--r", (Math.random() * 720 - 360).toFixed(0) + "deg"); c.style.animationDelay = (Math.random() * 0.15).toFixed(2) + "s"; host.append(c); setTimeout(() => c.remove(), 1900); } };
-    const finish = () => { if (stageLocal === "done") return; stageLocal = "done"; setStage("done"); gift.classList.add("done"); confetti(); setHint("Shh! Top secret."); onOpened && onOpened(); };
+    const reveal = () => { if (stageLocal === "revealed") return; stageLocal = "revealed"; setStage("revealed"); confetti(); onOpened && onOpened(); };
 
-    // ---------- untie (ribbon → paper) ----------
+    // ---------- untie (wrapped → tearing) ----------
     const untie = () => {
-      if (stageLocal !== "ribbon") return;
+      if (stageLocal !== "wrapped") return;
       stageLocal = "untying"; setStage("untying");
-      const finishUntie = () => { puffs(); gift.classList.add("untied"); setHint("Now tear the paper open. Drag across it."); setTimeout(() => { if (!alive) return; stageLocal = "paper"; setStage("paper"); starterTear(); }, reduce ? 0 : 900); };
+      const finishUntie = () => { puffs(); setTimeout(() => { if (!alive) return; stageLocal = "tearing"; setStage("tearing"); starterTear(); }, reduce ? 0 : 900); };
       if (reduce) { drawBow(1, pull); finishUntie(); return; }
       const len = Math.hypot(pull.x, pull.y) || 1; const dir = { x: (pull.x || 60) / len, y: (pull.y || 80) / len };
       tween({ p: P, x: pull.x, y: pull.y }, { p: 1, x: pull.x + dir.x * 70, y: pull.y + dir.y * 70 }, 260, easeOut, finishUntie);
     };
-    const finishPaper = () => { if (stageLocal !== "paper") return; if (reduce) { finish(); return; } let i = 0; const total = 60; const step = () => { if (!alive) return; const t = i / total, a = t * Math.PI * 7, rr = (0.08 + 0.36 * t) * W; hole(W / 2 + Math.cos(a) * rr, H / 2 + Math.sin(a) * rr); render(); if (++i < total) requestAnimationFrame(step); else finish(); }; step(); };
+    const finishPaper = () => { if (stageLocal !== "tearing") return; if (reduce) { reveal(); return; } let i = 0; const total = 60; const step = () => { if (!alive) return; const t = i / total, a = t * Math.PI * 7, rr = (0.08 + 0.36 * t) * W; hole(W / 2 + Math.cos(a) * rr, H / 2 + Math.sin(a) * rr); render(); if (++i < total) requestAnimationFrame(step); else reveal(); }; step(); };
 
-    // ---------- resetGift (ported verbatim, plus .confetti sweep) ----------
+    // ---------- resetGift: restart everything from "wrapped" ----------
     const resetGift = () => {
       cancelAnimationFrame(anim);
-      stageLocal = "ribbon"; P = 0; pull = { x: 0, y: 0 }; drag = null; tearing = false;
-      gift.classList.remove("untied", "done");
+      stageLocal = "wrapped"; P = 0; pull = { x: 0, y: 0 }; drag = null; tearing = false;
+      // Scrub DOM additions and restart animations
       gift.querySelectorAll(".flap, .puff").forEach((n) => n.remove());
       unwrapRef.current && unwrapRef.current.querySelectorAll(".confetti").forEach((n) => n.remove());
       gift.querySelectorAll(".rib, .lid, #bowG").forEach((n) => { n.style.animation = "none"; void n.getBoundingClientRect(); n.style.animation = ""; });
       holes = 0; flaps = 0;
-      setupPaper();
+      paperReady = false;
+      // Clear any prior paper pixels while we wait for layout
+      try { if (paperRef.current) paperRef.current.getContext("2d").clearRect(0, 0, paperRef.current.width, paperRef.current.height); } catch {}
+      try { if (rimRef.current) rimRef.current.getContext("2d").clearRect(0, 0, rimRef.current.width, rimRef.current.height); } catch {}
       drawBow(0, pull);
-      setStage("ribbon");
-      setHint("Pull the bow to untie the ribbon.");
-      requestAnimationFrame(idle);
+      setStage("wrapped");
+      requestAnimationFrame(() => { setupPaper(); requestAnimationFrame(idle); });
     };
 
     // ---------- interaction ----------
-    const onDown = (e) => { if (stageLocal !== "ribbon") return; cancelAnimationFrame(anim); const u = toUnits(e); drag = { x: u.x - pull.x, y: u.y - pull.y }; bowsvg.classList.add("dragging"); try { bowG.setPointerCapture(e.pointerId); } catch {} };
+    const onDown = (e) => { if (stageLocal !== "wrapped") return; cancelAnimationFrame(anim); const u = toUnits(e); drag = { x: u.x - pull.x, y: u.y - pull.y }; bowsvg.classList.add("dragging"); try { bowG.setPointerCapture(e.pointerId); } catch {} };
     const onMove = (e) => { if (!drag) return; const u = toUnits(e); let vx = u.x - drag.x, vy = u.y - drag.y; const L = Math.hypot(vx, vy), max = 190; if (L > max) { vx *= max / L; vy *= max / L; } pull = { x: vx, y: vy }; P = Math.min(1, Math.hypot(vx, vy) / 160); drawBow(P, pull); };
     const release = () => { if (!drag) return; drag = null; bowsvg.classList.remove("dragging"); if (P >= 0.6) untie(); else tween({ p: P, x: pull.x, y: pull.y }, { p: 0, x: 0, y: 0 }, 420, easeBack); };
     const onKey = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); untie(); } };
@@ -120,105 +190,99 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
     bowG.addEventListener("pointercancel", release);
     bowG.addEventListener("keydown", onKey);
     const localPt = (e) => { const r = paperRef.current.getBoundingClientRect(); return { x: (e.clientX - r.left) * dpr, y: (e.clientY - r.top) * dpr }; };
-    const pdown = (e) => { if (stageLocal !== "paper" || bowsvg.contains(e.target)) return; tearing = true; last = localPt(e); try { gift.setPointerCapture(e.pointerId); } catch {} hole(last.x, last.y); render(); };
-    const pmove = (e) => { if (!tearing) return; const p = localPt(e), d = Math.hypot(p.x - last.x, p.y - last.y), step = 14 * dpr; for (let t = step; t <= d; t += step) hole(last.x + (p.x - last.x) * t / d, last.y + (p.y - last.y) * t / d); if (d >= step) { last = p; render(); if (holes % 6 === 0 && cleared() > 0.5) finish(); } };
-    const pup = () => { tearing = false; if (stageLocal === "paper" && cleared() > 0.5) finish(); };
+    const pdown = (e) => { if (stageLocal !== "tearing" || bowsvg.contains(e.target)) return; tearing = true; last = localPt(e); try { gift.setPointerCapture(e.pointerId); } catch {} hole(last.x, last.y); render(); };
+    const pmove = (e) => { if (!tearing) return; const p = localPt(e), d = Math.hypot(p.x - last.x, p.y - last.y), step = 14 * dpr; for (let t = step; t <= d; t += step) hole(last.x + (p.x - last.x) * t / d, last.y + (p.y - last.y) * t / d); if (d >= step) { last = p; render(); if (holes % 6 === 0 && cleared() > 0.5) reveal(); } };
+    const pup = () => { tearing = false; if (stageLocal === "tearing" && cleared() > 0.5) reveal(); };
     gift.addEventListener("pointerdown", pdown);
     gift.addEventListener("pointermove", pmove);
     gift.addEventListener("pointerup", pup);
 
-    // idle tug + paper paint at mount so card stays hidden
-    const idle = (now) => { if (!alive) return; if (stageLocal === "ribbon" && !drag && !reduce && P === 0) { const t = now / 1000, tug = Math.max(0, Math.sin(t * 2.4)); drawBow(0.05 * tug, { x: 6 * tug, y: 10 * tug }); } if (stageLocal === "ribbon") requestAnimationFrame(idle); };
+    const idle = (now) => { if (!alive) return; if (stageLocal === "wrapped" && !drag && !reduce && P === 0) { const t = now / 1000, tug = Math.max(0, Math.sin(t * 2.4)); drawBow(0.05 * tug, { x: 6 * tug, y: 10 * tug }); } if (stageLocal === "wrapped") requestAnimationFrame(idle); };
 
-    // If already opened on open, start at done; otherwise ensure paper is painted so the card is hidden.
-    if (initialAlreadyOpened && resetKey === 0) {
-      stageLocal = "done";
-      gift.classList.add("untied", "done");
+    // Repaint paper on resize while the gift is still wrapped or being torn.
+    let resizeTimer = null;
+    const onResize = () => {
+      if (stageLocal !== "wrapped" && stageLocal !== "tearing") return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (!alive) return; paperReady = false; setupPaper(); }, 120);
+    };
+    window.addEventListener("resize", onResize);
+
+    // Initial setup: either show the card instantly (already opened, no force fresh)
+    // or paint the paper after layout settles so the gift stays wrapped.
+    if (stageLocal === "revealed") {
+      // nothing to animate; card is already visible via CSS
     } else {
       drawBow(0, pull);
-      setupPaper();
-      requestAnimationFrame(idle);
+      // Defer setupPaper until after layout; setupPaper re-schedules itself if width is 0.
+      requestAnimationFrame(() => {
+        setupPaper();
+        requestAnimationFrame(idle);
+      });
     }
     apiRef.current = { untie, finishPaper, resetGift };
 
-    return () => { alive = false; cancelAnimationFrame(anim); bowG.removeEventListener("pointerdown", onDown); bowG.removeEventListener("pointermove", onMove); bowG.removeEventListener("pointerup", release); bowG.removeEventListener("pointercancel", release); bowG.removeEventListener("keydown", onKey); gift.removeEventListener("pointerdown", pdown); gift.removeEventListener("pointermove", pmove); gift.removeEventListener("pointerup", pup); };
+    return () => {
+      alive = false;
+      cancelAnimationFrame(anim);
+      window.removeEventListener("resize", onResize);
+      clearTimeout(resizeTimer);
+      bowG.removeEventListener("pointerdown", onDown);
+      bowG.removeEventListener("pointermove", onMove);
+      bowG.removeEventListener("pointerup", release);
+      bowG.removeEventListener("pointercancel", release);
+      bowG.removeEventListener("keydown", onKey);
+      gift.removeEventListener("pointerdown", pdown);
+      gift.removeEventListener("pointermove", pmove);
+      gift.removeEventListener("pointerup", pup);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, resetKey]);
 
-  const onAssist = () => { const a = apiRef.current; if (stage === "ribbon" && a.untie) a.untie(); else if (stage === "paper" && a.finishPaper) a.finishPaper(); };
-  const onUnwrapAgain = () => { const a = apiRef.current; if (a.resetGift) a.resetGift(); else { setStage("ribbon"); setHint("Pull the bow to untie the ribbon."); } setResetKey((k) => k + 1); };
+  const onAssist = () => { const a = apiRef.current; if (stage === "wrapped" && a.untie) a.untie(); else if (stage === "tearing" && a.finishPaper) a.finishPaper(); };
+  const onUnwrapAgain = () => { const a = apiRef.current; if (a.resetGift) a.resetGift(); setResetKey((k) => k + 1); };
 
   if (!open) return null;
   const m = match, good = m && m.status === "good";
   const firstName = cleanHeading((m?.name || "").split(" ")[0] || (m?.name || ""));
-  const showUntie = stage === "ribbon";
-  const showTear = stage === "paper";
-  const showAgain = stage === "done";
+  const showUntie = stage === "wrapped";
+  const showTear = stage === "tearing";
+  const showAgain = stage === "revealed";
   const goMatchWishlist = (hash = "") => (e) => {
     e.preventDefault();
     if (!groupId) return;
     window.location.assign(`/groups/${groupId}/match-wishlist${hash}`);
   };
   return (
-    <div ref={unwrapRef} className="unwrap open" role="dialog" aria-modal="true" aria-label="Open your gift" tabIndex={-1} data-testid="unwrap-dialog">
+    <div ref={unwrapRef} className={`unwrap open gift-stage-${stage}`} role="dialog" aria-modal="true" aria-label="Open your gift" tabIndex={-1} data-testid="unwrap-dialog" data-stage={stage}>
       <div className="unwrap-pattern" style={{ backgroundImage: "url('/patterns/harlequin-berry.png')" }} aria-hidden="true" />
       <div className="unwrap-snow" aria-hidden="true">{Array.from({ length: 40 }).map((_, i) => (<span key={i} style={{ left: `${(i*37)%100}%`, "--s": `${3+(i%4)}px`, "--d": `${7+(i%6)}s`, "--l": `${-(i%9)}s`, "--x": `${(i%5)*12-24}px` }} />))}</div>
       <button className="close" onClick={onClose} aria-label="Close" data-testid="unwrap-close">✕</button>
       <div className="unwrap-stage">
         <p className="hint" data-testid="unwrap-hint">{hint}</p>
         <div ref={giftRef} className="gift" data-testid="unwrap-gift">
-          <div className="card" data-testid="unwrap-card">
-            <SantaMood
-              mood={good ? "good" : "bad"}
-              size={72}
-              className="unwrap-card-santa"
-              testId="unwrap-card-santa"
-            />
-            <span className="pre">You’re Santa for</span>
+          <div className="card" data-testid="unwrap-card" aria-hidden={stage !== "revealed"}>
+            <SantaMood mood={good ? "good" : "bad"} size={72} className="unwrap-card-santa" testId="unwrap-card-santa" />
+            <span className="pre">You{"\u2019"}re Santa for</span>
             <span className="who" data-testid="unwrap-match-name">{cleanHeading(m?.name || "")}</span>
-            <span
-              className="status"
-              data-naughty={good ? "false" : "true"}
-              style={{ background: good ? "#1F4A33" : "#C41E3A", color: "#FFFFFF" }}
-              data-testid="unwrap-status"
-            >
+            <span className="status" data-naughty={good ? "false" : "true"} style={{ background: good ? "#1F4A33" : "#C41E3A", color: "#FFFFFF" }} data-testid="unwrap-status">
               On the {good ? "Good" : "Bad"} list
             </span>
             {good ? (
               <>
                 <p className="reveal-text" data-testid="unwrap-reveal-text">Pick something from their wishlist.</p>
                 <div className="reveal-actions" data-testid="unwrap-good-actions">
-                  <a
-                    href={`/groups/${groupId}/match-wishlist`}
-                    className="btn btn-primary"
-                    data-testid="unwrap-wishlist-link"
-                    onClick={goMatchWishlist()}
-                  >
-                    See their wishlist
-                  </a>
+                  <a href={`/groups/${groupId}/match-wishlist`} className="btn btn-primary" data-testid="unwrap-wishlist-link" onClick={goMatchWishlist()}>See their wishlist</a>
                 </div>
               </>
             ) : (
               <>
                 <p className="reveal-text" data-testid="unwrap-reveal-text">
-                  Santa says anything goes for {firstName} this year. But if you’re feeling generous, their wishlist is still there.
+                  Santa says anything goes for {firstName} this year. But if you{"\u2019"}re feeling generous, their wishlist is still there.
                 </p>
                 <div className="reveal-actions" data-testid="unwrap-bad-actions">
-                  <a
-                    href={`/groups/${groupId}/match-wishlist#ideas`}
-                    className="btn btn-primary"
-                    data-testid="unwrap-ideas-link"
-                    onClick={goMatchWishlist("#ideas")}
-                  >
-                    Give me gift ideas
-                  </a>
-                  <a
-                    href={`/groups/${groupId}/match-wishlist`}
-                    className="btn btn-outline"
-                    data-testid="unwrap-peek-wishlist-link"
-                    onClick={goMatchWishlist()}
-                  >
-                    Peek at their wishlist
-                  </a>
+                  <a href={`/groups/${groupId}/match-wishlist#ideas`} className="btn btn-primary" data-testid="unwrap-ideas-link" onClick={goMatchWishlist("#ideas")}>Give me gift ideas</a>
+                  <a href={`/groups/${groupId}/match-wishlist`} className="btn btn-outline" data-testid="unwrap-peek-wishlist-link" onClick={goMatchWishlist()}>Peek at their wishlist</a>
                 </div>
               </>
             )}

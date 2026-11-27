@@ -1,22 +1,30 @@
 [
   {
-    "content": "Define unified .btn-primary/.btn-outline/.btn-outline-light/.btn-disabled CSS, covering a, a:visited, button for every state",
+    "content": "Add unicode-range to Last Christmas @font-face to exclude digits + punctuation so Averia Serif takes over automatically",
     "status": "completed"
   },
   {
-    "content": "Audit codebase for current button class use and one-off button styles",
+    "content": "Make every heading stack explicitly list 'Last Christmas', 'Averia Serif', Georgia, serif; set numbers to Averia Serif 700",
     "status": "completed"
   },
   {
-    "content": "Replace one-off button styles with the new classes site-wide (Enter, Start a group, Sign in/out, Ask Santa, Take the quiz, Submit, Publish, Draw, Share, Unwrap again, Untie/Tear, reveal-card trio, etc.)",
+    "content": "Fix the 'Get the verdict' tile letter (envelope): Santa's verdict / 3/10 / headline at correct sizes, 2-line clamp, taller letter",
     "status": "completed"
   },
   {
-    "content": "Fix UnwrapGift button-state logic: tied -> Untie it for me; tearing -> Tear it for me; revealed -> Unwrap again (exclusive)",
+    "content": "Knit-band divider: break out of max-width to span 100vw across all usages; add overflow-x: clip to page wrapper",
     "status": "completed"
   },
   {
-    "content": "Run axe-core contrast check on every page and state, list failures, fix",
+    "content": "Verify burgundy motifs background actually renders on every photo-bg page (not covered by overlays)",
     "status": "completed"
+  },
+  {
+    "content": "Intro final: gold shimmer on Secret Santa title, twinkling sparkles, gold Enter label, bordered Skip intro, reduced-motion fallback, readability glow",
+    "status": "completed"
+  },
+  {
+    "content": "testing_agent verification across all three fixes on desktop and phone",
+    "status": "in_progress"
   }
 ]
