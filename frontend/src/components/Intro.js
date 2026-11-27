@@ -41,10 +41,13 @@ export default function Intro({ onEnter }) {
   const titleRef = useRef(null);
 
   useEffect(() => {
-    const FILM_END = 0.97;        // video scrubs from 0% to 97% of scroll
-    const STILL = [0.97, 1.0];    // end-still crossfade window
-    const T1 = [0.985, 1.0];      // title types inside the final sliver
-    const ENTER_AT = 1.0;         // Enter appears when the still is fully in
+    // The last 30vh of scroll is reserved for the end still + title + Enter;
+    // filmEnd is recomputed from the real scroll distance so it tracks the
+    // address bar hiding/showing.
+    let filmEnd = 0.94;
+    let still = [0.97, 1.0];
+    let t1 = [0.985, 1.0];
+    const ENTER_AT = 1.0;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const intro = introRef.current;
     const v = videoRef.current;
@@ -60,7 +63,12 @@ export default function Intro({ onEnter }) {
     let maxScroll = 1;
     const vvHeight = () => (window.visualViewport ? window.visualViewport.height : window.innerHeight);
     const recomputeLayout = () => {
-      maxScroll = Math.max(1, document.documentElement.scrollHeight - vvHeight());
+      const vh = vvHeight();
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      // Reserve 30vh of scroll for the title/Enter after the film ends.
+      filmEnd = clamp(1 - (0.3 * vh) / maxScroll, 0.5, 0.99);
+      still = [filmEnd, 1.0];
+      t1 = [filmEnd + (1 - filmEnd) * 0.5, 1.0];
     };
     recomputeLayout();
 
@@ -156,14 +164,14 @@ export default function Intro({ onEnter }) {
     }
     function type(line, p, range) {
       const n = line.letters.length;
-      const k = reduce ? (p >= T1[0] ? n : 0) : Math.round(seg(p, range[0], range[1]) * n);
+      const k = reduce ? (p >= t1[0] ? n : 0) : Math.round(seg(p, range[0], range[1]) * n);
       line.letters.forEach((s, i) => s.classList.toggle("on", i < k));
       line.caret.classList.toggle("live", !reduce && k > 0 && k < n);
     }
     function frame() {
       if (!alive) return;
       const p = progress();
-      const target = seg(p, 0, FILM_END) * Math.max(0, duration - 0.05);
+      const target = seg(p, 0, filmEnd) * Math.max(0, duration - 0.05);
       // Ease ~12% of the remaining distance per frame so 100px mouse-wheel jumps still glide.
       current += (target - current) * (reduce ? 1 : 0.12);
       if (Math.abs(target - current) < 0.001) current = target;
@@ -181,12 +189,12 @@ export default function Intro({ onEnter }) {
 
       if (hintRef.current) hintRef.current.style.opacity = String(1 - seg(p, 0.01, 0.05));
       if (barRef.current) {
-        barRef.current.style.transform = "scaleX(" + seg(p, 0, FILM_END).toFixed(4) + ")";
-        barRef.current.style.opacity = String(0.8 * (1 - seg(p, FILM_END, FILM_END + 0.01)));
+        barRef.current.style.transform = "scaleX(" + seg(p, 0, filmEnd).toFixed(4) + ")";
+        barRef.current.style.opacity = String(0.8 * (1 - seg(p, filmEnd, filmEnd + 0.01)));
       }
-      if (endRef.current) endRef.current.style.opacity = String(seg(effectiveP, STILL[0], STILL[1]));
-      type(title, effectiveP, T1);
-      if (enterRef.current) enterRef.current.classList.toggle("show", effectiveP >= (reduce ? T1[0] : ENTER_AT));
+      if (endRef.current) endRef.current.style.opacity = String(seg(effectiveP, still[0], still[1]));
+      type(title, effectiveP, t1);
+      if (enterRef.current) enterRef.current.classList.toggle("show", effectiveP >= (reduce ? t1[0] : ENTER_AT));
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
