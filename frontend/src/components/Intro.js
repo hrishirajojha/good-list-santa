@@ -1,22 +1,26 @@
 import React, { useEffect, useRef } from "react";
 
 /*
- * Scroll intro — a faithful React port of intro-reference.html.
- * Pinned 560vh track; scroll scrubs the film (forward and backward), eased every frame.
+ * Scroll intro.
+ * Pinned track; scroll scrubs the film (forward and backward), eased every frame.
  * Whole film fetched as a blob first, with an "Opening the snow globe…" bar.
- * Phones: if the 4K portrait film takes > 4 s, or seeking stutters, swap to the 1080×1920 all-keyframe copy.
+ * At 97%–100% of scroll the end still crossfades in, then the title and Enter button appear.
+ * Both films are 15 s at 24 fps with a keyframe on every frame, so no lite fallback is needed.
  */
 const SRC = {
   wide: "/videos/intro-landscape-4k.mp4",
   tall: "/videos/intro-portrait-4k.mp4",
-  tallLite: "/videos/intro-portrait-1080.mp4",
+};
+const END = {
+  wide: "/videos/intro-end-landscape-4k.webp",
+  tall: "/videos/intro-end-portrait-4k.webp",
 };
 const TITLE = "Secret Santa";
 
 export default function Intro({ onEnter }) {
   const introRef = useRef(null);
   const videoRef = useRef(null);
-  const scrimRef = useRef(null);
+  const endRef = useRef(null);
   const hintRef = useRef(null);
   const barRef = useRef(null);
   const loaderRef = useRef(null);
@@ -26,10 +30,11 @@ export default function Intro({ onEnter }) {
   const titleRef = useRef(null);
 
   useEffect(() => {
-    const FILM_END = 0.78;
-    const T1 = [0.8, 0.86], ENTER_AT = 0.875;
+    const FILM_END = 0.97;        // video scrubs from 0% to 97% of scroll
+    const STILL = [0.97, 1.0];    // end-still crossfade window
+    const T1 = [0.985, 1.0];      // title types inside the final sliver
+    const ENTER_AT = 1.0;         // Enter appears when the still is fully in
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isPhone = window.matchMedia("(pointer: coarse)").matches && Math.min(window.screen.width, window.screen.height) <= 900;
     const intro = introRef.current;
     const v = videoRef.current;
     const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -37,10 +42,9 @@ export default function Intro({ onEnter }) {
     const lineOf = (el) => ({ letters: [...el.querySelectorAll("span[data-l]")], caret: el.querySelector(".caret") });
     const title = lineOf(titleRef.current);
 
-    let alive = true, ready = false, duration = 15, kind = null, lite = false, usingEmbed = false;
-    let objectUrl = null, ctrl = null, slowTimer = null, raf = 0, current = 0;
+    let alive = true, ready = false, duration = 15, kind = null, usingEmbed = false;
+    let objectUrl = null, ctrl = null, raf = 0, current = 0;
     const pick = () => (window.innerWidth / window.innerHeight < 1 ? "tall" : "wide");
-    const srcFor = (k) => (k === "tall" && lite ? SRC.tallLite : SRC[k]);
     const setLoader = (on) => loaderRef.current && loaderRef.current.classList.toggle("done", !on);
 
     function show(blob) {
@@ -50,10 +54,11 @@ export default function Intro({ onEnter }) {
     }
     function embedded() {
       usingEmbed = true;
-      v.src = srcFor(kind || pick()); // stream directly if the whole file can't be fetched first
+      v.src = SRC[kind || pick()]; // stream directly if the whole file can't be fetched first
     }
     async function load(which, silent = false) {
       kind = which;
+      if (endRef.current) endRef.current.src = END[which];
       if (!silent) {
         ready = false;
         setLoader(true);
@@ -61,19 +66,8 @@ export default function Intro({ onEnter }) {
       }
       if (ctrl) ctrl.abort();
       const my = (ctrl = new AbortController());
-      clearTimeout(slowTimer);
-      if (isPhone && which === "tall" && !lite) {
-        // 4K portrait taking too long on a phone: switch to the 1080×1920 copy
-        slowTimer = setTimeout(() => {
-          if (ctrl === my && alive) {
-            lite = true;
-            my.abort();
-            load("tall", silent);
-          }
-        }, 4000);
-      }
       try {
-        const res = await fetch(srcFor(which), { signal: my.signal });
+        const res = await fetch(SRC[which], { signal: my.signal });
         if (!res.ok || !res.body) throw new Error("fetch");
         const total = +res.headers.get("content-length") || 0;
         const reader = res.body.getReader(), chunks = [];
@@ -86,7 +80,6 @@ export default function Intro({ onEnter }) {
           if (total && !silent && loadBarRef.current) loadBarRef.current.style.width = Math.round((got / total) * 100) + "%";
         }
         if (!alive || my !== ctrl || kind !== which) return;
-        clearTimeout(slowTimer);
         show(new Blob(chunks, { type: "video/mp4" }));
       } catch (e) {
         if (e && e.name === "AbortError") return;
@@ -106,31 +99,9 @@ export default function Intro({ onEnter }) {
       if (!usingEmbed) embedded();
       else if (loadTextRef.current) loadTextRef.current.textContent = "The film couldn’t load. Refresh the page to try again.";
     };
-    // Stutter watch (phones, 4K portrait): slow seeks mean the decoder can't keep up.
-    let seekStart = 0;
-    const seekTimes = [];
-    const onSeeking = () => { seekStart = performance.now(); };
-    const onSeeked = () => {
-      if (!seekStart) return;
-      const dt = performance.now() - seekStart;
-      seekStart = 0;
-      if (!(isPhone && kind === "tall" && !lite && !usingEmbed && ready)) return;
-      seekTimes.push(dt);
-      if (seekTimes.length > 12) seekTimes.shift();
-      if (seekTimes.length >= 8) {
-        const median = [...seekTimes].sort((a, b) => a - b)[Math.floor(seekTimes.length / 2)];
-        if (median > 140) {
-          lite = true;
-          seekTimes.length = 0;
-          load("tall", true);
-        }
-      }
-    };
     v.addEventListener("loadedmetadata", onMeta);
     v.addEventListener("loadeddata", onData);
     v.addEventListener("error", onError);
-    v.addEventListener("seeking", onSeeking);
-    v.addEventListener("seeked", onSeeked);
     const startTimer = setTimeout(() => load(pick()), 30);
     let resizeTimer;
     const onResize = () => {
@@ -160,8 +131,8 @@ export default function Intro({ onEnter }) {
 
       hintRef.current.style.opacity = String(1 - seg(p, 0.01, 0.05));
       barRef.current.style.transform = "scaleX(" + seg(p, 0, FILM_END).toFixed(4) + ")";
-      barRef.current.style.opacity = String(0.8 * (1 - seg(p, FILM_END, FILM_END + 0.02)));
-      scrimRef.current.style.opacity = String(seg(p, 0.76, 0.82));
+      barRef.current.style.opacity = String(0.8 * (1 - seg(p, FILM_END, FILM_END + 0.01)));
+      if (endRef.current) endRef.current.style.opacity = String(seg(p, STILL[0], STILL[1]));
       type(title, p, T1);
       enterRef.current.classList.toggle("show", p >= (reduce ? T1[0] : ENTER_AT));
       raf = requestAnimationFrame(frame);
@@ -172,15 +143,12 @@ export default function Intro({ onEnter }) {
       alive = false;
       cancelAnimationFrame(raf);
       clearTimeout(startTimer);
-      clearTimeout(slowTimer);
       clearTimeout(resizeTimer);
       if (ctrl) ctrl.abort();
       window.removeEventListener("resize", onResize);
       v.removeEventListener("loadedmetadata", onMeta);
       v.removeEventListener("loadeddata", onData);
       v.removeEventListener("error", onError);
-      v.removeEventListener("seeking", onSeeking);
-      v.removeEventListener("seeked", onSeeked);
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, []);
@@ -200,8 +168,8 @@ export default function Intro({ onEnter }) {
       <a href="/home" className="skip-intro" onClick={handleEnter} data-testid="intro-skip-link">Skip intro</a>
       <div className="stage">
         <video ref={videoRef} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} data-testid="intro-video" />
+        <img ref={endRef} className="intro-end-still" alt="" aria-hidden="true" data-testid="intro-end-still" />
         <div className="vignette" />
-        <div className="scrim" ref={scrimRef} />
         <div className="title">
           <h1 className="typed" ref={titleRef} data-testid="intro-title">
             <span className="sr-only">{TITLE}</span>
