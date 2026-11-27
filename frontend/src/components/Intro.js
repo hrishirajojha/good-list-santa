@@ -1,184 +1,145 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 
 /*
- * Scroll intro — fast start, no waiting.
- *
- * - The video is set via `video.src` directly (no blob download) with
- *   preload="auto", playsInline, muted. Users can scroll immediately.
- * - A full-screen poster image sits behind the video and is also used as the
- *   video's own `poster`, so the first frame is on screen at once. There is no
- *   "Opening the snow globe..." loader.
- * - Scroll scrubs the video forward and backward. We only seek into what has
- *   downloaded (`video.buffered`); if the scroll races past, we hold on the
- *   last buffered frame and show a thin gold loading line at the bottom until
- *   the download catches up.
- * - Every frame the target time is eased by ~12% of the remaining distance so
- *   mouse-wheel jumps stay smooth.
- * - Only if the device can't play the 4K file (`video.error`) do we swap in
- *   the end still with the gold title and Enter button. "Skip intro" is in
- *   the corner from the start.
+ * Scroll intro.
+ * Pinned track; scroll scrubs the film (forward and backward), eased every frame.
+ * Whole film fetched as a blob first, with an "Opening the snow globe…" bar.
+ * At 97%–100% of scroll the end still crossfades in, then the title and Enter button appear.
+ * Both films are 15 s at 24 fps with a keyframe on every frame, so no lite fallback is needed.
  */
-
-const LANDSCAPE_VIDEO = "/videos/intro-landscape-4k.mp4";
-const LANDSCAPE_POSTER = "/videos/intro-poster-landscape-4k.jpg";
-const LANDSCAPE_END = "/videos/intro-end-landscape-4k.jpg";
-const PORTRAIT_VIDEO = "/videos/intro-portrait-4k.mp4";
-const PORTRAIT_POSTER = "/videos/intro-poster-portrait-4k.jpg";
-const PORTRAIT_END = "/videos/intro-end-portrait-4k.jpg";
+// Desktop keeps the untransformed 4K films; phones get lighter encodes and small stills.
+const isPhone = () => typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 768;
+const slowNet = () => { try { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ""))); } catch { return false; } };
+// Computers pick by real pixel width (CSS px x devicePixelRatio): 2560+ gets 4K, below that 1080p.
+// If the 4K film stalls or takes longer than 12 s, we drop to 1080p for the rest of the visit.
+let force1080 = false;
+const realWidth = () => Math.round(window.innerWidth * (window.devicePixelRatio || 1));
+const SRC_FOR = (k) => {
+  if (!isPhone()) {
+    if (k === "tall") return "/videos/intro-portrait-4k.mp4";
+    return !force1080 && realWidth() >= 2560 ? "/videos/intro-landscape-4k.mp4" : "/videos/intro-landscape-1080.mp4";
+  }
+  if (k === "tall") return slowNet() ? "/videos/intro-portrait-lite.mp4" : "/videos/intro-portrait-mobile.mp4";
+  return "/videos/intro-landscape-1080.mp4";
+};
+const END_FOR = (k) => {
+  if (!isPhone()) return k === "tall" ? "/videos/intro-end-portrait-4k.webp" : "/videos/intro-end-landscape-4k.webp";
+  return k === "tall" ? "/videos/intro-end-portrait-small.webp" : "/videos/intro-end-landscape-small.webp";
+};
 const TITLE = "Secret Santa";
-
-const pickKind = () =>
-  typeof window !== "undefined" && window.innerWidth / window.innerHeight < 1
-    ? "tall"
-    : "wide";
-const assetsFor = (k) =>
-  k === "tall"
-    ? { video: PORTRAIT_VIDEO, poster: PORTRAIT_POSTER, end: PORTRAIT_END }
-    : { video: LANDSCAPE_VIDEO, poster: LANDSCAPE_POSTER, end: LANDSCAPE_END };
 
 export default function Intro({ onEnter }) {
   const introRef = useRef(null);
   const videoRef = useRef(null);
-  const posterImgRef = useRef(null);
   const endRef = useRef(null);
   const hintRef = useRef(null);
-  const loadingLineRef = useRef(null);
+  const barRef = useRef(null);
+  const loaderRef = useRef(null);
+  const loadBarRef = useRef(null);
+  const loadTextRef = useRef(null);
   const enterRef = useRef(null);
   const titleRef = useRef(null);
-  const [kind, setKind] = useState(pickKind());
-  const [failed, setFailed] = useState(false);
-  const assets = assetsFor(kind);
 
   useEffect(() => {
-    const STILL = [0.985, 1.0];
-    const T1 = [0.992, 1.0];
-    const ENTER_AT = 1.0;
+    const FILM_END = 0.97;        // video scrubs from 0% to 97% of scroll
+    const STILL = [0.97, 1.0];    // end-still crossfade window
+    const T1 = [0.985, 1.0];      // title types inside the final sliver
+    const ENTER_AT = 1.0;         // Enter appears when the still is fully in
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const intro = introRef.current;
     const v = videoRef.current;
     if (!intro || !v) return;
-
     const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
     const seg = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
-    const lineOf = (el) => ({
-      letters: [...el.querySelectorAll("span[data-l]")],
-      caret: el.querySelector(".caret"),
-    });
+    const lineOf = (el) => ({ letters: [...el.querySelectorAll("span[data-l]")], caret: el.querySelector(".caret") });
     const title = lineOf(titleRef.current);
 
-    let alive = true;
-    let duration = 15;
-    let raf = 0;
-    let current = 0;
-    let waitingForBuffer = false;
-    let filmEnd = 0.9; // recomputed from real scroll distance so the last 30vh of scroll is for the end screen
+    let alive = true, ready = false, duration = 15, kind = null, usingEmbed = false;
+    let objectUrl = null, ctrl = null, raf = 0, current = 0, loadedSrc = null, seekStart = 0, slowSeeks = 0;
+    let finalFrameAt = 0, forceEnter = false;
     let maxScroll = 1;
-    let finalFrameAt = 0; // timestamp when video first reached its final frame
-    let forceEnter = false;
-
     const vvHeight = () => (window.visualViewport ? window.visualViewport.height : window.innerHeight);
     const recomputeLayout = () => {
-      const docH = document.documentElement.scrollHeight;
-      const vh = vvHeight();
-      maxScroll = Math.max(1, docH - vh);
-      const endMargin = 0.3 * vh; // 30vh of scroll after video ends
-      filmEnd = clamp(1 - endMargin / maxScroll, 0.5, 0.99);
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - vvHeight());
     };
     recomputeLayout();
 
-    const onMeta = () => { duration = v.duration || duration; };
-    const onError = () => { if (alive) setFailed(true); };
-    v.addEventListener("loadedmetadata", onMeta);
-    v.addEventListener("error", onError);
-    const onCanPlay = () => {
-      v.play().then(() => v.pause()).catch(() => {});
-      v.removeEventListener("canplay", onCanPlay);
-    };
-    v.addEventListener("canplay", onCanPlay);
+    const pick = () => (window.innerWidth / window.innerHeight < 1 ? "tall" : "wide");
+    const setLoader = (on) => loaderRef.current && loaderRef.current.classList.toggle("done", !on);
 
-    const bufferedEnd = () => {
+    function show(blob) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(blob);
+      v.src = objectUrl;
+    }
+    function embedded() {
+      usingEmbed = true;
+      v.src = SRC_FOR(kind || pick()); // stream directly if the whole file can't be fetched first
+    }
+    async function load(which, silent = false) {
+      kind = which;
+      if (endRef.current) endRef.current.src = END_FOR(which);
+      if (!silent) {
+        ready = false;
+        setLoader(true);
+        if (loadBarRef.current) loadBarRef.current.style.width = "0%";
+      }
+      if (ctrl) ctrl.abort();
+      const my = (ctrl = new AbortController());
+      const url = SRC_FOR(which);
+      loadedSrc = url;
+      let slowTimer = null;
+      if (url.includes("-4k") && which === "wide") {
+        slowTimer = setTimeout(() => { if (my === ctrl && !ready) { force1080 = true; load(which, silent); } }, 12000);
+      }
       try {
-        const b = v.buffered;
-        for (let i = 0; i < b.length; i++) {
-          if (b.start(i) <= 0.001) return b.end(i);
+        const res = await fetch(url, { signal: my.signal });
+        if (!res.ok || !res.body) throw new Error("fetch");
+        const total = +res.headers.get("content-length") || 0;
+        const reader = res.body.getReader(), chunks = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          got += value.length;
+          if (total && !silent && loadBarRef.current) loadBarRef.current.style.width = Math.round((got / total) * 100) + "%";
         }
-        if (b.length > 0) return b.end(b.length - 1);
-      } catch (e) {}
-      return 0;
+        clearTimeout(slowTimer);
+        if (!alive || my !== ctrl || kind !== which) return;
+        show(new Blob(chunks, { type: "video/mp4" }));
+      } catch (e) {
+        clearTimeout(slowTimer);
+        if (e && e.name === "AbortError") return;
+        if (alive && !usingEmbed) embedded();
+      }
+    }
+
+    const onMeta = () => { duration = v.duration || duration; };
+    const onData = async () => {
+      ready = true;
+      try { await v.play(); v.pause(); } catch (e) {} // wakes up seeking on iOS
+      v.currentTime = current;
+      setLoader(false);
     };
-
-    function progress() {
-      const st = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-      // Treat anything within 24px of bottom as 100% so the end is always reachable.
-      if (maxScroll - st <= 24) return 1;
-      return clamp(st / maxScroll, 0, 1);
-    }
-    function typeLine(line, p, range) {
-      const n = line.letters.length;
-      const k = reduce ? (p >= T1[0] ? n : 0) : Math.round(seg(p, range[0], range[1]) * n);
-      line.letters.forEach((s, i) => s.classList.toggle("on", i < k));
-      line.caret.classList.toggle("live", !reduce && k > 0 && k < n);
-    }
-
-    function frame() {
+    const onError = () => {
       if (!alive) return;
-      const p = progress();
-      const target = seg(p, 0, filmEnd) * Math.max(0, duration - 0.05);
+      if (!usingEmbed) embedded();
+      else if (loadTextRef.current) loadTextRef.current.textContent = "The film couldn't load. Refresh the page to try again.";
+    };
+    v.addEventListener("loadedmetadata", onMeta);
+    v.addEventListener("loadeddata", onData);
+    v.addEventListener("error", onError);
+    const startTimer = setTimeout(() => load(pick()), 30);
 
-      current += (target - current) * (reduce ? 1 : 0.12);
-      if (Math.abs(target - current) < 0.001) current = target;
-
-      const maxSeekable = bufferedEnd();
-      let seekTo = current;
-      const overran = current > maxSeekable + 0.05;
-      if (overran) {
-        seekTo = Math.max(0, maxSeekable - 0.05);
-        waitingForBuffer = true;
-      } else {
-        waitingForBuffer = false;
-      }
-      if (!v.seeking && Math.abs(v.currentTime - seekTo) > 0.008) {
-        v.currentTime = seekTo;
-      }
-
-      // Time-based fallback: once the video has actually reached its final
-      // frame, show the title and Enter 600ms later even if the user has
-      // stopped scrolling or the progress calculation under-shoots.
-      const atFinal = duration > 0 && v.currentTime >= duration - 0.12;
-      if (atFinal && !finalFrameAt) finalFrameAt = performance.now();
-      const fallbackShow = finalFrameAt && (performance.now() - finalFrameAt) > 600;
-
-      if (hintRef.current) hintRef.current.style.opacity = String(1 - seg(p, 0.01, 0.05));
-
-      if (loadingLineRef.current) {
-        const dur = Math.max(0.001, duration - 0.05);
-        const bufFrac = Math.min(1, maxSeekable / dur);
-        loadingLineRef.current.style.transform = `scaleX(${bufFrac.toFixed(4)})`;
-        loadingLineRef.current.style.opacity = waitingForBuffer ? "1" : "0";
-      }
-
-      if (posterImgRef.current) {
-        posterImgRef.current.style.opacity = v.readyState >= 2 ? "0" : "1";
-      }
-
-      // Title/end-still progress: use p unless the fallback is active.
-      const effectiveP = fallbackShow || forceEnter ? 1 : p;
-      if (endRef.current) endRef.current.style.opacity = String(seg(effectiveP, STILL[0], STILL[1]));
-      typeLine(title, effectiveP, T1);
-      if (enterRef.current) enterRef.current.classList.toggle("show", effectiveP >= (reduce ? T1[0] : ENTER_AT));
-      raf = requestAnimationFrame(frame);
-    }
-    raf = requestAnimationFrame(frame);
-
-    // Handle resize and visualViewport changes (browser bar hiding/showing).
+    // Keep the phone fixes: recompute on resize, orientationchange, visualViewport changes.
     let resizeTimer;
     const scheduleRecompute = () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         recomputeLayout();
-        const k = pickKind();
-        if (k !== kind) setKind(k);
-      }, 150);
+        if (!usingEmbed && (pick() !== kind || SRC_FOR(pick()) !== loadedSrc)) load(pick());
+      }, 250);
     };
     window.addEventListener("resize", scheduleRecompute);
     window.addEventListener("orientationchange", scheduleRecompute);
@@ -187,11 +148,53 @@ export default function Intro({ onEnter }) {
       window.visualViewport.addEventListener("scroll", scheduleRecompute);
     }
 
+    // Keep the phone fix: progress based on real scroll distance, with 24px snap.
+    function progress() {
+      const st = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (maxScroll - st <= 24) return 1;
+      return clamp(st / maxScroll, 0, 1);
+    }
+    function type(line, p, range) {
+      const n = line.letters.length;
+      const k = reduce ? (p >= T1[0] ? n : 0) : Math.round(seg(p, range[0], range[1]) * n);
+      line.letters.forEach((s, i) => s.classList.toggle("on", i < k));
+      line.caret.classList.toggle("live", !reduce && k > 0 && k < n);
+    }
+    function frame() {
+      if (!alive) return;
+      const p = progress();
+      const target = seg(p, 0, FILM_END) * Math.max(0, duration - 0.05);
+      // Ease ~12% of the remaining distance per frame so 100px mouse-wheel jumps still glide.
+      current += (target - current) * (reduce ? 1 : 0.12);
+      if (Math.abs(target - current) < 0.001) current = target;
+      if (ready && v.seeking && seekStart && performance.now() - seekStart > 450 && loadedSrc && loadedSrc.includes("landscape-4k")) {
+        if (++slowSeeks >= 4 && !force1080) { force1080 = true; slowSeeks = 0; load(kind, true); }
+        seekStart = performance.now();
+      }
+      if (ready && !v.seeking && Math.abs(v.currentTime - current) > 0.008) { v.currentTime = current; seekStart = performance.now(); }
+
+      // Time-based fallback: 600 ms after the video reaches its final frame, force the end on.
+      const atFinal = duration > 0 && ready && v.currentTime >= duration - 0.12;
+      if (atFinal && !finalFrameAt) finalFrameAt = performance.now();
+      const fallbackShow = finalFrameAt && (performance.now() - finalFrameAt) > 600;
+      const effectiveP = fallbackShow || forceEnter ? 1 : p;
+
+      if (hintRef.current) hintRef.current.style.opacity = String(1 - seg(p, 0.01, 0.05));
+      if (barRef.current) {
+        barRef.current.style.transform = "scaleX(" + seg(p, 0, FILM_END).toFixed(4) + ")";
+        barRef.current.style.opacity = String(0.8 * (1 - seg(p, FILM_END, FILM_END + 0.01)));
+      }
+      if (endRef.current) endRef.current.style.opacity = String(seg(effectiveP, STILL[0], STILL[1]));
+      type(title, effectiveP, T1);
+      if (enterRef.current) enterRef.current.classList.toggle("show", effectiveP >= (reduce ? T1[0] : ENTER_AT));
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+
     // Tap-anywhere safety: tapping the final screen forces Enter visible.
     const onStageTap = (e) => {
       const p = progress();
       if (p < 0.8) return;
-      // Already handled by the Enter link itself if user tapped it.
       if (e.target && e.target.closest(".enter")) return;
       forceEnter = true;
     };
@@ -200,7 +203,9 @@ export default function Intro({ onEnter }) {
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      clearTimeout(startTimer);
       clearTimeout(resizeTimer);
+      if (ctrl) ctrl.abort();
       window.removeEventListener("resize", scheduleRecompute);
       window.removeEventListener("orientationchange", scheduleRecompute);
       if (window.visualViewport) {
@@ -209,69 +214,28 @@ export default function Intro({ onEnter }) {
       }
       intro.removeEventListener("click", onStageTap);
       v.removeEventListener("loadedmetadata", onMeta);
+      v.removeEventListener("loadeddata", onData);
       v.removeEventListener("error", onError);
-      v.removeEventListener("canplay", onCanPlay);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind]);
+  }, []);
 
-  // Record first-frame timing for inspection: window.__introFirstFrameMs
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    const t0 = performance.now();
-    const mark = () => {
-      try {
-        window.__introFirstFrameMs = Math.round(performance.now() - t0);
-        window.__introVideoWidth = v.videoWidth;
-        window.__introVideoHeight = v.videoHeight;
-      } catch (e) {}
-      v.removeEventListener("loadeddata", mark);
-    };
-    v.addEventListener("loadeddata", mark);
-    return () => v.removeEventListener("loadeddata", mark);
-  }, [kind]);
+  const handleEnter = (e) => {
+    e.preventDefault();
+    onEnter && onEnter();
+  };
 
-  const handleEnter = (e) => { e.preventDefault(); onEnter && onEnter(); };
-  const letters = (text) => [...text].map((ch, i) => (<span key={i} data-l="1" aria-hidden="true">{ch}</span>));
+  const letters = (text) =>
+    [...text].map((ch, i) => (
+      <span key={i} data-l="1" aria-hidden="true">{ch}</span>
+    ));
 
   return (
     <section className="intro" id="intro" ref={introRef} aria-label="Snow globe intro" data-testid="intro-section">
       <a href="/home" className="skip-intro" onClick={handleEnter} data-testid="intro-skip-link">Skip intro</a>
       <div className="stage">
-        {/* Full-screen poster image behind the video — paints at once so the first frame is there instantly. */}
-        <img
-          ref={posterImgRef}
-          className="intro-poster-bg"
-          src={assets.poster}
-          alt=""
-          aria-hidden="true"
-          data-testid="intro-poster-bg"
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 55%", opacity: 1, transition: "opacity .3s ease" }}
-        />
-        {!failed && (
-          <video
-            ref={videoRef}
-            muted
-            playsInline
-            preload="auto"
-            poster={assets.poster}
-            src={assets.video}
-            aria-hidden="true"
-            tabIndex={-1}
-            data-testid="intro-video"
-          />
-        )}
-        {/* End still — crossfaded in at the end, and the only visible visual if the video can't play at all. */}
-        <img
-          ref={endRef}
-          className="intro-end-still"
-          src={assets.end}
-          alt=""
-          aria-hidden="true"
-          data-testid="intro-end-still"
-          style={failed ? { opacity: 1 } : undefined}
-        />
+        <video ref={videoRef} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} data-testid="intro-video" />
+        <img ref={endRef} className="intro-end-still" alt="" aria-hidden="true" data-testid="intro-end-still" />
         <div className="vignette" />
         <div className="title">
           <h1 className="typed intro-title" ref={titleRef} data-testid="intro-title">
@@ -293,7 +257,14 @@ export default function Intro({ onEnter }) {
                   key={i}
                   className="intro-sparkle"
                   viewBox="0 0 24 24"
-                  style={{ left: p.l, top: p.t, width: p.s, height: p.s, animationDuration: `${p.d}s`, animationDelay: `${p.dl}s` }}
+                  style={{
+                    left: p.l,
+                    top: p.t,
+                    width: p.s,
+                    height: p.s,
+                    animationDuration: `${p.d}s`,
+                    animationDelay: `${p.dl}s`,
+                  }}
                   aria-hidden="true"
                 >
                   <path d="M12 0l1.8 8.2 8.2 1.8-8.2 1.8L12 24l-1.8-10.2L2 12l8.2-1.8z" />
@@ -301,13 +272,7 @@ export default function Intro({ onEnter }) {
               ))}
             </span>
           </h1>
-          <a
-            className={`enter xmas-btn${failed ? " show" : ""}`}
-            ref={enterRef}
-            href="/home"
-            onClick={handleEnter}
-            data-testid="intro-enter-button"
-          >
+          <a className="enter xmas-btn" ref={enterRef} href="/home" onClick={handleEnter} data-testid="intro-enter-button">
             <span className="bulbs" aria-hidden="true" />
             <svg className="star" style={{ left: "7%", top: "30%" }} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3 7.5 8 .6-6.1 5.2 1.9 7.9L12 18l-6.8 4.2 1.9-7.9L1 9.1l8-.6z" /></svg>
             <svg className="star" style={{ left: "12%", top: "58%", transform: "scale(.7)" }} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3 7.5 8 .6-6.1 5.2 1.9 7.9L12 18l-6.8 4.2 1.9-7.9L1 9.1l8-.6z" /></svg>
@@ -324,14 +289,13 @@ export default function Intro({ onEnter }) {
         <div className="hint" ref={hintRef} data-testid="intro-scroll-hint">
           Scroll to open the snow globe<span className="line" aria-hidden="true" />
         </div>
-        {/* Thin gold "catching-up" line at the bottom, only visible when scroll out-runs buffer. */}
-        <div
-          className="intro-loading-line"
-          ref={loadingLineRef}
-          aria-hidden="true"
-          data-testid="intro-loading-line"
-          style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 2, background: "linear-gradient(90deg, rgba(232,182,76,0) 0%, #E8B64C 35%, #F7D98A 50%, #E8B64C 65%, rgba(232,182,76,0) 100%)", transformOrigin: "0 50%", transform: "scaleX(0)", opacity: 0, transition: "opacity .2s ease", pointerEvents: "none", zIndex: 6 }}
-        />
+        <div className="progress-line" ref={barRef} aria-hidden="true" data-testid="intro-progress-line" />
+        <div className="loader" ref={loaderRef} role="status" aria-live="polite" data-testid="intro-loader">
+          <div>
+            <span ref={loadTextRef}>Opening the snow globe{"\u2026"}</span>
+            <span className="bar"><i ref={loadBarRef} /></span>
+          </div>
+        </div>
       </div>
     </section>
   );
