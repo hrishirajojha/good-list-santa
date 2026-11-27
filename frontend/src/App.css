@@ -506,27 +506,18 @@ b, strong { font-weight: 700; font-family: inherit; }
 .feat-text { margin: 0; font-family: var(--serif); font-size: 14px; line-height: 1.5; color: var(--gold-soft); opacity: 1; max-width: 32em; }
 
 /* Pattern backgrounds at ~60% of the PNG's pixel size, seamlessly repeated */
-.feat-tile.bg-quilt { background: var(--u-pat-quilt) 0 0 / 900px 720px repeat, #1f4a33; }
+.feat-tile.bg-quilt { background: var(--u-pat-quilt) center / 900px 720px repeat, #1f4a33; }
 .feat-tile.bg-sugar { background: var(--u-pat-sugar) 0 0 / 612px 552px repeat, #f0a3b2; }
 .feat-tile.bg-berry { background: var(--u-pat-berry) 0 0 / 612px 552px repeat, #7a1020; }
 .feat-tile.bg-ribbons { background: var(--u-pat-ribbons) 0 0 / 720px 720px repeat, #fbf4ea; }
 
 /* Shared paper + art colours */
-.feat-tile :where(.t-machine, .t-clipboard, .t-envelope, .t-notepad) { --paper: #fffaf0; --ink: #3a0a12; --red: #c41e3a; --wine: #5a0b16; --wine-deep: #4e0a15; --pink: #e46f86; --blush: #f0a3b2; --cream: #fbf4ea; }
+.feat-tile :where(.machine2, .t-clipboard, .t-envelope, .t-notepad) { --paper: #fffaf0; --ink: #3a0a12; --red: #c41e3a; --wine: #5a0b16; --wine-deep: #4e0a15; --pink: #e46f86; --blush: #f0a3b2; --cream: #fbf4ea; }
 
 /* 1 · Draw names: ticket machine */
-.t-machine { position: relative; width: 52%; height: 78%; }
-.t-machine .t-bow { position: absolute; left: 50%; top: -2%; width: 46%; transform: translateX(-50%); }
-.t-machine .t-head { position: absolute; left: 14%; right: 14%; top: 9%; height: 36%; border-radius: 48% 48% 14px 14px; background: var(--pink); border: 3px solid var(--wine); box-shadow: inset -10px -8px 0 rgba(122,16,32,.18); }
-.t-machine .t-window { position: absolute; left: 22%; right: 22%; top: 18%; height: 34%; border-radius: 40% 40% 8px 8px; background: var(--cream); border: 3px solid var(--wine); display: grid; place-items: center; font: 700 clamp(10px, 4.6cqi, 11px)/1.1 var(--serif); color: var(--wine); text-align: center; padding: 4px; }
-.t-machine .t-slot { position: absolute; left: 30%; right: 30%; bottom: 14%; height: 7px; border-radius: 4px; background: var(--wine-deep); }
-.t-machine .t-neck { position: absolute; left: 34%; right: 34%; top: 44%; height: 24%; background: var(--pink); border-left: 3px solid var(--wine); border-right: 3px solid var(--wine); }
-.t-machine .t-base { position: absolute; left: 10%; right: 10%; bottom: 0; height: 34%; background: var(--pink); border: 3px solid var(--wine); clip-path: polygon(24% 0, 76% 0, 100% 100%, 0 100%); }
-.t-machine .t-ticket-mask { position: absolute; left: 31%; right: 31%; top: calc(45% - 7px); height: 46%; overflow: hidden; }
-.t-machine .t-ticket { width: 100%; padding: 8px 6px 10px; background: var(--paper); border: 2px dashed var(--red); color: var(--ink); text-align: center; font: 600 clamp(10px, 4.6cqi, 11px)/1.25 var(--serif); transform: translateY(-105%); animation: feat-dispense 5.5s cubic-bezier(.3,.7,.3,1) infinite; }
-.t-machine .t-ticket b { display: block; font-family: var(--font-display); font-weight: 400; font-size: .95rem; margin-top: 4px; }
-.t-machine .t-ticket i { display: block; height: 9px; margin: 4px auto 0; width: 80%; border-radius: 3px; background: var(--ink); }
-@keyframes feat-dispense { 0%, 12% { transform: translateY(-105%); } 40%, 78% { transform: translateY(0); } 95%, 100% { transform: translateY(-105%); } }
+.machine2 { width: 74%; height: 86%; display: block; overflow: visible; }
+.machine2 .tk { animation: dispense2 5.5s cubic-bezier(.3,.7,.3,1) infinite; }
+@keyframes dispense2 { 0%, 12% { transform: translateY(-102px); } 40%, 78% { transform: translateY(0); } 95%, 100% { transform: translateY(-102px); } }
 
 /* 2 · Share wishlists: clipboard + receipt */
 .t-clipboard { position: relative; width: 60%; height: 80%; }
@@ -568,7 +559,7 @@ b, strong { font-weight: 700; font-family: inherit; }
 @keyframes feat-stamp { 0%, 30% { transform: scale(0) rotate(-20deg); } 38%, 88% { transform: scale(1) rotate(-12deg); } 96%, 100% { transform: scale(0) rotate(-20deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .t-machine .t-ticket { animation: none; transform: none; }
+  .machine2 .tk { animation: none; transform: none; }
   .t-clipboard .t-row, .t-clipboard .t-total, .t-clipboard .t-bars, .t-notepad .t-cols span { animation: none; opacity: 1; }
   .t-envelope .t-flap { animation: none; transform: rotateX(180deg); z-index: 0; }
   .t-envelope .t-letter { animation: none; transform: translateY(-62%); }
