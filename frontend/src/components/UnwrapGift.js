@@ -189,7 +189,7 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
                 <div className="reveal-actions" data-testid="unwrap-good-actions">
                   <a
                     href={`/groups/${groupId}/match-wishlist`}
-                    className="btn-reveal-primary"
+                    className="btn btn-primary"
                     data-testid="unwrap-wishlist-link"
                     onClick={goMatchWishlist()}
                   >
@@ -205,7 +205,7 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
                 <div className="reveal-actions" data-testid="unwrap-bad-actions">
                   <a
                     href={`/groups/${groupId}/match-wishlist#ideas`}
-                    className="btn-reveal-primary"
+                    className="btn btn-primary"
                     data-testid="unwrap-ideas-link"
                     onClick={goMatchWishlist("#ideas")}
                   >
@@ -213,7 +213,7 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
                   </a>
                   <a
                     href={`/groups/${groupId}/match-wishlist`}
-                    className="btn-reveal-outline"
+                    className="btn btn-outline"
                     data-testid="unwrap-peek-wishlist-link"
                     onClick={goMatchWishlist()}
                   >
@@ -245,9 +245,9 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
           </svg>
         </div>
         <div className="actions" data-testid="unwrap-actions">
-          {showUntie && <button className="link-btn" onClick={onAssist} data-testid="unwrap-assist">Untie it for me</button>}
-          {showTear && <button className="link-btn" onClick={onAssist} data-testid="unwrap-assist">Tear it for me</button>}
-          {showAgain && <button className="link-btn again" onClick={onUnwrapAgain} data-testid="unwrap-again">Unwrap again</button>}
+          {showUntie && <button type="button" className="btn btn-outline-light btn-sm" onClick={onAssist} data-testid="unwrap-assist">Untie it for me</button>}
+          {showTear && <button type="button" className="btn btn-outline-light btn-sm" onClick={onAssist} data-testid="unwrap-assist">Tear it for me</button>}
+          {showAgain && <button type="button" className="btn btn-outline-light btn-sm" onClick={onUnwrapAgain} data-testid="unwrap-again">Unwrap again</button>}
         </div>
       </div>
     </div>

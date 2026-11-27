@@ -1,30 +1,22 @@
 [
   {
-    "content": "Backend: refactor quiz to per-group schema; new endpoints; remove /api/quiz/*; update members_of, draw, demo seeding",
+    "content": "Define unified .btn-primary/.btn-outline/.btn-outline-light/.btn-disabled CSS, covering a, a:visited, button for every state",
     "status": "completed"
   },
   {
-    "content": "Backend: add Quizmaster handling (leader has no quiz result, counts as Good); santas-list per group",
+    "content": "Audit codebase for current button class use and one-off button styles",
     "status": "completed"
   },
   {
-    "content": "Frontend: remove /quiz page, nav link and Santa's quiz route; keep Santa's list inside group",
+    "content": "Replace one-off button styles with the new classes site-wide (Enter, Start a group, Sign in/out, Ask Santa, Take the quiz, Submit, Publish, Draw, Share, Unwrap again, Untie/Tear, reveal-card trio, etc.)",
     "status": "completed"
   },
   {
-    "content": "Frontend: QuizBuilder UI (3–10 questions, 2–4 answers, Nice/Meh/Naughty, pass-mark slider, examples, preview, publish, edit-until-first-submission)",
+    "content": "Fix UnwrapGift button-state logic: tied -> Untie it for me; tearing -> Tear it for me; revealed -> Unwrap again (exclusive)",
     "status": "completed"
   },
   {
-    "content": "Frontend: TakeQuiz page routed as /groups/:id/quiz with ornament dots; result seal; one attempt only",
-    "status": "completed"
-  },
-  {
-    "content": "Frontend: GroupDetail updates — leader prompt, member CTA with leader name, Draw button \"Waiting for the quiz\"",
-    "status": "completed"
-  },
-  {
-    "content": "Call testing agent to verify the whole quiz builder flow",
+    "content": "Run axe-core contrast check on every page and state, list failures, fix",
     "status": "completed"
   }
 ]

@@ -105,35 +105,121 @@ body { margin: 0; background: var(--night); color: var(--cream-text); font-famil
 .lace.lace-compact { padding: 14px; }
 .lace.lace-compact::before { inset: 10px; }
 
-/* ---------------------------------------------------------------- buttons */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .6em 1.3em; border-radius: 999px; font: 800 1.02rem/1.1 var(--serif); cursor: pointer; border: 2px solid transparent; text-decoration: none; transition: background-color .2s ease, box-shadow .25s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
-.btn:active { transform: scale(.98); }
-.btn:disabled, .btn[aria-disabled="true"] {
-  background: var(--disabled-bg) !important;
-  color: var(--disabled-text) !important;
-  border-color: var(--disabled-bg) !important;
-  box-shadow: none !important;
-  cursor: not-allowed;
-  opacity: 1;
+/* ---------------------------------------------------------------- Unified buttons
+ * Four canonical button classes. Text colour is locked at every state
+ * (:link, :visited, :hover, :focus, :focus-visible, :active, disabled) with !important
+ * so a generic `a { color: ... }` rule can never override it. Icons inside use currentColor.
+ */
+.btn,
+a.btn,
+button.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  min-height: 48px; padding: .6em 1.3em; border-radius: 999px;
+  font: 700 1rem/1.1 var(--font-body);
+  cursor: pointer; border: 2px solid transparent; text-decoration: none;
+  letter-spacing: 0; text-transform: none;
+  transition: background-color .2s ease, box-shadow .25s ease, color .2s ease, border-color .2s ease, transform .15s ease;
 }
-.btn-red { background: var(--red); color: #FFFFFF; border-color: var(--gold-soft); box-shadow: 0 0 18px rgba(232,182,76,.35); }
-.btn-red:hover:not(:disabled) { background: var(--red-hover); color: #FFFFFF; box-shadow: 0 0 30px rgba(232,182,76,.6); }
-.btn-pine { background: var(--pine); color: var(--cream-text); border-color: var(--gold-soft); }
-.btn-pine:hover:not(:disabled) { background: #173a28; color: var(--cream-text); }
-.btn-ghost { background: transparent; color: var(--cream-text); border-color: var(--cream-text); border-width: 1.5px; }
-.btn-ghost:hover:not(:disabled) { background: rgba(232,182,76,.16); color: var(--cream-text); }
-/* Ghost buttons on cream surfaces become wine outlines */
-:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) .btn-ghost {
-  color: var(--wine); border-color: var(--wine); border-width: 1.5px;
+.btn:active, a.btn:active, button.btn:active { transform: scale(.98); }
+.btn:focus-visible, a.btn:focus-visible, button.btn:focus-visible {
+  outline: 3px solid #E8B64C; outline-offset: 2px;
 }
-:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) .btn-ghost:hover:not(:disabled) {
-  background: rgba(122,16,32,.08); color: var(--wine);
+.btn svg, a.btn svg, button.btn svg { color: currentColor; fill: currentColor; stroke: currentColor; }
+
+/* Primary — red fill, white text */
+.btn-primary,
+a.btn-primary, a.btn-primary:link, a.btn-primary:visited,
+button.btn-primary {
+  background: #C41E3A !important; color: #FFFFFF !important;
+  border-color: #C41E3A !important;
+  box-shadow: 0 0 18px rgba(232,182,76,.35);
 }
-.btn-cream { background: var(--cream); color: var(--ink); border-color: var(--gold); }
-.btn-cream:hover:not(:disabled) { background: #fff; color: var(--ink); }
+.btn-primary:hover:not(:disabled):not([aria-disabled="true"]),
+a.btn-primary:hover, button.btn-primary:hover:not(:disabled) {
+  background: #A3172F !important; color: #FFFFFF !important; border-color: #A3172F !important;
+  box-shadow: 0 0 30px rgba(232,182,76,.55);
+}
+.btn-primary:focus-visible, a.btn-primary:focus-visible { color: #FFFFFF !important; }
+
+/* Outline — wine border/text on cream; fills wine on hover with white text */
+.btn-outline,
+a.btn-outline, a.btn-outline:link, a.btn-outline:visited,
+button.btn-outline {
+  background: transparent !important; color: #7A1020 !important;
+  border: 2px solid #7A1020 !important;
+}
+.btn-outline:hover:not(:disabled):not([aria-disabled="true"]),
+a.btn-outline:hover, button.btn-outline:hover:not(:disabled) {
+  background: #7A1020 !important; color: #FFFFFF !important; border-color: #7A1020 !important;
+}
+.btn-outline:focus-visible, a.btn-outline:focus-visible { color: #7A1020 !important; }
+
+/* Outline-light — cream border/text on dark pages; fills cream on hover with ink text */
+.btn-outline-light,
+a.btn-outline-light, a.btn-outline-light:link, a.btn-outline-light:visited,
+button.btn-outline-light {
+  background: transparent !important; color: #FBF4EA !important;
+  border: 2px solid #FBF4EA !important;
+}
+.btn-outline-light:hover:not(:disabled):not([aria-disabled="true"]),
+a.btn-outline-light:hover, button.btn-outline-light:hover:not(:disabled) {
+  background: #FBF4EA !important; color: #3A0A12 !important; border-color: #FBF4EA !important;
+}
+.btn-outline-light:focus-visible, a.btn-outline-light:focus-visible { color: #FBF4EA !important; }
+
+/* Disabled — locked across all variants and state combinations */
+.btn:disabled, .btn[aria-disabled="true"],
+a.btn[aria-disabled="true"], a.btn-disabled, a.btn-disabled:visited,
+.btn-disabled, button.btn-disabled, button.btn:disabled {
+  background: #E7DCCD !important; color: #6B5A5C !important; border-color: #E7DCCD !important;
+  box-shadow: none !important; cursor: not-allowed; opacity: 1;
+  pointer-events: none;
+}
+
+/* ---------------- Back-compat aliases so existing JSX keeps working ---------------- */
+.btn-red, a.btn-red, a.btn-red:visited, button.btn-red {
+  background: #C41E3A !important; color: #FFFFFF !important; border-color: #C41E3A !important;
+  box-shadow: 0 0 18px rgba(232,182,76,.35);
+}
+.btn-red:hover:not(:disabled), a.btn-red:hover, button.btn-red:hover:not(:disabled) {
+  background: #A3172F !important; color: #FFFFFF !important; border-color: #A3172F !important;
+  box-shadow: 0 0 30px rgba(232,182,76,.55);
+}
+.btn-pine, a.btn-pine, a.btn-pine:visited, button.btn-pine {
+  background: #1F4A33 !important; color: #FFFFFF !important; border-color: #1F4A33 !important;
+}
+.btn-pine:hover:not(:disabled), a.btn-pine:hover, button.btn-pine:hover:not(:disabled) {
+  background: #173a28 !important; color: #FFFFFF !important; border-color: #173a28 !important;
+}
+.btn-cream, a.btn-cream, a.btn-cream:visited, button.btn-cream {
+  background: transparent !important; color: #7A1020 !important; border: 2px solid #7A1020 !important;
+}
+.btn-cream:hover:not(:disabled), a.btn-cream:hover, button.btn-cream:hover:not(:disabled) {
+  background: #7A1020 !important; color: #FFFFFF !important; border-color: #7A1020 !important;
+}
+/* Ghost is context-aware: cream outline on dark pages, wine outline on cream surfaces */
+.btn-ghost, a.btn-ghost, a.btn-ghost:visited, button.btn-ghost {
+  background: transparent !important; color: #FBF4EA !important; border: 2px solid #FBF4EA !important;
+}
+.btn-ghost:hover:not(:disabled), a.btn-ghost:hover, button.btn-ghost:hover:not(:disabled) {
+  background: #FBF4EA !important; color: #3A0A12 !important; border-color: #FBF4EA !important;
+}
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) .btn-ghost,
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) a.btn-ghost,
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) a.btn-ghost:visited,
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) button.btn-ghost {
+  background: transparent !important; color: #7A1020 !important; border: 2px solid #7A1020 !important;
+}
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) .btn-ghost:hover:not(:disabled),
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) a.btn-ghost:hover,
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) button.btn-ghost:hover:not(:disabled) {
+  background: #7A1020 !important; color: #FFFFFF !important; border-color: #7A1020 !important;
+}
 .btn-sm { min-height: 38px; padding: .4em .95em; font-size: .9rem; }
-.link-btn { background: none; border: 0; padding: 4px 2px; color: var(--red-link); font: italic 400 1rem var(--serif); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+.link-btn { background: none; border: 0; padding: 4px 2px; color: var(--red-link); font: italic 400 1rem var(--font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .link-btn:hover:not(:disabled) { color: var(--red-link); text-decoration-thickness: 2px; }
+.link-btn:visited { color: var(--red-link); }
 
 .field-label { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); margin-bottom: 6px; }
 .ss-input { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--wine); background: #fffaf3; color: var(--ink); font: 400 1rem var(--serif); transition: border-color .2s ease; }
@@ -602,7 +688,7 @@ b, strong { font-weight: 700; font-family: inherit; }
   position: relative; display: inline-grid; place-items: center;
   width: var(--w); height: calc(var(--w) * 0.3);
   padding: 0; border: none; border-radius: 16px; cursor: pointer; text-decoration: none;
-  color: var(--cream-xb);
+  color: #FFFFFF;
   background:
     linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.08) 48%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.12) 100%),
     repeating-linear-gradient(-55deg, rgba(255,255,255,0.13) 0 18px, rgba(255,255,255,0) 18px 36px),
@@ -619,7 +705,7 @@ b, strong { font-weight: 700; font-family: inherit; }
 .xmas-btn .bulbs::after { content: ""; inset: -4px; border-color: #fff1c4; opacity: 0; animation: xmas-twinkle 1.6s steps(1) .8s infinite; }
 @keyframes xmas-twinkle { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .55; } }
 
-.xmas-btn .label { position: relative; font: 400 calc(var(--w) * 0.18)/1 var(--font-display); letter-spacing: 0.02em; text-shadow: 0 2px 0 var(--wine-xb), 0 0 14px rgba(255,214,140,0.45); }
+.xmas-btn .label { position: relative; font: 700 calc(var(--w) * 0.18)/1 var(--font-heading); letter-spacing: 0; color: #FFFFFF; text-shadow: 0 2px 0 var(--wine-xb), 0 0 14px rgba(255,214,140,0.45); }
 .xmas-btn .snowcap { position: absolute; left: -6px; right: -6px; top: calc(var(--w) * -0.055); height: calc(var(--w) * 0.12); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(90,11,22,0.35)); }
 .xmas-btn .star { position: absolute; width: calc(var(--w) * 0.05); fill: var(--bulb); filter: drop-shadow(0 0 3px var(--bulb-glow)); }
 
@@ -675,11 +761,8 @@ b, strong { font-weight: 700; font-family: inherit; }
 .unwrap-card-santa { position: absolute; top: -28px; right: -20px; z-index: 2; pointer-events: none; width: 72px; height: auto; }
 @media (max-width: 599px) { .unwrap-card-santa { top: -22px; right: -14px; width: 60px; } }
 .unwrap .card .reveal-actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 4px; width: min(100%, 260px); }
-.unwrap .card .btn-reveal-primary, .unwrap .card .btn-reveal-outline { width: 100%; min-height: 44px; border-radius: 999px; font: 600 1rem var(--serif); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; box-sizing: border-box; }
-.unwrap .card .btn-reveal-outline { background: var(--cream); color: var(--wine); border: 1.5px solid var(--wine); }
-.unwrap .card .btn-reveal-outline:hover { background: rgba(122,16,32,.08); color: var(--wine); text-decoration: none; }
-.unwrap .card .btn-reveal-primary { background: var(--red); color: #FFFFFF; border: 2px solid var(--gold-soft); }
-.unwrap .card .btn-reveal-primary:hover { background: var(--red-hover); color: #FFFFFF; text-decoration: none; }
+/* Reveal-card buttons use the canonical .btn.btn-primary / .btn.btn-outline classes */
+.unwrap .card .reveal-actions .btn { width: 100%; }
 .unwrap .card a { margin: 0; color: inherit; text-decoration: none; }
 .unwrap .actions { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 44px; }
 .unwrap canvas.layer { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; }
