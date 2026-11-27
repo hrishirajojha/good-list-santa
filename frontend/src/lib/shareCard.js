@@ -42,7 +42,7 @@ export function reaction(score) {
 
 export async function renderVerdictCard(v, siteUrl) {
   await Promise.all([
-    document.fonts.load('400 64px "Christmas Reindeer"'), document.fonts.load('italic 400 40px "Lora"'),
+    document.fonts.load('400 64px "Amore Christmas"'), document.fonts.load('italic 400 40px "Lora"'),
     document.fonts.load('400 40px "Lora"'),
   ]).catch(() => {});
   const [checker, santa] = await Promise.all([loadImg("/textures/velvet-checker.png"), loadImg("/images/santa-cutout.png")]);
@@ -59,7 +59,7 @@ export async function renderVerdictCard(v, siteUrl) {
 
   // header label
   ctx.fillStyle = C.goldSoft;
-  ctx.font = '400 30px "Christmas Reindeer", Georgia, serif';
+  ctx.font = '400 30px "Amore Christmas", Georgia, serif';
   ctx.textAlign = "left";
   if ("letterSpacing" in ctx) ctx.letterSpacing = "2.4px";
   ctx.fillText("SECRET SANTA · THE VERDICT", 80, 110);
@@ -111,7 +111,7 @@ export async function renderVerdictCard(v, siteUrl) {
   const x0 = 140, maxW = 800;
   let y = 320;
   ctx.fillStyle = C.pine;
-  ctx.font = '400 28px "Christmas Reindeer", Georgia, serif';
+  ctx.font = '400 28px "Amore Christmas", Georgia, serif';
   ctx.fillText("EFFORT SCORE", x0, y);
   y += 180;
   // candy-cane lettering for the score
@@ -121,7 +121,7 @@ export async function renderVerdictCard(v, siteUrl) {
   pctx.fillStyle = "#FFFFFF"; pctx.fillRect(0, 0, 24, 24);
   pctx.strokeStyle = "#C41E3A"; pctx.lineWidth = 8.5;
   for (const o of [-24, 0, 24]) { pctx.beginPath(); pctx.moveTo(o, 0); pctx.lineTo(o + 24, 24); pctx.stroke(); }
-  ctx.font = '400 190px "Christmas Reindeer", Georgia, serif';
+  ctx.font = '400 190px "Amore Christmas", Georgia, serif';
   ctx.fillStyle = ctx.createPattern(pc, "repeat");
   ctx.fillText(`${v.score}/10`, x0 - 4, y);
   ctx.lineWidth = 3; ctx.strokeStyle = "#8E1428";
@@ -141,7 +141,7 @@ export async function renderVerdictCard(v, siteUrl) {
   // headline
   y += barH + 90;
   ctx.fillStyle = C.ink;
-  ctx.font = '400 60px "Christmas Reindeer", Georgia, serif';
+  ctx.font = '400 60px "Amore Christmas", Georgia, serif';
   for (const l of wrap(ctx, v.headline, maxW, 3)) { ctx.fillText(l, x0, y); y += 70; }
 
   // gift quote
@@ -152,20 +152,20 @@ export async function renderVerdictCard(v, siteUrl) {
 
   // sentence
   y += 24;
-  ctx.font = '400 28px "Christmas Reindeer", Georgia, serif';
+  ctx.font = '400 28px "Amore Christmas", Georgia, serif';
   ctx.fillStyle = C.pine;
   for (const l of wrap(ctx, `SENTENCE: ${v.sentence}`.toUpperCase(), maxW, 2)) { ctx.fillText(l, x0, y); y += 36; }
 
   // signature
   ctx.fillStyle = "#5A0B16";
-  ctx.font = '400 96px "Christmas Reindeer", Georgia, serif';
+  ctx.font = '400 96px "Amore Christmas", Georgia, serif';
   ctx.textAlign = "right";
   ctx.fillText("— Santa", cx + cw - 70, cy + ch - 60);
 
   // site URL
   ctx.textAlign = "center";
   ctx.fillStyle = C.goldSoft;
-  ctx.font = '400 28px "Christmas Reindeer", Georgia, serif';
+  ctx.font = '400 28px "Amore Christmas", Georgia, serif';
   ctx.fillText(siteUrl.replace(/^https?:\/\//, ""), W / 2, H - 58);
 
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("canvas"))), "image/png"));

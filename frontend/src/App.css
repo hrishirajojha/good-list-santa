@@ -13,7 +13,7 @@
   --cream-text: #F3EAD3;      /* display + body text on dark / photo backgrounds */
   --card-pine: #2F3B23;       /* display text on cream cards */
   --card-burgundy: #5A0B16;   /* display text on cream cards */
-  --font-display: "Christmas Reindeer", Georgia, serif;
+  --font-display: "Amore Christmas", Georgia, serif;
   --script: var(--font-display);
   --display: var(--font-display);
   --serif: "Lora", Georgia, "Times New Roman", serif;
@@ -320,7 +320,7 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
   .typed span, .enter, .gift .lid-group, .candybar > i { transition: none !important; }
 }
 
-/* ================================================================ typography system (Christmas Reindeer display / Lora body) */
+/* ================================================================ typography system (Amore Christmas display / Lora body) */
 h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; letter-spacing: .01em; }
 .font-extrabold, .font-bold { font-family: var(--font-display); font-weight: 400 !important; letter-spacing: .01em; }
 .font-script { font-family: var(--font-display) !important; font-weight: 400 !important; letter-spacing: 0; line-height: 1.15; padding-block: .06em; }
