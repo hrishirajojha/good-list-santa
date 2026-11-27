@@ -246,20 +246,23 @@ export default function Intro({ onEnter }) {
         <img ref={endRef} className="intro-end-still" alt="" aria-hidden="true" data-testid="intro-end-still" />
         <div className="vignette" />
         <div className="title">
-          <h1 className="typed intro-title" ref={titleRef} data-testid="intro-title">
+          <h1 className="typed intro-title" ref={titleRef} data-text={TITLE} data-testid="intro-title">
             <span className="sr-only">{TITLE}</span>
             {letters(TITLE)}
             <i className="caret" aria-hidden="true" />
             <span className="intro-sparkles" aria-hidden="true">
               {[
-                { l: "6%",   t: "-10%", s: 16, d: 2.4, dl: 0.0 },
-                { l: "22%",  t: "42%",  s: 12, d: 2.0, dl: 0.6 },
-                { l: "40%",  t: "-12%", s: 10, d: 2.8, dl: 1.1 },
-                { l: "52%",  t: "26%",  s: 14, d: 1.8, dl: 0.3 },
-                { l: "66%",  t: "58%",  s: 11, d: 2.6, dl: 1.4 },
-                { l: "78%",  t: "-8%",  s: 18, d: 3.2, dl: 0.9 },
-                { l: "90%",  t: "32%",  s: 12, d: 2.2, dl: 1.7 },
-                { l: "-2%",  t: "48%",  s: 10, d: 2.4, dl: 2.0 },
+                { l: "6%",   t: "-10%", s: 18, d: 2.4, dl: 0.0 },
+                { l: "22%",  t: "42%",  s: 14, d: 2.0, dl: 0.6 },
+                { l: "40%",  t: "-12%", s: 12, d: 2.8, dl: 1.1 },
+                { l: "52%",  t: "26%",  s: 16, d: 1.8, dl: 0.3 },
+                { l: "66%",  t: "58%",  s: 13, d: 2.6, dl: 1.4 },
+                { l: "78%",  t: "-8%",  s: 22, d: 3.2, dl: 0.9 },
+                { l: "90%",  t: "32%",  s: 14, d: 2.2, dl: 1.7 },
+                { l: "-2%",  t: "48%",  s: 12, d: 2.4, dl: 2.0 },
+                { l: "16%",  t: "72%",  s: 15, d: 2.6, dl: 0.4 },
+                { l: "48%",  t: "-16%", s: 20, d: 2.3, dl: 1.9 },
+                { l: "72%",  t: "76%",  s: 10, d: 2.8, dl: 1.2 },
               ].map((p, i) => (
                 <svg
                   key={i}
