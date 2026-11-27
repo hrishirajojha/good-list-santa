@@ -18,6 +18,7 @@ export default function DrawPage() {
   const [group, setGroup] = useState(null);
   const [members, setMembers] = useState(null);
   const [unwrapOpen, setUnwrapOpen] = useState(false);
+  const [showChips, setShowChips] = useState(false);
   const [alreadyOpened, setAlreadyOpened] = useState(false);
   const houseRef = useRef(null);
   const runIdRef = useRef(0);
@@ -60,6 +61,8 @@ export default function DrawPage() {
     let LO = null;
     try { LO = JSON.parse(svg.dataset.layout); } catch { LO = null; }
     if (!LO) return;
+    // Phones: if name plates (16 SVG units) render under 11px on screen, show a chip row too.
+    try { const sc = svg.getBoundingClientRect().width / LO.W; setShowChips(16 * sc < 11); } catch { setShowChips(false); }
     // Tap behaviour: own window opens gift, others toast
     svg.querySelectorAll(".win").forEach((win) => {
       const i = +win.dataset.i;
@@ -217,6 +220,22 @@ export default function DrawPage() {
           <button type="button" className="house-watch-again" onClick={() => playSparkRef.current && playSparkRef.current(true)} data-testid="house-watch-spark-again">Watch again</button>
         </header>
         <div ref={houseRef} className="house" id="house" aria-label={`${g.name} house`} />
+        {showChips && (
+          <div className="house-chips" role="list" aria-label="Housemates" data-testid="house-name-chips">
+            {mates.map((m, i) => (
+              <button
+                key={i}
+                type="button"
+                role="listitem"
+                className={`house-chip${i === myIndex ? " mine" : ""}`}
+                onClick={() => { const w = houseRef.current && houseRef.current.querySelector(`.win[data-i="${i}"]`); if (w) w.dispatchEvent(new MouseEvent("click", { bubbles: true })); }}
+                data-testid={`house-chip-${i}`}
+              >
+                {i === myIndex ? "You" : cleanHeading(m.name)}
+              </button>
+            ))}
+          </div>
+        )}
         <Link to={`/groups/${id}`} className="house-back-link" data-testid="draw-back-to-group-link">Back to {g.name}</Link>
       </div>
       <UnwrapGift open={unwrapOpen} onClose={closeUnwrap} match={data.match} group={g} onOpened={onOpened} alreadyOpened={alreadyOpened && unwrapOpen} groupId={id} />

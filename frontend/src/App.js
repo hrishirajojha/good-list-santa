@@ -24,6 +24,7 @@ function Shell() {
   return (
     <>
       <Snow />
+      <PauseWhenHidden />
       <Header />
       <main id="main">
         <Outlet />
@@ -39,6 +40,41 @@ function RequireAuth({ children }) {
   if (!ready) return <div className="photo-bg photo-velvet page"><Spinner label="Checking Santa's list…" /></div>;
   if (!user) return <Navigate to={`/signin?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
   return children;
+}
+
+/* Pause every CSS animation loop (snow, sparkles, twinkles) while the tab is hidden.
+ * requestAnimationFrame loops (house spark, gift bow) already pause in hidden tabs. */
+function PauseWhenHidden() {
+  React.useEffect(() => {
+    const sync = () => document.documentElement.classList.toggle("tab-hidden", document.hidden);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    // Phones: when the keyboard opens, keep the focused field and its form's submit button in view.
+    const onFocus = (e) => {
+      if (window.innerWidth >= 768) return;
+      const t = e.target;
+      if (!t || !t.matches || !t.matches("input, textarea, select")) return;
+      setTimeout(() => {
+        try {
+          const form = t.closest("form, .lace, .parchment");
+          const submit = form && form.querySelector('button[type="submit"], [data-testid$="submit-button"], [data-testid$="save-button"]');
+          (submit || t).scrollIntoView({ block: submit ? "end" : "center", behavior: "smooth" });
+          if (submit) t.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        } catch {}
+      }, 320);
+    };
+    document.addEventListener("focusin", onFocus);
+    // When the on-screen keyboard resizes the visual viewport, re-run the keep-in-view check.
+    const vv = window.visualViewport;
+    const onVV = () => { const a = document.activeElement; if (a && a.matches && a.matches("input, textarea, select")) onFocus({ target: a }); };
+    vv && vv.addEventListener("resize", onVV);
+    // Scrollbar-free viewport width (Windows' permanent scrollbar makes 100vw too wide).
+    const setVw = () => document.documentElement.style.setProperty("--vw", document.documentElement.clientWidth + "px");
+    setVw();
+    window.addEventListener("resize", setVw);
+    return () => { document.removeEventListener("visibilitychange", sync); document.removeEventListener("focusin", onFocus); vv && vv.removeEventListener("resize", onVV); window.removeEventListener("resize", setVw); };
+  }, []);
+  return null;
 }
 
 function ScrollTop() {

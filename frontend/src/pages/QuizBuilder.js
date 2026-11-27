@@ -153,6 +153,7 @@ export default function QuizBuilder() {
   const [questions, setQuestions] = useState([]);
   const [passPct, setPassPct] = useState(60);
   const [mode, setMode] = useState("edit");
+  const [mobileTab, setMobileTab] = useState("templates");
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const dragFrom = useRef(null);
@@ -335,7 +336,13 @@ export default function QuizBuilder() {
         {mode === "preview" ? (
           <QuizPreview questions={questions} passPct={passPct} groupName={group.name} />
         ) : (
-          <div className="qb-grid">
+          <>
+          {/* Phones only: Templates / Your quiz as two tabs (hidden on desktop via CSS) */}
+          <div className="qb-mobile-tabs" role="tablist" aria-label="Quiz builder sections">
+            <button type="button" role="tab" aria-selected={mobileTab === "templates"} className="qb-mtab" data-active={mobileTab === "templates"} onClick={() => setMobileTab("templates")} data-testid="qb-tab-templates">Templates</button>
+            <button type="button" role="tab" aria-selected={mobileTab === "mine"} className="qb-mtab" data-active={mobileTab === "mine"} onClick={() => setMobileTab("mine")} data-testid="qb-tab-mine">Your quiz ({questions.length})</button>
+          </div>
+          <div className="qb-grid" data-mtab={mobileTab}>
             {/* LEFT: template library */}
             <aside className="lace lace-ribbons qb-library" aria-labelledby="qb-lib-title" data-testid="quiz-library">
               <div className="qb-lib-head">
@@ -461,9 +468,10 @@ export default function QuizBuilder() {
               )}
             </section>
           </div>
+          </>
         )}
 
-        <div className="sticky bottom-4 mt-10 flex flex-wrap items-center justify-end gap-3 rounded-full bg-[color:var(--night)] px-4 py-3 shadow-lg">
+        <div className="qb-savebar sticky bottom-4 mt-10 flex flex-wrap items-center justify-end gap-3 rounded-full bg-[color:var(--night)] px-4 py-3 shadow-lg">
           <span className="mr-auto text-sm italic text-[color:var(--cream-text)]">{dirty ? "Unsaved changes" : (published ? "Published" : "Saved")}{anyProblem && " · fix the questions marked in red before publishing"}</span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => save({ thenPublish: false })} disabled={busy || locked} data-testid="quiz-save-button">Save draft</button>
           <button type="button" className="btn btn-red" onClick={() => save({ thenPublish: true })} disabled={busy || locked || anyProblem} data-testid="quiz-publish-button"><Send size={16} aria-hidden="true" /> {published ? "Save & re-notify" : "Publish quiz"}</button>

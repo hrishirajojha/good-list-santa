@@ -43,7 +43,7 @@ function VerdictCard({ v }) {
       <h2 className="m-0 mt-6 text-[clamp(1.6rem,4vw,2.2rem)] font-extrabold leading-tight" data-testid="judge-verdict-headline">{v.headline}</h2>
       <p className="m-0 mt-3 text-lg leading-relaxed" data-testid="judge-verdict-reasoning">{v.reasoning}</p>
       <p className="m-0 mt-4 rounded-xl bg-[color:var(--blush)] px-4 py-3" data-testid="judge-verdict-sentence"><span className="label-mono">The sentence: </span><span className="italic">{v.sentence}</span></p>
-      {v.photo && <img src={v.photo} alt="The gift in question" className="mt-4 max-h-48 rounded-lg border-2 border-[color:var(--gold)] object-cover" />}
+      {v.photo && <img src={v.photo} loading="lazy" decoding="async" alt="The gift in question" className="mt-4 max-h-48 rounded-lg border-2 border-[color:var(--gold)] object-cover" />}
       <p className="font-script m-0 mt-4 text-right text-5xl text-[color:var(--cream-text)]">— Santa</p>
     </article>
   );
@@ -268,7 +268,7 @@ export default function Judge() {
             <DialogTitle className="font-serif-ss text-2xl font-extrabold">Your verdict card</DialogTitle>
             <DialogDescription className="font-serif-ss text-base text-[color:var(--ink)]">This device can’t share images directly, so download it or copy the link.</DialogDescription>
           </DialogHeader>
-          {previewUrl && <img src={previewUrl} alt="Verdict card preview" className="mx-auto w-full max-w-[320px] rounded-lg shadow-lg" data-testid="judge-share-preview" />}
+          {previewUrl && <img src={previewUrl} loading="lazy" decoding="async" alt="Verdict card preview" className="mx-auto w-full max-w-[320px] rounded-lg shadow-lg" data-testid="judge-share-preview" />}
           <div className="flex flex-wrap justify-center gap-3">
             {previewUrl && (
               <a className="btn btn-red" href={previewUrl} download={`santa-verdict-${verdict?.score}-out-of-10.png`} data-testid="judge-download-button"><Download size={16} aria-hidden="true" /> Download image</a>

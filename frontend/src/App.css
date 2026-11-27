@@ -53,9 +53,10 @@ body { margin: 0; background: var(--night); color: var(--cream-text); font-famil
 }
 :where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card)
   :where(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
-  outline: 3px solid var(--wine) !important;
+  /* Gold ring everywhere; on cream it gets a thin wine inner ring so it stays visible */
+  outline: 3px solid var(--gold) !important;
   outline-offset: 3px !important;
-  box-shadow: none !important;
+  box-shadow: 0 0 0 2px #7A1020 !important;
 }
 
 .font-script { font-family: var(--script); font-weight: 400; }
@@ -1144,4 +1145,190 @@ body > .photo-bg .label-mono, .photo-bg > .page-inner > .label-mono,
   .sparkle-snowfall { display: none; }
   .sparkle-twinkle { animation: none; opacity: .9; }
   .sparkle-halo .sparkle-twinkle:nth-child(n+4) { display: none; }
+}
+
+/* ================================================================ PHONE OPTIMISATION (< 768px)
+ * Desktop is untouched: every rule below sits inside max-width: 767px (or is a no-op on desktop). */
+.qb-mobile-tabs { display: none; }
+.house-chips { display: none; }
+.tab-hidden .snow i, .tab-hidden .sparkle-drop, .tab-hidden .sparkle-twinkle, .tab-hidden .intro-sparkle,
+.tab-hidden .intro-title span[data-l], .tab-hidden .xmas-btn .label, .tab-hidden .xmas-btn .bulbs,
+.tab-hidden .feat-tile *, .tab-hidden .snow { animation-play-state: paused !important; }
+
+@media (max-width: 767px) {
+  /* ---- Global ---- */
+  html, body { overflow-x: clip; }
+  body { font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
+  p { font-size: 16px; line-height: 1.6; }
+  small, .text-xs, .text-sm, .label-mono, .field-label, .hint { font-size: max(14px, 1em) !important; }
+  .page { padding: 20px 16px calc(56px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); min-height: calc(100svh - 74px); }
+  .photo-bg { background-size: 400px 400px; background-attachment: scroll; min-height: 100svh; }
+  .page-inner h1 .font-script, .welcome-head h1 .font-script, .page-inner > h1.font-script,
+  .page-inner h1.font-script, h1.font-script { font-size: clamp(2.2rem, 9vw, 3rem) !important; line-height: 1.1; }
+  .font-script { min-height: 0; }
+  .font-script, .brand, .feat-title, .choice b, .house-title { font-size: max(24px, 1em); }
+
+  /* Header: 64px bar + 10px knit trim, menu drops down full width */
+  .site-header .bar > div { min-height: 64px; padding-top: 6px; padding-bottom: 6px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .site-header .brand { font-size: 26px; line-height: 1; }
+  .site-header .knit-band { height: 10px; background-size: auto 10px; }
+  [data-testid="header-menu-button"] { min-height: 44px; min-width: 44px; }
+  .mobile-menu { padding-top: env(safe-area-inset-top, 0px) !important; max-height: 100svh; overflow-y: auto; }
+  .mobile-menu .nav-link { display: flex; align-items: center; min-height: 48px; font-size: 20px !important; padding: 8px 14px; border-radius: 12px; }
+  .mobile-menu .btn { width: 100%; }
+
+  /* Buttons + tap targets */
+  .btn, a.btn, button.btn { min-height: 44px; }
+  .btn-sm, a.btn-sm, button.btn-sm { min-height: 44px; font-size: 15px; padding: .5em 1.1em; }
+  .lace .btn, .parchment .btn, .lace a.btn { width: 100%; }
+  .lace .flex.flex-wrap:has(> .btn), .lace .flex:has(> .btn + .btn) { flex-direction: column; align-items: stretch; gap: 12px; }
+  .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .chip, .qb-cat, .score-chip { min-height: 44px; font-size: 15px; }
+
+  /* Cards */
+  .lace, .parchment { max-width: 100%; padding: 22px 16px; }
+  .choice b { font-size: 26px; }
+  .choice span { font-size: 16px; }
+  .grid { gap: 16px; }
+
+  /* Forms: 16px inputs (iOS won't zoom), 48px tall */
+  .ss-input, input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; min-height: 48px; }
+  textarea.ss-input { min-height: 110px; }
+
+  /* ---- Intro ---- */
+  .title h1, .intro-title { font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.05; max-width: 92vw; white-space: normal; }
+  .title { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .xmas-btn { --w: min(70vw, 280px); }
+  .skip-intro { min-height: 44px; display: inline-flex; align-items: center; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right)); }
+
+  /* ---- Home ---- */
+  .welcome-cta { flex-direction: column; align-items: stretch; gap: 12px; width: 100%; max-width: 420px; margin-inline: auto; }
+  .welcome-cta .btn { width: 100%; }
+  .home-steps { grid-template-columns: 1fr !important; gap: 16px; }
+  .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px 4%; width: 100%; }
+  .feat-card { min-width: 0; }
+  .feat-tile { aspect-ratio: 4 / 5; width: 100%; }
+  .feat-title { font-size: 24px; line-height: 1.1; }
+  .feat-text { font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---- Groups / Quiz builder ---- */
+  .qb-mobile-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; position: sticky; top: 8px; z-index: 5; }
+  .qb-mtab { min-height: 48px; border-radius: 999px; border: 2px solid #FBF4EA; background: rgba(36,6,12,.65); color: #FBF4EA; font: 700 16px var(--font-body); backdrop-filter: blur(8px); }
+  .qb-mtab[data-active="true"] { background: #FBF4EA; color: #3A0A12; }
+  .qb-grid { grid-template-columns: 1fr !important; }
+  .qb-grid[data-mtab="templates"] > .qb-chosen { display: none; }
+  .qb-grid[data-mtab="mine"] > .qb-library { display: none; }
+  .qb-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 4px; margin-inline: -4px; padding-inline: 4px; scroll-snap-type: x proximity; }
+  .qb-cats::-webkit-scrollbar { display: none; }
+  .qb-cat { flex: 0 0 auto; scroll-snap-align: start; white-space: nowrap; }
+  .qb-quickstart { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .qb-savebar { border-radius: 20px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); flex-direction: column; align-items: stretch; }
+  .qb-savebar > span { margin: 0 !important; text-align: center; }
+  .qb-savebar .btn { width: 100%; }
+
+  /* ---- Taking the quiz ---- */
+  [data-testid="quiz-santa"] { flex-direction: row-reverse !important; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; }
+  [data-testid="quiz-santa"] .santa-frame { width: 64px !important; height: 64px; padding: 3px; border-radius: 50%; flex: 0 0 64px; }
+  [data-testid="quiz-santa"] .santa-frame .inner { aspect-ratio: 1; border-radius: 50%; }
+  [data-testid="quiz-santa"] .santa-frame .plaque { display: none; }
+  [data-testid="quiz-santa"] .speech { flex: 1; max-width: none !important; font-size: 15px; }
+  [data-testid="quiz-santa"] .speech.tail-down::after { left: -8px; bottom: auto; top: 50%; transform: translateY(-50%) rotate(135deg); }
+  .quiz-question { font-size: 22px !important; }
+  .option { min-height: 56px; font-size: 16px; }
+
+  /* ---- House ---- */
+  .house-page { height: calc(100svh - 74px); padding-bottom: env(safe-area-inset-bottom, 0px); display: flex; flex-direction: column; }
+  .house-page .house { flex: 1 1 auto; min-height: 0; }
+  .house-chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); scrollbar-width: none; position: relative; z-index: 3; flex: 0 0 auto; }
+  .house-chips::-webkit-scrollbar { display: none; }
+  .house-chip { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #E8B64C; background: #FBF4EA; color: #7A1020; font: 700 15px var(--font-body); }
+  .house-chip.mine { background: #C41E3A; color: #FFFFFF; border-color: #E8B64C; }
+  .house-page .house-back-link { bottom: auto; top: 10px; right: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* ---- Gift opening ---- */
+  .unwrap { touch-action: auto; overflow-y: auto; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+  .unwrap .gift { width: 84vw; max-width: 360px; touch-action: none; margin-inline: auto; }
+  .unwrap .gift.revealed, .unwrap .gift.done { touch-action: auto; }
+  .unwrap .card .who { overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .unwrap .card .reveal-actions { width: 100%; }
+  .unwrap .actions .btn { min-height: 44px; }
+
+  /* ---- Wishlist / Judge ---- */
+  .flex.flex-wrap.gap-2:has(> .chip) { row-gap: 10px; }
+  [data-testid="judge-verdict-card"] { width: 100%; }
+  .judge-mood, [data-testid="judge-santa"] .santa-frame { max-height: 120px; }
+}
+
+/* Phones in landscape: keep things on one screen where it matters */
+@media (max-width: 950px) and (max-height: 500px) and (orientation: landscape) {
+  .house-page { height: calc(100svh - 74px); }
+  .unwrap .gift { width: min(60vh, 84vw); }
+  .title h1, .intro-title { font-size: clamp(2rem, 8vh, 3.2rem); }
+  .xmas-btn { --w: min(40vw, 240px); }
+}
+@media (max-width: 767px) {
+  .grid:has(> [data-testid="judge-verdict-santa"]) > [data-testid="judge-verdict-santa"] { order: -1; }
+  [data-testid="judge-verdict-santa"] .santa-frame { width: 96px !important; }
+  [data-testid="judge-verdict-santa"] .santa-frame .plaque { font-size: 14px; }
+}
+@media (max-width: 767px) {
+  .mobile-menu [data-testid="menu-close-button"] { width: 44px !important; min-width: 44px; padding: 0; flex: 0 0 44px; }
+  .mobile-menu [data-slot="sheet-title"], .mobile-menu h2 { font-size: 30px !important; white-space: nowrap; }
+  .site-header .brand { min-height: 44px; display: inline-flex; align-items: center; }
+  .site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Phone tiles: shrink the illustrated paper contents so nothing is cut off inside the 4:5 tile */
+@media (max-width: 767px) {
+  .t-clipboard { width: 70%; height: 84%; }
+  .t-clipboard .t-receipt { padding: 14px 8px 10px; font-size: 9.5px; line-height: 1.4; max-height: 88%; overflow: hidden; }
+  .t-clipboard .t-receipt h3 { font-size: 16px; margin-bottom: 4px; }
+  .t-notepad { width: 74%; height: 80%; padding: 20px 10px 10px; }
+  .t-notepad h3 { font-size: 16px; margin-bottom: 4px; }
+  .t-notepad .t-cols { gap: 6px; font-size: 9.5px; line-height: 1.45; }
+  .t-notepad .t-cols b { font-size: 9.5px; }
+  .t-envelope { width: 80%; }
+}
+@media (max-width: 767px) {
+  .feat-text { -webkit-line-clamp: 1; font-size: 14px; }
+  .t-envelope { width: 76%; margin-top: 34%; }
+  .t-envelope .t-letter { gap: 3px; padding-top: 8px; }
+  .t-envelope .t-letter .t-score { font-size: 22px; }
+  .t-clipboard { height: 88%; }
+  .t-clipboard .t-receipt { max-height: none; overflow: visible; font-size: 9px; line-height: 1.3; padding: 12px 8px 8px; }
+  .t-clipboard .t-receipt li, .t-clipboard .t-receipt div { padding-block: 2px; }
+}
+@media (max-width: 767px) {
+  .t-envelope { margin-top: 30%; }
+  .t-envelope .t-letter { top: 0; height: 100%; animation-name: feat-rise-sm; }
+  @keyframes feat-rise-sm { 0%, 22% { transform: translateY(0); } 42%, 74% { transform: translateY(-44%); } 86%, 100% { transform: translateY(0); } }
+}
+
+/* ================================================================ Windows laptops & desktops
+ * Permanent scrollbars: full-width bands use the scrollbar-free width (--vw, set from
+ * documentElement.clientWidth in App.js) instead of 100vw, so they never cause a sideways scroll. */
+.knit-divider {
+  width: var(--vw, 100%);
+  margin-left: calc(50% - var(--vw, 100%) / 2);
+  margin-right: calc(50% - var(--vw, 100%) / 2);
+}
+html { scrollbar-color: #7A1020 #2A060D; scrollbar-width: thin; }
+html::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track { background: #2A060D; }
+html::-webkit-scrollbar-thumb { background: #7A1020; border-radius: 999px; border: 2px solid #2A060D; }
+html::-webkit-scrollbar-thumb:hover { background: #9A1A2C; }
+/* Crisp headings on Windows ClearType */
+h1, h2, .font-script, .brand, .feat-title, .house-title, .intro-title, .xmas-btn .label {
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
+}
+/* Keyboard: house windows and the gift bow get the same gold focus ring */
+.house svg .win { outline: none; cursor: pointer; }
+.house svg .win:focus-visible .wpane, .house svg .win:focus-visible rect:first-of-type { stroke: #E8B64C; stroke-width: 6; }
+.house svg .win:focus-visible { filter: drop-shadow(0 0 6px #E8B64C) drop-shadow(0 0 2px #E8B64C); }
+.unwrap #bowG:focus-visible { outline: none; filter: drop-shadow(0 0 4px #E8B64C) drop-shadow(0 0 10px #E8B64C); }
+.qb-mtab:focus-visible, .house-chip:focus-visible, .qb-cat:focus-visible { outline: 3px solid #E8B64C; outline-offset: 2px; }
+/* Short laptop screens (125%/150% scaling: 1280x720, 1366x768, 1536x864) */
+@media (min-width: 768px) and (max-height: 800px) {
+  .title h1, .intro-title { font-size: clamp(3rem, 12vh, 7rem); }
+  .xmas-btn { --w: min(240px, 30vh); }
+  .feat-grid { gap: 20px; }
 }

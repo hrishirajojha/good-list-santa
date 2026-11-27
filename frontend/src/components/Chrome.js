@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { Menu, LogOut, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { useAuth } from "@/context/AuthContext";
@@ -14,6 +14,13 @@ export function Header({ floating = false, hidden = false }) {
   const { user, signOut } = useAuth();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
+  const loc = useLocation();
+  // Santa's list lives under a group; use the group in the URL, else the last one visited.
+  const gm = loc.pathname.match(/^\/groups\/([^/]+)/);
+  if (gm && gm[1]) { try { localStorage.setItem("ss:lastGroup", gm[1]); } catch {} }
+  let lastGroup = gm ? gm[1] : null;
+  if (!lastGroup) { try { lastGroup = localStorage.getItem("ss:lastGroup"); } catch {} }
+  const santasListHref = lastGroup ? `/groups/${lastGroup}/santas-list` : "/groups";
 
   return (
     <header className={`site-header ${floating ? "floating" : ""} ${hidden ? "hidden-up" : ""}`} data-testid="site-header">
@@ -50,7 +57,7 @@ export function Header({ floating = false, hidden = false }) {
                   <Menu size={18} /> Menu
                 </button>
               </SheetTrigger>
-              <SheetContent side="right" className="tx-velvet w-[86vw] max-w-sm border-l-2 border-[color:var(--gold)] p-0 text-[color:var(--cream-text)] [&>button]:hidden">
+              <SheetContent side="top" className="tx-velvet mobile-menu w-full max-w-none border-b-2 border-[color:var(--gold)] p-0 text-[color:var(--cream-text)] [&>button]:hidden" data-testid="mobile-menu">
                 <div className="knit-band" />
                 <div className="flex items-center justify-between px-5 pt-5">
                   <SheetTitle className="font-script text-4xl font-normal text-[color:var(--cream-text)]">Secret Santa</SheetTitle>
@@ -65,8 +72,11 @@ export function Header({ floating = false, hidden = false }) {
                       {n.label}
                     </NavLink>
                   ))}
+                  <NavLink to={santasListHref} onClick={() => setOpen(false)} className="nav-link text-xl" data-testid="mobile-nav-santas-list-link">
+                    Santa{"\u2019"}s list
+                  </NavLink>
                 </nav>
-                <div className="px-5">
+                <div className="px-5 pb-5">
                   {user ? (
                     <button className="btn btn-ghost w-full" onClick={async () => { setOpen(false); await signOut(); nav("/home"); }} data-testid="mobile-signout-button">
                       <LogOut size={16} /> Sign out

@@ -7,13 +7,24 @@ import React, { useEffect, useRef } from "react";
  * At 97%–100% of scroll the end still crossfades in, then the title and Enter button appear.
  * Both films are 15 s at 24 fps with a keyframe on every frame, so no lite fallback is needed.
  */
-const SRC = {
-  wide: "/videos/intro-landscape-4k.mp4",
-  tall: "/videos/intro-portrait-4k.mp4",
+// Desktop keeps the untransformed 4K films; phones get lighter encodes and small stills.
+const isPhone = () => typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 768;
+const slowNet = () => { try { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ""))); } catch { return false; } };
+// Computers pick by real pixel width (CSS px x devicePixelRatio): 2560+ gets 4K, below that 1080p.
+// If the 4K film stalls or takes longer than 12 s, we drop to 1080p for the rest of the visit.
+let force1080 = false;
+const realWidth = () => Math.round(window.innerWidth * (window.devicePixelRatio || 1));
+const SRC_FOR = (k) => {
+  if (!isPhone()) {
+    if (k === "tall") return "/videos/intro-portrait-4k.mp4";
+    return !force1080 && realWidth() >= 2560 ? "/videos/intro-landscape-4k.mp4" : "/videos/intro-landscape-1080.mp4";
+  }
+  if (k === "tall") return slowNet() ? "/videos/intro-portrait-lite.mp4" : "/videos/intro-portrait-mobile.mp4";
+  return "/videos/intro-landscape-1080.mp4";
 };
-const END = {
-  wide: "/videos/intro-end-landscape-4k.webp",
-  tall: "/videos/intro-end-portrait-4k.webp",
+const END_FOR = (k) => {
+  if (!isPhone()) return k === "tall" ? "/videos/intro-end-portrait-4k.webp" : "/videos/intro-end-landscape-4k.webp";
+  return k === "tall" ? "/videos/intro-end-portrait-small.webp" : "/videos/intro-end-landscape-small.webp";
 };
 const TITLE = "Secret Santa";
 
@@ -43,7 +54,7 @@ export default function Intro({ onEnter }) {
     const title = lineOf(titleRef.current);
 
     let alive = true, ready = false, duration = 15, kind = null, usingEmbed = false;
-    let objectUrl = null, ctrl = null, raf = 0, current = 0;
+    let objectUrl = null, ctrl = null, raf = 0, current = 0, loadedSrc = null, seekStart = 0, slowSeeks = 0;
     const pick = () => (window.innerWidth / window.innerHeight < 1 ? "tall" : "wide");
     const setLoader = (on) => loaderRef.current && loaderRef.current.classList.toggle("done", !on);
 
@@ -54,11 +65,11 @@ export default function Intro({ onEnter }) {
     }
     function embedded() {
       usingEmbed = true;
-      v.src = SRC[kind || pick()]; // stream directly if the whole file can't be fetched first
+      v.src = SRC_FOR(kind || pick()); // stream directly if the whole file can't be fetched first
     }
     async function load(which, silent = false) {
       kind = which;
-      if (endRef.current) endRef.current.src = END[which];
+      if (endRef.current) endRef.current.src = END_FOR(which);
       if (!silent) {
         ready = false;
         setLoader(true);
@@ -66,8 +77,14 @@ export default function Intro({ onEnter }) {
       }
       if (ctrl) ctrl.abort();
       const my = (ctrl = new AbortController());
+      const url = SRC_FOR(which);
+      loadedSrc = url;
+      let slowTimer = null;
+      if (url.includes("-4k") && which === "wide") {
+        slowTimer = setTimeout(() => { if (my === ctrl && !ready) { force1080 = true; load(which, silent); } }, 12000);
+      }
       try {
-        const res = await fetch(SRC[which], { signal: my.signal });
+        const res = await fetch(url, { signal: my.signal });
         if (!res.ok || !res.body) throw new Error("fetch");
         const total = +res.headers.get("content-length") || 0;
         const reader = res.body.getReader(), chunks = [];
@@ -79,9 +96,11 @@ export default function Intro({ onEnter }) {
           got += value.length;
           if (total && !silent && loadBarRef.current) loadBarRef.current.style.width = Math.round((got / total) * 100) + "%";
         }
+        clearTimeout(slowTimer);
         if (!alive || my !== ctrl || kind !== which) return;
         show(new Blob(chunks, { type: "video/mp4" }));
       } catch (e) {
+        clearTimeout(slowTimer);
         if (e && e.name === "AbortError") return;
         if (alive && !usingEmbed) embedded();
       }
@@ -106,7 +125,7 @@ export default function Intro({ onEnter }) {
     let resizeTimer;
     const onResize = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { if (!usingEmbed && pick() !== kind) load(pick()); }, 300);
+      resizeTimer = setTimeout(() => { if (!usingEmbed && (pick() !== kind || SRC_FOR(pick()) !== loadedSrc)) load(pick()); }, 300);
     };
     window.addEventListener("resize", onResize);
 
@@ -125,9 +144,14 @@ export default function Intro({ onEnter }) {
       if (!alive) return;
       const p = progress();
       const target = seg(p, 0, FILM_END) * Math.max(0, duration - 0.05);
-      current += (target - current) * (reduce ? 1 : 0.16);
+      // Ease ~12% of the remaining distance per frame so 100px mouse-wheel jumps still glide.
+      current += (target - current) * (reduce ? 1 : 0.12);
       if (Math.abs(target - current) < 0.001) current = target;
-      if (ready && !v.seeking && Math.abs(v.currentTime - current) > 0.008) v.currentTime = current;
+      if (ready && v.seeking && seekStart && performance.now() - seekStart > 450 && loadedSrc && loadedSrc.includes("landscape-4k")) {
+        if (++slowSeeks >= 4 && !force1080) { force1080 = true; slowSeeks = 0; load(kind, true); }
+        seekStart = performance.now();
+      }
+      if (ready && !v.seeking && Math.abs(v.currentTime - current) > 0.008) { v.currentTime = current; seekStart = performance.now(); }
 
       hintRef.current.style.opacity = String(1 - seg(p, 0.01, 0.05));
       barRef.current.style.transform = "scaleX(" + seg(p, 0, FILM_END).toFixed(4) + ")";
