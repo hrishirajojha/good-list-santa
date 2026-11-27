@@ -351,6 +351,102 @@ class QuizRefactorTester:
         
         self.test("Overview has no quiz field", _test)
 
+    def test_wishlist_claim_features(self):
+        """Test new wishlist claim endpoints for Bad-list wishlist visibility"""
+        def _test():
+            # Create a demo group with draw
+            r = requests.post(f"{BASE_URL}/demo", json={}, headers=self.headers())
+            assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+            demo_group_id = r.json()["id"]
+            self.log(f"Created demo group {demo_group_id}")
+            
+            # Run the draw
+            r = requests.post(f"{BASE_URL}/groups/{demo_group_id}/draw",
+                            json={"force": False}, headers=self.headers())
+            assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+            self.log("Draw completed")
+            
+            # Get my match
+            r = requests.get(f"{BASE_URL}/groups/{demo_group_id}/my-match", headers=self.headers())
+            assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+            data = r.json()
+            assert data["drawn"] == True, "Should be drawn"
+            assert "match" in data, "Should have match"
+            
+            match = data["match"]
+            assert "wishlist" in match, "Match should have wishlist"
+            assert "ideas" in match, "Match should have ideas"
+            assert "claimed_wish_ids" in match, "Match should have claimed_wish_ids"
+            assert "status" in match, "Match should have status"
+            
+            # Check wishlist visibility for BOTH good and bad status
+            if match["status"] == "good":
+                assert len(match["ideas"]) == 0, "Good list should have no ideas"
+                self.log(f"Good list match: wishlist has {len(match['wishlist'])} items, no ideas")
+            else:
+                assert len(match["ideas"]) == 4, "Bad list should have 4 ideas"
+                self.log(f"Bad list match: wishlist has {len(match['wishlist'])} items, {len(match['ideas'])} ideas")
+            
+            # Test claim functionality if wishlist has items
+            if len(match["wishlist"]) > 0:
+                wish_id = match["wishlist"][0]["id"]
+                
+                # Claim a wish
+                r = requests.post(f"{BASE_URL}/groups/{demo_group_id}/match/claim",
+                                json={"wish_id": wish_id}, headers=self.headers())
+                assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+                assert r.json()["claimed"] == True, "Should be claimed"
+                self.log(f"Claimed wish {wish_id}")
+                
+                # Verify claim persists
+                r = requests.get(f"{BASE_URL}/groups/{demo_group_id}/my-match", headers=self.headers())
+                assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+                claimed_ids = r.json()["match"]["claimed_wish_ids"]
+                assert wish_id in claimed_ids, "Wish should be in claimed list"
+                self.log("Claim persisted correctly")
+                
+                # Unclaim the wish
+                r = requests.delete(f"{BASE_URL}/groups/{demo_group_id}/match/claim/{wish_id}",
+                                  headers=self.headers())
+                assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+                assert r.json()["claimed"] == False, "Should be unclaimed"
+                self.log(f"Unclaimed wish {wish_id}")
+                
+                # Verify unclaim persists
+                r = requests.get(f"{BASE_URL}/groups/{demo_group_id}/my-match", headers=self.headers())
+                assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+                claimed_ids = r.json()["match"]["claimed_wish_ids"]
+                assert wish_id not in claimed_ids, "Wish should not be in claimed list"
+                self.log("Unclaim persisted correctly")
+                
+                # Test claiming wrong wish (403)
+                # Create another user's wish
+                other_email = f"other_{datetime.now().strftime('%H%M%S')}@test.com"
+                r = requests.post(f"{BASE_URL}/auth/signin", 
+                                json={"name": "Other User", "email": other_email})
+                other_token = r.json()["token"]
+                
+                r = requests.post(f"{BASE_URL}/wishlist",
+                                json={"title": "Other's wish", "note": "Not for you"},
+                                headers={"Authorization": f"Bearer {other_token}"})
+                other_wish_id = r.json()["id"]
+                
+                # Try to claim other's wish
+                r = requests.post(f"{BASE_URL}/groups/{demo_group_id}/match/claim",
+                                json={"wish_id": other_wish_id}, headers=self.headers())
+                assert r.status_code == 403, f"Should reject wrong wish with 403, got {r.status_code}"
+                self.log("Correctly rejected claim of non-match wish with 403")
+                
+                # Test claiming non-existent wish (404)
+                r = requests.post(f"{BASE_URL}/groups/{demo_group_id}/match/claim",
+                                json={"wish_id": "fake-wish-id"}, headers=self.headers())
+                assert r.status_code == 404, f"Should reject non-existent wish with 404, got {r.status_code}"
+                self.log("Correctly rejected non-existent wish with 404")
+            else:
+                self.log("No wishlist items to test claim functionality")
+        
+        self.test("Wishlist claim features (Bad-list visibility)", _test)
+
     def run_all(self):
         """Run all tests"""
         print("=" * 60)
@@ -379,6 +475,7 @@ class QuizRefactorTester:
         self.test_draw_requires_published_quiz()
         self.test_demo_has_quiz()
         self.test_overview_no_quiz_field()
+        self.test_wishlist_claim_features()
         
         print("\n" + "=" * 60)
         print(f"RESULTS: {self.tests_passed}/{self.tests_run} tests passed")

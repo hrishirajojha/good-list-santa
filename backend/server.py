@@ -763,13 +763,60 @@ async def my_match(group_id: str, user=Depends(current_user)):
              "score": a["recipient_score"], "max": a.get("recipient_max"),
              "is_leader": a.get("recipient_is_leader", False),
              "waved_through": a.get("waved_through", False)}
-    if a["recipient_status"] == "good":
-        match["wishlist"] = await wishes_of(rec["id"])
-        match["ideas"] = []
-    else:
-        match["wishlist"] = None
-        match["ideas"] = BAD_LIST_IDEAS
+    # Wishlist is visible to the assigned Santa for BOTH Good and Bad lists.
+    # Good: it's the required source. Bad: it's optional, but still readable.
+    match["wishlist"] = await wishes_of(rec["id"])
+    match["ideas"] = [] if a["recipient_status"] == "good" else BAD_LIST_IDEAS
+    # Claims this Santa has made against the recipient's wishes
+    claims = await db.wish_claims.find(
+        {"group_id": group_id, "santa_id": user["id"]}, {"_id": 0}
+    ).to_list(100)
+    match["claimed_wish_ids"] = [c["wish_id"] for c in claims]
     return {"drawn": True, "match": match, "group": group_public(g)}
+
+
+# ---------------------------------------------------------------- wishlist claims ("I'll get this")
+class ClaimIn(BaseModel):
+    wish_id: str
+
+
+async def _assert_santa_of(group_id: str, user: dict, wish_id: str) -> dict:
+    """Confirm the user is the assigned Santa for the recipient who owns this wish."""
+    a = await db.assignments.find_one(
+        {"group_id": group_id, "santa_id": user["id"]}, {"_id": 0}
+    )
+    if not a:
+        raise HTTPException(404, "No match found in this group")
+    wish = await db.wishes.find_one({"id": wish_id}, {"_id": 0})
+    if not wish:
+        raise HTTPException(404, "Wish not found")
+    if wish["user_id"] != a["recipient_id"]:
+        raise HTTPException(403, "That wish isn't on your match's list")
+    return a
+
+
+@api.post("/groups/{group_id}/match/claim")
+async def match_claim(group_id: str, body: ClaimIn, user=Depends(current_user)):
+    await get_group_for_member(group_id, user)
+    await _assert_santa_of(group_id, user, body.wish_id)
+    doc = {"group_id": group_id, "santa_id": user["id"], "wish_id": body.wish_id,
+           "created_at": iso(now())}
+    await db.wish_claims.update_one(
+        {"group_id": group_id, "santa_id": user["id"], "wish_id": body.wish_id},
+        {"$setOnInsert": doc},
+        upsert=True,
+    )
+    return {"ok": True, "claimed": True, "wish_id": body.wish_id}
+
+
+@api.delete("/groups/{group_id}/match/claim/{wish_id}")
+async def match_unclaim(group_id: str, wish_id: str, user=Depends(current_user)):
+    await get_group_for_member(group_id, user)
+    await _assert_santa_of(group_id, user, wish_id)
+    await db.wish_claims.delete_one(
+        {"group_id": group_id, "santa_id": user["id"], "wish_id": wish_id}
+    )
+    return {"ok": True, "claimed": False, "wish_id": wish_id}
 
 
 # ---------------------------------------------------------------- demo

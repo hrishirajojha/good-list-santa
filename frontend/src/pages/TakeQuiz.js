@@ -11,18 +11,18 @@ function Result({ result, fresh, groupId, groupName }) {
   const good = result.status === "good";
   return (
     <div className="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)]" data-testid="quiz-result">
-      <SantaFrame says={good ? "Ho ho! Good list. Your wishlist will be honoured." : "Oh dear. Bad list. Expect a festive sock."} plaque="Verdict" />
+      <SantaFrame says={good ? "Ho ho! Good list. Your wishlist will be honoured." : "Oh dear. Bad list. Your Santa can still peek at your wishlist if they\u2019re feeling kind."} plaque="Verdict" />
       <div className="lace lace-ribbons flex flex-col items-center text-center">
         <span className="label-mono text-[color:var(--card-pine)]">{fresh ? "Sealed and delivered" : "Santa only checks once"}</span>
         <div className="my-8"><WaxSeal status={result.status} score={result.score} max={result.max} animate={fresh} testId="quiz-result-wax-seal" /></div>
         <h2 className="m-0 mt-4 text-3xl font-extrabold" data-testid="quiz-result-title">You’re on the {good ? "Good" : "Bad"} list</h2>
         <p className="m-0 mt-2 text-lg" data-testid="quiz-result-score">{result.score} out of {result.max} nice points.</p>
         <p className="font-script m-0 mt-3 text-4xl text-[color:var(--cream-text)]">Santa has checked it twice.</p>
-        <p className="m-0 mt-4 max-w-md text-[.95rem] italic">{good ? "Your Secret Santa will see your wishlist and must pick from it." : "Your wishlist stays locked. Your Santa can give you anything within budget."} If names were already drawn in this group, your status was locked at the draw.</p>
+        <p className="m-0 mt-4 max-w-md text-[.95rem] italic" data-testid="quiz-result-rule">{good ? "Your Santa shops from your wishlist." : "Your Santa can give you anything they like. Your wishlist is still there if they\u2019re feeling kind."}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link to={`/groups/${groupId}`} className="btn btn-red" data-testid="quiz-result-group-link">Back to {groupName || "the group"}</Link>
           <Link to={`/groups/${groupId}/santas-list`} className="btn btn-ghost" data-testid="quiz-result-list-link">See Santa’s list</Link>
-          <Link to="/wishlist" className="btn btn-ghost" data-testid="quiz-result-wishlist-link">{good ? "Polish my wishlist" : "Write a wishlist anyway"}</Link>
+          <Link to="/wishlist" className="btn btn-ghost" data-testid="quiz-result-wishlist-link">{good ? "Polish my wishlist" : "Add to my wishlist"}</Link>
         </div>
       </div>
     </div>

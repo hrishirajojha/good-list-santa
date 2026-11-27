@@ -18,6 +18,7 @@ import TakeQuiz from "@/pages/TakeQuiz";
 import QuizBuilder from "@/pages/QuizBuilder";
 import SantasList from "@/pages/SantasList";
 import Judge from "@/pages/Judge";
+import MatchWishlist from "@/pages/MatchWishlist";
 
 function Shell() {
   return (
@@ -91,6 +92,7 @@ export default function App() {
             <Route path="/groups" element={<RequireAuth><Groups /></RequireAuth>} />
             <Route path="/groups/:id" element={<RequireAuth><GroupDetail /></RequireAuth>} />
             <Route path="/groups/:id/draw" element={<RequireAuth><DrawPage /></RequireAuth>} />
+            <Route path="/groups/:id/match-wishlist" element={<RequireAuth><MatchWishlist /></RequireAuth>} />
             <Route path="/groups/:id/quiz" element={<RequireAuth><TakeQuiz /></RequireAuth>} />
             <Route path="/groups/:id/quiz/edit" element={<RequireAuth><QuizBuilder /></RequireAuth>} />
             <Route path="/groups/:id/santas-list" element={<RequireAuth><SantasList /></RequireAuth>} />

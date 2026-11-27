@@ -147,9 +147,15 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
 
   if (!open) return null;
   const m = match, good = m && m.status === "good";
+  const firstName = (m?.name || "").split(" ")[0] || (m?.name || "");
   const showUntie = stage === "ribbon";
   const showTear = stage === "paper";
   const showAgain = stage === "done";
+  const goMatchWishlist = (hash = "") => (e) => {
+    e.preventDefault();
+    if (!groupId) return;
+    window.location.assign(`/groups/${groupId}/match-wishlist${hash}`);
+  };
   return (
     <div ref={unwrapRef} className="unwrap open" role="dialog" aria-modal="true" aria-label="Open your gift" tabIndex={-1} data-testid="unwrap-dialog">
       <div className="unwrap-pattern" style={{ backgroundImage: "url('/patterns/harlequin-berry.png')" }} aria-hidden="true" />
@@ -162,9 +168,50 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
             <span className="pre">You’re Santa for</span>
             <span className="who" data-testid="unwrap-match-name">{m?.name || ""}</span>
             <span className="divider" aria-hidden="true" />
-            <span className="status" style={{ background: good ? "#2f6b45" : "#c41e3a" }} data-testid="unwrap-status">On the {good ? "Good" : "Bad"} list</span>
-            <span>{good ? "Pick something from their wishlist." : "Their wishlist is locked. Anything goes (within budget)."}</span>
-            {good ? <a href={`/groups/${groupId}/match-wishlist`} data-testid="unwrap-wishlist-link" onClick={(e)=>e.preventDefault()}>See their wishlist</a> : <a href="#ideas" data-testid="unwrap-ideas-link" onClick={(e)=>e.preventDefault()}>Gift ideas</a>}
+            <span
+              className="status"
+              data-naughty={good ? "false" : "true"}
+              style={{ background: good ? "#1F4A33" : "#C41E3A", color: "#FFFFFF" }}
+              data-testid="unwrap-status"
+            >
+              On the {good ? "Good" : "Bad"} list
+            </span>
+            {good ? (
+              <>
+                <span>Pick something from their wishlist.</span>
+                <a
+                  href={`/groups/${groupId}/match-wishlist`}
+                  data-testid="unwrap-wishlist-link"
+                  onClick={goMatchWishlist()}
+                >
+                  See their wishlist
+                </a>
+              </>
+            ) : (
+              <>
+                <span>
+                  Santa says anything goes for {firstName} this year. But if you’re feeling generous, their wishlist is still there.
+                </span>
+                <div className="reveal-actions" data-testid="unwrap-bad-actions">
+                  <a
+                    href={`/groups/${groupId}/match-wishlist`}
+                    className="btn btn-sm btn-reveal-outline"
+                    data-testid="unwrap-peek-wishlist-link"
+                    onClick={goMatchWishlist()}
+                  >
+                    Peek at their wishlist
+                  </a>
+                  <a
+                    href={`/groups/${groupId}/match-wishlist#ideas`}
+                    className="btn btn-sm btn-reveal-primary"
+                    data-testid="unwrap-ideas-link"
+                    onClick={goMatchWishlist("#ideas")}
+                  >
+                    Give me gift ideas
+                  </a>
+                </div>
+              </>
+            )}
           </div>
           <canvas ref={rimRef} className="layer rim" aria-hidden="true" />
           <canvas ref={paperRef} className="layer paper" aria-hidden="true" />

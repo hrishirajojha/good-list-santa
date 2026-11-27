@@ -33,7 +33,7 @@ export const TILES = {
     key: "list",
     to: "/santas-list",
     title: "Good list or bad list?",
-    text: "Your team leader\u2019s quiz decides. Good-listers get their wishlist. Bad-listers get\u2026 a single festive sock, possibly.",
+    text: "Your team leader\u2019s quiz decides. Good-listers get their wishlist. Bad-listers get\u2026 whatever Santa fancies.",
     bgClass: "bg-ribbons",
   },
 };

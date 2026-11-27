@@ -26,7 +26,7 @@ export default function Home() {
         </header>
 
         {user ? (
-          <div className="grid gap-7 md:grid-cols-3" data-testid="welcome-signed-in-cards">
+          <div className="home-steps" data-testid="welcome-signed-in-cards">
             <Link to="/groups" className="choice lace lace-quilt" data-testid="home-groups-card">
               <span className="step-label">Step 1</span>
               <b>Start or join a group</b>
