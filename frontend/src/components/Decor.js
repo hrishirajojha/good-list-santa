@@ -44,7 +44,7 @@ export function CandyBar({ score, max = 10, testId = "score-progress" }) {
 export function WaxSeal({ status, score, max = 12, mini = false, animate = false, testId = "wax-seal" }) {
   const good = status === "good";
   return (
-    <div className={`seal ${good ? "good" : "bad"} ${mini ? "mini" : ""} ${animate ? "stamp-in" : ""}`} data-testid={testId} role="img" aria-label={`${good ? "Good" : "Bad"} list${score != null ? `, ${score} out of ${max}` : ""}`}>
+    <div className={`seal ${good ? "good" : "bad"} ${mini ? "mini" : ""} ${animate ? "seal-pop" : ""}`} data-testid={testId} role="img" aria-label={`${good ? "Good" : "Bad"} list${score != null ? `, ${score} out of ${max}` : ""}`}>
       <svg className="ribbons" viewBox="0 0 120 70" aria-hidden="true">
         <path d="M40 0 L20 70 L34 60 L44 70 L58 6Z" fill={good ? "#173a28" : "#8e1428"} />
         <path d="M80 0 L100 70 L86 60 L76 70 L62 6Z" fill={good ? "#255c3f" : "#a9182f"} />
@@ -98,7 +98,7 @@ export function Stocking({ member, index, isYou }) {
             <circle key={i} cx={19 + i * 9.6} cy="42" r="4.6" fill="#FBF4EA" />
           ))}
           <rect x="18" y="16" width="60" height="22" rx="6" fill="none" stroke="#3A0A12" strokeOpacity=".35" strokeDasharray="3 3" />
-          <text x="48" y="33" textAnchor="middle" fontFamily="Josefin Sans, Arial, sans-serif" fontSize="15" fontWeight="600" letterSpacing="2" fill="#3A0A12">
+          <text x="48" y="33" textAnchor="middle" fontFamily="Christmas Reindeer, Georgia, serif" fontSize="17" fontWeight="400" letterSpacing="1" fill="#3A0A12">
             {member.initials}
           </text>
         </svg>
@@ -148,7 +148,7 @@ export function Ornaments({ total, current, answered }) {
 export function PageTitle({ script, plain, light = false, testId }) {
   return (
     <div className="mb-8 text-center" data-testid={testId}>
-      <h1 className={`font-script m-0 text-[clamp(3rem,9vw,5.4rem)] leading-[1.05] ${light ? "text-[color:var(--festive-red)]" : "text-[color:var(--cream)]"}`} style={light ? {} : { textShadow: "0 0 30px rgba(232,182,76,.35)" }}>
+      <h1 className={`font-script m-0 text-[clamp(3rem,9vw,5.4rem)] leading-[1.05] ${light ? "text-[color:var(--festive-red)]" : "text-[color:var(--cream-text)]"}`} style={light ? {} : { textShadow: "0 0 30px rgba(232,182,76,.35)" }}>
         {script}
       </h1>
       {plain && <p className={`m-0 mt-2 text-lg italic ${light ? "text-[color:var(--ink)]" : "text-[color:var(--gold-soft)]"}`}>{plain}</p>}

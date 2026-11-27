@@ -87,7 +87,7 @@ export default function DrawPage() {
             <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
               <WaxSeal status={m.status} score={m.score} max={m.max} mini animate testId="draw-reveal-seal" />
               <div>
-                <span className="label-mono text-[color:var(--pine)]">Top secret · {g.name}</span>
+                <span className="label-mono text-[color:var(--card-pine)]">Top secret · {g.name}</span>
                 <h2 className="m-0 mt-1 text-[clamp(1.9rem,5vw,2.8rem)] font-extrabold leading-tight" data-testid="draw-reveal-name">
                   You’re Santa for <span className="text-[color:var(--red)]">{m.name}</span>
                 </h2>

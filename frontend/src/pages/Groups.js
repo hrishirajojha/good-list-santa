@@ -44,7 +44,7 @@ function CreateGroup({ onCreated }) {
 
   return (
     <form className="lace" onSubmit={submit} data-testid="groups-create-form">
-      <span className="label-mono text-[color:var(--pine)]">For the organiser</span>
+      <span className="label-mono text-[color:var(--card-pine)]">For the organiser</span>
       <h2 className="m-0 mt-1 text-3xl font-extrabold">Start a group</h2>
       <p className="m-0 mb-5 mt-1 italic">You’ll get an invite code and a link to share.</p>
       <label className="field-label" htmlFor="g-name">Group name</label>
@@ -90,7 +90,7 @@ function JoinGroup() {
   const nav = useNavigate();
   return (
     <form className="lace" onSubmit={(e) => { e.preventDefault(); if (code.trim().length < 4) return toast.error("Codes are six characters."); nav(`/join/${code.trim().toUpperCase()}`); }} data-testid="groups-join-form">
-      <span className="label-mono text-[color:var(--pine)]">Got a code?</span>
+      <span className="label-mono text-[color:var(--card-pine)]">Got a code?</span>
       <h2 className="m-0 mt-1 text-3xl font-extrabold">Join a group</h2>
       <p className="m-0 mb-5 mt-1 italic">Your organiser has a six-character code.</p>
       <label className="field-label" htmlFor="j-code">Invite code</label>
@@ -138,10 +138,10 @@ export default function Groups() {
                   <Link to={`/groups/${g.id}`} className="lace lace-compact block no-underline transition-transform hover:-translate-y-1" data-testid={`groups-item-${g.id}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <span className="label-mono text-[color:var(--pine)]">{g.demo ? "Demo group" : g.is_organiser ? "You organise this" : "Member"}</span>
+                        <span className="label-mono text-[color:var(--card-pine)]">{g.demo ? "Demo group" : g.is_organiser ? "You organise this" : "Member"}</span>
                         <h3 className="m-0 mt-1 text-2xl font-extrabold">{g.name}</h3>
                       </div>
-                      <span className={`label-mono rounded-full px-3 py-1 ${g.drawn ? "bg-[color:var(--pine)] text-[color:var(--cream)]" : "bg-[color:var(--blush)] text-[color:var(--ink)]"}`}>{g.drawn ? "Drawn" : "Open"}</span>
+                      <span className={`label-mono rounded-full px-3 py-1 ${g.drawn ? "bg-[color:var(--pine)] text-[color:var(--cream-text)]" : "bg-[color:var(--blush)] text-[color:var(--ink)]"}`}>{g.drawn ? "Drawn" : "Open"}</span>
                     </div>
                     <p className="m-0 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[.98rem]">
                       <span className="inline-flex items-center gap-1"><Users size={16} aria-hidden="true" /> {plural(g.member_count, "member")}</span>
@@ -160,7 +160,7 @@ export default function Groups() {
           <div className="flex flex-col gap-8">
             <JoinGroup />
             <div className="lace lace-red" data-testid="groups-demo-card">
-              <span className="label-mono text-[color:var(--cream)]">Demo mode</span>
+              <span className="label-mono text-[color:var(--cream-text)]">Demo mode</span>
               <h2 className="m-0 mt-1 flex items-center gap-2 text-2xl font-extrabold"><Sparkles size={20} aria-hidden="true" /> Try the Design Team</h2>
               <p className="m-0 mt-2">A ready-made group of 8 (you, Ananya, Rohit, Meera, Kabir, Zoya, Arjun and Priya) with wishlists and quiz results filled in. Perfect for a walkthrough.</p>
               <button className="btn btn-cream mt-4" onClick={openDemo} disabled={demoBusy} data-testid="groups-open-demo-button">{demoBusy ? "Setting the table…" : "Open the demo group"}</button>

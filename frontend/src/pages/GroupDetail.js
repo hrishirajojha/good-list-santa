@@ -40,7 +40,7 @@ function NudgeRow({ name, note, lastSent, onSend, busy, testId, self = false, se
     <li className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[rgba(58,10,18,.25)] py-2.5 last:border-0" data-testid={testId}>
       <span>
         <b>{self ? "You" : name}</b> <span className="italic">{self ? note.replace("hasn’t", "haven’t") : note}</span>
-        {lastSent && <span className="label-mono ml-2 text-[color:var(--pine)]">Nudged {ago(lastSent)}</span>}
+        {lastSent && <span className="label-mono ml-2 text-[color:var(--card-pine)]">Nudged {ago(lastSent)}</span>}
       </span>
       <button className="btn btn-pine btn-sm" onClick={onSend} disabled={busy} data-testid={`${testId}-remind-button`}>
         {self ? selfLabel : <><Mail size={15} aria-hidden="true" /> {busy ? "Sending…" : "Send reminder"}</>}
@@ -167,7 +167,7 @@ export default function GroupDetail() {
         <header className="text-center" data-testid="group-header">
           <span className="label-mono text-[color:var(--gold-soft)]">{g.demo ? "Demo group · " : ""}{g.is_organiser ? "You’re the organiser" : "Secret Santa group"}</span>
           <h1 className="font-script m-0 text-[clamp(3.2rem,10vw,6rem)] font-normal leading-[1.05]" style={{ textShadow: "0 0 30px rgba(232,182,76,.35)" }} data-testid="group-name">{g.name}</h1>
-          <p className="label-mono m-0 mt-2 text-[color:var(--cream)]" data-testid="group-meta">
+          <p className="label-mono m-0 mt-2 text-[color:var(--cream-text)]" data-testid="group-meta">
             Budget {money(g.budget, g.currency)} · Exchange {niceDate(g.exchange_date)}{d != null && d >= 0 ? ` · ${d} days to go` : ""} · {plural(g.members.length, "stocking")}
           </p>
         </header>
@@ -177,7 +177,7 @@ export default function GroupDetail() {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           {/* My status */}
           <section className="lace" data-testid="group-my-status">
-            <span className="label-mono text-[color:var(--pine)]">Your to-do list</span>
+            <span className="label-mono text-[color:var(--card-pine)]">Your to-do list</span>
             <h2 className="m-0 mt-1 text-2xl font-extrabold">Hi {user.name.split(" ")[0]}, here’s where you are</h2>
             <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
               {me?.is_leader ? (
@@ -213,7 +213,7 @@ export default function GroupDetail() {
 
           {/* Invite */}
           <section className="lace" data-testid="group-invite-card">
-            <span className="label-mono text-[color:var(--pine)]">Invite the team</span>
+            <span className="label-mono text-[color:var(--card-pine)]">Invite the team</span>
             <h2 className="m-0 mt-1 text-2xl font-extrabold">Share the code</h2>
             {g.drawn ? (
               <p className="mt-3 italic">Names are drawn, so this group is closed to new joiners.</p>
@@ -233,7 +233,7 @@ export default function GroupDetail() {
 
         {g.is_organiser && (
           <section className="lace" aria-labelledby="org-title" data-testid="group-organiser-panel">
-            <span className="label-mono text-[color:var(--pine)]">Organiser’s desk</span>
+            <span className="label-mono text-[color:var(--card-pine)]">Organiser’s desk</span>
             <h2 id="org-title" className="m-0 mt-1 text-3xl font-extrabold">The draw</h2>
 
             {g.drawn ? (
@@ -295,7 +295,7 @@ export default function GroupDetail() {
                     {pendingInvites.map((inv) => (
                       <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[rgba(58,10,18,.25)] py-2.5 last:border-0" data-testid={`pending-invite-${inv.id}`}>
                         <span><b className="break-all">{inv.email}</b> <span className="italic">hasn’t joined yet</span>{inv.demo && <span className="label-mono ml-2">(demo)</span>}
-                          {g.last_reminders?.[`join:${inv.id}`] && <span className="label-mono ml-2 text-[color:var(--pine)]">Nudged {ago(g.last_reminders[`join:${inv.id}`])}</span>}</span>
+                          {g.last_reminders?.[`join:${inv.id}`] && <span className="label-mono ml-2 text-[color:var(--card-pine)]">Nudged {ago(g.last_reminders[`join:${inv.id}`])}</span>}</span>
                         <span className="flex gap-2">
                           <button className="btn btn-pine btn-sm" onClick={() => remind("join", inv.id)} disabled={busyKey === `join:${inv.id}`} data-testid={`pending-invite-${inv.id}-remind-button`}><Mail size={15} aria-hidden="true" /> Send reminder</button>
                           <button className="btn btn-ghost btn-sm" onClick={() => removeInvite(inv)} aria-label={`Remove invite for ${inv.email}`} data-testid={`pending-invite-${inv.id}-remove-button`}><Trash2 size={15} aria-hidden="true" /></button>

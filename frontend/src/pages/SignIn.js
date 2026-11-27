@@ -34,8 +34,8 @@ export default function SignIn() {
       <div className="page-inner grid w-full items-center gap-10 md:grid-cols-[auto_minmax(0,460px)] md:justify-center">
         <SantaFrame says="Name and email. That’s it. I already know if you’ve been good." plaque="Front Desk" />
         <form className="lace" onSubmit={submit} data-testid="signin-form">
-          <span className="label-mono text-[color:var(--pine)]">Sign in · No passwords</span>
-          <h1 className="font-script m-0 mt-1 text-6xl font-normal leading-tight text-[color:var(--cream)]">Who’s there?</h1>
+          <span className="label-mono text-[color:var(--card-pine)]">Sign in · No passwords</span>
+          <h1 className="font-script m-0 mt-1 text-6xl font-normal leading-tight text-[color:var(--cream-text)]">Who’s there?</h1>
           <p className="m-0 mb-6 mt-1 italic">Use your work email so your group can find you.</p>
           <label className="field-label" htmlFor="si-name">Your name</label>
           <input id="si-name" className="ss-input mb-4" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Meera Iyer" autoComplete="name" maxLength={60} data-testid="auth-name-input" />

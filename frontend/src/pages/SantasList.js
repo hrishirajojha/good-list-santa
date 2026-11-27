@@ -57,7 +57,7 @@ export default function SantasList() {
       <div className="photo-bg photo-velvet page">
         <div className="page-inner">
           <div className="lace mx-auto max-w-lg text-center" data-testid="santas-list-error">
-            <h1 className="font-script m-0 text-5xl text-[color:var(--cream)]">Scroll missing</h1>
+            <h1 className="font-script m-0 text-5xl text-[color:var(--cream-text)]">Scroll missing</h1>
             <p>{err}</p>
             <Link to="/groups" className="btn btn-red">Back to groups</Link>
           </div>
@@ -72,8 +72,8 @@ export default function SantasList() {
       <div className="photo-bg photo-velvet page">
         <div className="page-inner">
           <div className="lace mx-auto max-w-lg text-center" data-testid="santas-list-waiting">
-            <span className="label-mono text-[color:var(--pine)]">{data.group.name}</span>
-            <h1 className="font-script m-0 text-5xl text-[color:var(--cream)]">Nothing to check yet</h1>
+            <span className="label-mono text-[color:var(--card-pine)]">{data.group.name}</span>
+            <h1 className="font-script m-0 text-5xl text-[color:var(--cream-text)]">Nothing to check yet</h1>
             <p>The Quizmaster hasn’t published a quiz. Santa’s list appears once people start taking it.</p>
             <Link to={`/groups/${groupId}`} className="btn btn-red mt-4"><ArrowLeft size={16} aria-hidden="true" /> Back to the group</Link>
           </div>
@@ -93,7 +93,7 @@ export default function SantasList() {
           <div className="parchment">
             <div className="text-center">
               <span className="label-mono">Official · {data.group.name}</span>
-              <h1 className="font-script m-0 text-[clamp(3.4rem,10vw,5.6rem)] font-normal leading-[1.05] text-[color:var(--cream)]">Santa’s List</h1>
+              <h1 className="font-script m-0 text-[clamp(3.4rem,10vw,5.6rem)] font-normal leading-[1.05] text-[color:var(--cream-text)]">Santa’s List</h1>
               <p className="m-0 italic">{data.pass_pct}% pass mark · {data.max} points on offer.</p>
             </div>
             <div className="mt-8 grid gap-8 md:grid-cols-2">
@@ -104,7 +104,7 @@ export default function SantasList() {
               <Column title="Quizmaster" items={data.quizmaster} kind="quizmaster" meId={user.id} testId="santas-list-quizmaster" maxFallback={data.max} />
               <Column title="Not taken yet" items={data.pending} kind="pending" meId={user.id} testId="santas-list-pending" maxFallback={data.max} />
             </div>
-            <p className="font-script m-0 mt-10 text-right text-4xl text-[color:var(--cream)]">Checked twice. — Santa</p>
+            <p className="font-script m-0 mt-10 text-right text-4xl text-[color:var(--cream-text)]">Checked twice. — Santa</p>
           </div>
           <div className="rod" aria-hidden="true" />
         </div>

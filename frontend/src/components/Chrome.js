@@ -50,10 +50,10 @@ export function Header({ floating = false, hidden = false }) {
                   <Menu size={18} /> Menu
                 </button>
               </SheetTrigger>
-              <SheetContent side="right" className="tx-velvet w-[86vw] max-w-sm border-l-2 border-[color:var(--gold)] p-0 text-[color:var(--cream)] [&>button]:hidden">
+              <SheetContent side="right" className="tx-velvet w-[86vw] max-w-sm border-l-2 border-[color:var(--gold)] p-0 text-[color:var(--cream-text)] [&>button]:hidden">
                 <div className="knit-band" />
                 <div className="flex items-center justify-between px-5 pt-5">
-                  <SheetTitle className="font-script text-4xl font-normal text-[color:var(--cream)]">Secret Santa</SheetTitle>
+                  <SheetTitle className="font-script text-4xl font-normal text-[color:var(--cream-text)]">Secret Santa</SheetTitle>
                   <SheetClose asChild>
                     <button className="btn btn-ghost btn-sm" aria-label="Close menu" data-testid="menu-close-button"><X size={18} /></button>
                   </SheetClose>

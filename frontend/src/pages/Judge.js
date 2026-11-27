@@ -32,7 +32,7 @@ function resizeImage(file, max = 1024) {
 function VerdictCard({ v }) {
   return (
     <article className="lace fade-up" data-testid="judge-verdict-card">
-      <span className="label-mono text-[color:var(--pine)]">The verdict · {shortDateTime(v.created_at)}</span>
+      <span className="label-mono text-[color:var(--card-pine)]">The verdict · {shortDateTime(v.created_at)}</span>
       <blockquote className="m-0 mt-3 border-l-4 border-[color:var(--gold)] pl-4 text-xl italic leading-snug" data-testid="judge-verdict-gift">“{v.description}”</blockquote>
       {v.clues.length > 0 && <p className="label-mono m-0 mt-3">Clues: {v.clues.join(" · ")}</p>}
       <div className="mt-6 flex items-end gap-3">
@@ -44,7 +44,7 @@ function VerdictCard({ v }) {
       <p className="m-0 mt-3 text-lg leading-relaxed" data-testid="judge-verdict-reasoning">{v.reasoning}</p>
       <p className="m-0 mt-4 rounded-xl bg-[color:var(--blush)] px-4 py-3" data-testid="judge-verdict-sentence"><span className="label-mono">The sentence: </span><span className="italic">{v.sentence}</span></p>
       {v.photo && <img src={v.photo} alt="The gift in question" className="mt-4 max-h-48 rounded-lg border-2 border-[color:var(--gold)] object-cover" />}
-      <p className="font-script m-0 mt-4 text-right text-5xl text-[color:var(--cream)]">— Santa</p>
+      <p className="font-script m-0 mt-4 text-right text-5xl text-[color:var(--cream-text)]">— Santa</p>
     </article>
   );
 }
@@ -176,8 +176,8 @@ export default function Judge() {
             )}
           </div>
           <form className="lace" onSubmit={submit} data-testid="judge-form">
-            <span className="label-mono text-[color:var(--pine)]">Judge my gift</span>
-            <h1 className="font-script m-0 mt-1 text-[clamp(2.8rem,8vw,4.6rem)] font-normal leading-[1.05] text-[color:var(--cream)]">What did you get?</h1>
+            <span className="label-mono text-[color:var(--card-pine)]">Judge my gift</span>
+            <h1 className="font-script m-0 mt-1 text-[clamp(2.8rem,8vw,4.6rem)] font-normal leading-[1.05] text-[color:var(--cream-text)]">What did you get?</h1>
             <label htmlFor="j-desc" className="field-label mt-5">Describe the gift <span className="normal-case tracking-normal">· {800 - desc.length} left</span></label>
             <textarea id="j-desc" className="ss-input" value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 800))} placeholder="A vanilla candle, still in its shop bag, with a card that just says 'Hi'." data-testid="judge-gift-textarea" />
             <fieldset className="m-0 mt-5 border-0 p-0">
@@ -228,11 +228,11 @@ export default function Judge() {
               <SantaFrame says={reaction(verdict.score)} plaque="Case closed" testId="judge-verdict-santa" />
             </div>
           ) : (
-            <p className="m-0 text-center text-xl italic text-[color:var(--cream)]" data-testid="judge-showcase-empty">The verdict will appear here, signed and sealed.</p>
+            <p className="m-0 text-center text-xl italic text-[color:var(--cream-text)]" data-testid="judge-showcase-empty">The verdict will appear here, signed and sealed.</p>
           )}
 
           <div className="mt-14">
-            <h2 className="font-script m-0 text-center text-[clamp(2.6rem,6vw,4rem)] font-normal text-[color:var(--cream)]">Everything Santa has judged for you</h2>
+            <h2 className="font-script m-0 text-center text-[clamp(2.6rem,6vw,4rem)] font-normal text-[color:var(--cream-text)]">Everything Santa has judged for you</h2>
             {history === null ? (
               <Spinner />
             ) : history.length === 0 ? (

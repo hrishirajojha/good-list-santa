@@ -47,7 +47,7 @@ function QuizPreview({ questions, passPct, groupName }) {
           <span className="label-mono">Question {s + 1} of {total}</span>
           <span className="text-sm italic">Pass mark: {passPct}%</span>
         </div>
-        <span className="label-mono text-[color:var(--pine)]">{groupName || "Your group"}</span>
+        <span className="label-mono text-[color:var(--card-pine)]">{groupName || "Your group"}</span>
         <h2 className="m-0 mt-2 text-[clamp(1.4rem,4vw,2rem)] font-extrabold leading-tight">{q.text || "(empty question)"}</h2>
         <div className="mt-5 flex flex-col gap-3" role="group" aria-label="Answers">
           {q.answers.map((a, i) => (
@@ -167,8 +167,8 @@ export default function QuizBuilder() {
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="label-mono text-[color:var(--gold-soft)]">Quizmaster</span>
-            <h1 className="font-script m-0 text-[clamp(2.8rem,8vw,4.6rem)] font-normal leading-[1.05] text-[color:var(--cream)]" data-testid="quiz-builder-title">Write the quiz</h1>
-            <p className="m-0 mt-1 text-[color:var(--cream)]">For {group.name}. {locked ? "Someone’s already taken this quiz — you can’t edit it now." : (published ? "Already published. Edits publish immediately until the first person submits." : "Saved only when you say so.")}</p>
+            <h1 className="font-script m-0 text-[clamp(2.8rem,8vw,4.6rem)] font-normal leading-[1.05] text-[color:var(--cream-text)]" data-testid="quiz-builder-title">Write the quiz</h1>
+            <p className="m-0 mt-1 text-[color:var(--cream-text)]">For {group.name}. {locked ? "Someone’s already taken this quiz — you can’t edit it now." : (published ? "Already published. Edits publish immediately until the first person submits." : "Saved only when you say so.")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setMode(mode === "edit" ? "preview" : "edit")} data-testid="quiz-preview-toggle"><Eye size={16} aria-hidden="true" /> {mode === "edit" ? "Preview" : "Back to edit"}</button>
@@ -183,7 +183,7 @@ export default function QuizBuilder() {
             <div className="lace">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <span className="label-mono text-[color:var(--pine)]">Pass mark</span>
+                  <span className="label-mono text-[color:var(--card-pine)]">Pass mark</span>
                   <h2 className="m-0 text-2xl font-extrabold" data-testid="quiz-pass-pct-value">{passPct}% to make the Good list</h2>
                   <p className="m-0 mt-1 text-sm italic">Max possible: {max} points. Needed: {Math.ceil((passPct * max) / 100)}.</p>
                 </div>
@@ -196,7 +196,7 @@ export default function QuizBuilder() {
             {questions.map((q, qi) => (
               <div key={qi} className="lace" data-testid={`quiz-builder-question-${qi}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="label-mono text-[color:var(--pine)]">Question {qi + 1}</span>
+                  <span className="label-mono text-[color:var(--card-pine)]">Question {qi + 1}</span>
                   <button type="button" className="link-btn text-[color:var(--red)]" onClick={() => removeQuestion(qi)} disabled={locked || questions.length <= MIN_Q} data-testid={`quiz-remove-question-${qi}`}><Trash2 size={14} aria-hidden="true" /> Remove</button>
                 </div>
                 <label className="mt-2 block">
@@ -206,12 +206,12 @@ export default function QuizBuilder() {
                 <div className="mt-4 flex flex-col gap-3">
                   {q.answers.map((a, ai) => (
                     <div key={ai} className="grid gap-2 sm:grid-cols-[2.4rem_minmax(0,1fr)_auto_auto] sm:items-center" data-testid={`quiz-answer-${qi}-${ai}`}>
-                      <span className="label-mono text-center text-[color:var(--pine)]">{LETTERS[ai]}</span>
+                      <span className="label-mono text-center text-[color:var(--card-pine)]">{LETTERS[ai]}</span>
                       <input className="ss-input" maxLength={120} value={a.text} onChange={(e) => updateAnswer(qi, ai, { text: e.target.value })} placeholder="An answer members can tap" disabled={locked} data-testid={`quiz-answer-text-${qi}-${ai}`} />
                       <div role="group" aria-label="How Santa sees this answer" className="flex rounded-full border border-[color:var(--ink)]/20 bg-white/40 p-1">
                         {[2, 1, 0].map((s) => (
                           <button key={s} type="button"
-                            className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full transition-colors ${a.score === s ? `bg-[color:var(--${SCORE_TONE[s]})] text-[color:var(--cream)]` : "text-[color:var(--ink)] hover:bg-black/5"}`}
+                            className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full transition-colors ${a.score === s ? `bg-[color:var(--${SCORE_TONE[s]})] text-[color:var(--cream-text)]` : "text-[color:var(--ink)] hover:bg-black/5"}`}
                             onClick={() => updateAnswer(qi, ai, { score: s })}
                             aria-pressed={a.score === s}
                             disabled={locked}
@@ -237,7 +237,7 @@ export default function QuizBuilder() {
         )}
 
         <div className="sticky bottom-4 mt-10 flex flex-wrap items-center justify-end gap-3 rounded-full bg-[color:var(--night)]/70 px-4 py-3 shadow-lg backdrop-blur">
-          <span className="mr-auto text-sm italic text-[color:var(--cream)]">{dirty ? "Unsaved changes" : (published ? "Published" : "Saved")}</span>
+          <span className="mr-auto text-sm italic text-[color:var(--cream-text)]">{dirty ? "Unsaved changes" : (published ? "Published" : "Saved")}</span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => save({ thenPublish: false })} disabled={busy || locked} data-testid="quiz-save-button">Save draft</button>
           <button type="button" className="btn btn-red" onClick={() => save({ thenPublish: true })} disabled={busy || locked} data-testid="quiz-publish-button"><Send size={16} aria-hidden="true" /> {published ? "Save & re-notify" : "Publish quiz"}</button>
         </div>
