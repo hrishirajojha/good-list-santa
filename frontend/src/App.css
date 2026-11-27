@@ -231,14 +231,15 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .hint { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 1.05rem; font-style: italic; color: var(--gold-soft); text-shadow: 0 2px 12px rgba(18,13,10,.8); transition: opacity .4s ease; white-space: nowrap; }
 .hint .line { width: 1px; height: 46px; background: linear-gradient(var(--gold-soft), transparent); transform-origin: top; animation: drip 2.2s ease-in-out infinite; }
 @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
-.title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2vh, 22px); padding: 0 24px 6vh; text-align: center; pointer-events: none; }
+.title { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; padding: 0 24px calc(max(10vh, 64px) + env(safe-area-inset-bottom, 0px)); text-align: center; pointer-events: none; }
+.title > h1 { align-self: center; }
 .title h1 { margin: 0; font-weight: 800; font-size: clamp(3rem, 9vw, 8.6rem); line-height: 1.02; letter-spacing: -0.01em; color: var(--cream-text); text-shadow: 0 0 40px rgba(232,182,76,.5), 0 4px 24px rgba(18,13,10,.7); }
 .typed span { display: inline-block; white-space: pre; opacity: 0; transform: translateY(.12em); transition: opacity .12s ease, transform .18s ease; }
 .typed span.on { opacity: 1; transform: none; }
 .caret { display: inline-block; width: .06em; height: .92em; margin-left: .04em; vertical-align: -.08em; background: var(--gold); border-radius: 2px; opacity: 0; }
 .caret.live { opacity: 1; animation: blink 1.06s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-.enter { pointer-events: auto; margin-top: clamp(2px, 1vh, 12px); opacity: 0; visibility: hidden; transform: translateY(14px) scale(.96); transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
+.enter { pointer-events: auto; opacity: 0; visibility: hidden; transform: translateY(14px) scale(.96); transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
 .enter.show { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .5s cubic-bezier(.34, 1.7, .5, 1), visibility 0s; }
 @keyframes glow { 50% { box-shadow: 0 0 44px rgba(232,182,76,.75); } }
 .progress-line { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--gold-soft), var(--gold)); opacity: .8; }
