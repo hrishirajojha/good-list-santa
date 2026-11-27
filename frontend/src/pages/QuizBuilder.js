@@ -41,7 +41,7 @@ function QuizPreview({ questions, passPct, groupName }) {
   return (
     <div className="grid items-start gap-6 md:grid-cols-[auto_minmax(0,1fr)]" data-testid="quiz-preview">
       <SantaFrame says={`Six questions, written by you. Preview as members will see them.`} plaque="Preview" testId="quiz-preview-santa" />
-      <div className="lace">
+      <div className="lace lace-ribbons">
         <div className="mb-4 flex flex-col items-center gap-2">
           <Ornaments total={total} current={s} answered={picked} />
           <span className="label-mono">Question {s + 1} of {total}</span>
@@ -180,7 +180,7 @@ export default function QuizBuilder() {
           <QuizPreview questions={questions} passPct={passPct} groupName={group.name} />
         ) : (
           <div className="grid gap-6">
-            <div className="lace">
+            <div className="lace lace-ribbons">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <span className="label-mono text-[color:var(--card-pine)]">Pass mark</span>
@@ -194,7 +194,7 @@ export default function QuizBuilder() {
             </div>
 
             {questions.map((q, qi) => (
-              <div key={qi} className="lace" data-testid={`quiz-builder-question-${qi}`}>
+              <div key={qi} className="lace lace-ribbons" data-testid={`quiz-builder-question-${qi}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="label-mono text-[color:var(--card-pine)]">Question {qi + 1}</span>
                   <button type="button" className="link-btn text-[color:var(--red)]" onClick={() => removeQuestion(qi)} disabled={locked || questions.length <= MIN_Q} data-testid={`quiz-remove-question-${qi}`}><Trash2 size={14} aria-hidden="true" /> Remove</button>

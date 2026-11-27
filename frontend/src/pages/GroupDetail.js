@@ -37,7 +37,7 @@ function Confirm({ open, onOpenChange, title, body, confirmLabel, onConfirm, tes
 
 function NudgeRow({ name, note, lastSent, onSend, busy, testId, self = false, selfLabel = "Do it now" }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[rgba(58,10,18,.25)] py-2.5 last:border-0" data-testid={testId}>
+    <li className="flex flex-wrap items-center justify-between gap-2 border-b border-solid border-[rgba(58,10,18,.12)] py-2.5 last:border-0" data-testid={testId}>
       <span>
         <b>{self ? "You" : name}</b> <span className="italic">{self ? note.replace("hasn’t", "haven’t") : note}</span>
         {lastSent && <span className="label-mono ml-2 text-[color:var(--card-pine)]">Nudged {ago(lastSent)}</span>}
@@ -62,7 +62,7 @@ export default function GroupDetail() {
   const load = useCallback(() => api.get(`/groups/${id}`).then((r) => setG(r.data)).catch((e) => setErr(errMsg(e))), [id]);
   useEffect(() => { load(); }, [load]);
 
-  if (err) return <div className="photo-bg photo-golden page"><div className="page-inner"><div className="lace mx-auto max-w-lg text-center"><h1 className="m-0 text-3xl font-extrabold">Can’t open this group</h1><p>{err}</p><Link to="/groups" className="btn btn-red">Back to groups</Link></div></div></div>;
+  if (err) return <div className="photo-bg photo-golden page"><div className="page-inner"><div className="lace lace-quilt mx-auto max-w-lg text-center"><h1 className="m-0 text-3xl font-extrabold">Can’t open this group</h1><p>{err}</p><Link to="/groups" className="btn btn-red">Back to groups</Link></div></div></div>;
   if (!g) return <div className="photo-bg photo-golden page"><Spinner label="Hanging the stockings…" /></div>;
 
   const me = g.members.find((m) => m.id === user.id);
@@ -176,7 +176,7 @@ export default function GroupDetail() {
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           {/* My status */}
-          <section className="lace" data-testid="group-my-status">
+          <section className="lace lace-quilt" data-testid="group-my-status">
             <span className="label-mono text-[color:var(--card-pine)]">Your to-do list</span>
             <h2 className="m-0 mt-1 text-2xl font-extrabold">Hi {user.name.split(" ")[0]}, here’s where you are</h2>
             <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
@@ -212,7 +212,7 @@ export default function GroupDetail() {
           </section>
 
           {/* Invite */}
-          <section className="lace" data-testid="group-invite-card">
+          <section className="lace lace-quilt" data-testid="group-invite-card">
             <span className="label-mono text-[color:var(--card-pine)]">Invite the team</span>
             <h2 className="m-0 mt-1 text-2xl font-extrabold">Share the code</h2>
             {g.drawn ? (
@@ -232,7 +232,7 @@ export default function GroupDetail() {
         </div>
 
         {g.is_organiser && (
-          <section className="lace" aria-labelledby="org-title" data-testid="group-organiser-panel">
+          <section className="lace lace-quilt" aria-labelledby="org-title" data-testid="group-organiser-panel">
             <span className="label-mono text-[color:var(--card-pine)]">Organiser’s desk</span>
             <h2 id="org-title" className="m-0 mt-1 text-3xl font-extrabold">The draw</h2>
 
@@ -293,7 +293,7 @@ export default function GroupDetail() {
                 {pendingInvites.length > 0 && (
                   <ul className="m-0 mt-3 list-none p-0" data-testid="group-pending-invites">
                     {pendingInvites.map((inv) => (
-                      <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[rgba(58,10,18,.25)] py-2.5 last:border-0" data-testid={`pending-invite-${inv.id}`}>
+                      <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-solid border-[rgba(58,10,18,.12)] py-2.5 last:border-0" data-testid={`pending-invite-${inv.id}`}>
                         <span><b className="break-all">{inv.email}</b> <span className="italic">hasn’t joined yet</span>{inv.demo && <span className="label-mono ml-2">(demo)</span>}
                           {g.last_reminders?.[`join:${inv.id}`] && <span className="label-mono ml-2 text-[color:var(--card-pine)]">Nudged {ago(g.last_reminders[`join:${inv.id}`])}</span>}</span>
                         <span className="flex gap-2">
@@ -308,7 +308,7 @@ export default function GroupDetail() {
             )}
 
             {g.demo && (
-              <div className="mt-8 rounded-xl border border-dashed border-[rgba(58,10,18,.35)] p-4">
+              <div className="mt-8 rounded-xl border border-solid border-[rgba(58,10,18,.15)] p-4">
                 <h3 className="m-0 text-xl font-extrabold">Demo controls</h3>
                 <p className="m-0 mt-1">Clears the draw and puts everyone back the way they started, so you can film it all again.</p>
                 <button className="btn btn-ghost btn-sm mt-3" onClick={() => setDlg("reset")} disabled={busyKey === "reset"} data-testid="groups-reset-demo-button"><RotateCcw size={15} aria-hidden="true" /> {busyKey === "reset" ? "Resetting…" : "Reset demo"}</button>

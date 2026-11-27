@@ -56,7 +56,7 @@ export default function SantasList() {
     return (
       <div className="photo-bg photo-velvet page">
         <div className="page-inner">
-          <div className="lace mx-auto max-w-lg text-center" data-testid="santas-list-error">
+          <div className="lace lace-ribbons mx-auto max-w-lg text-center" data-testid="santas-list-error">
             <h1 className="font-script m-0 text-5xl text-[color:var(--cream-text)]">Scroll missing</h1>
             <p>{err}</p>
             <Link to="/groups" className="btn btn-red">Back to groups</Link>
@@ -71,7 +71,7 @@ export default function SantasList() {
     return (
       <div className="photo-bg photo-velvet page">
         <div className="page-inner">
-          <div className="lace mx-auto max-w-lg text-center" data-testid="santas-list-waiting">
+          <div className="lace lace-ribbons mx-auto max-w-lg text-center" data-testid="santas-list-waiting">
             <span className="label-mono text-[color:var(--card-pine)]">{data.group.name}</span>
             <h1 className="font-script m-0 text-5xl text-[color:var(--cream-text)]">Nothing to check yet</h1>
             <p>The Quizmaster hasn’t published a quiz. Santa’s list appears once people start taking it.</p>

@@ -36,7 +36,7 @@ export default function JoinPage() {
     <div className="photo-bg photo-golden page">
       <div className="page-inner grid items-center gap-10 md:grid-cols-[auto_minmax(0,520px)] md:justify-center">
         <SantaFrame says={err ? "Hmm. That code isn’t on my list." : "Someone saved you a stocking."} plaque="Doorman" />
-        <div className="lace" data-testid="join-card">
+        <div className="lace lace-quilt" data-testid="join-card">
           {!g && !err && <Spinner light label="Finding the group…" />}
           {err && (
             <>

@@ -46,7 +46,7 @@ export default function DrawPage() {
       <div className="photo-bg photo-golden page">
         <div className="page-inner">
           <PageTitle script="Not yet!" plain="The gifts are still being wrapped." />
-          <div className="lace mx-auto max-w-lg text-center" data-testid="draw-not-ready">
+          <div className="lace lace-quilt mx-auto max-w-lg text-center" data-testid="draw-not-ready">
             <p className="m-0 text-lg">{data.drawn ? "You joined after the draw, so you don’t have a match in this group." : "The organiser hasn’t drawn names yet. Take the quiz and write your wishlist while you wait."}</p>
             <Link to={`/groups/${id}`} className="btn btn-red mt-5" data-testid="draw-back-link">Back to {g.name}</Link>
           </div>
@@ -83,7 +83,7 @@ export default function DrawPage() {
         </ul>
 
         {revealed && (
-          <section ref={revealRef} tabIndex={-1} className="lace fade-up mx-auto mt-14 max-w-3xl scroll-mt-28 outline-none" aria-live="polite" data-testid="draw-reveal-card">
+          <section ref={revealRef} tabIndex={-1} className="lace lace-quilt fade-up mx-auto mt-14 max-w-3xl scroll-mt-28 outline-none" aria-live="polite" data-testid="draw-reveal-card">
             <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
               <WaxSeal status={m.status} score={m.score} max={m.max} mini animate testId="draw-reveal-seal" />
               <div>
@@ -98,7 +98,7 @@ export default function DrawPage() {
               </div>
             </div>
 
-            <div className="mt-6 border-t border-dashed border-[rgba(58,10,18,.3)] pt-6">
+            <div className="mt-6 border-t border-solid border-[rgba(58,10,18,.12)] pt-6">
               {good ? (
                 <div data-testid="draw-reveal-wishlist">
                   <h3 className="m-0 text-xl font-extrabold">Good list means rules: you must pick from their wishlist.</h3>

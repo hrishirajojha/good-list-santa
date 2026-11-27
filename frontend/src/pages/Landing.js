@@ -19,27 +19,25 @@ function Home() {
         </h2>
 
         <div className="grid gap-7 md:grid-cols-3">
-          <Link to="/judge" className="choice lace lace-red" data-testid="home-judge-my-gift-card">
-            <span className="label-mono text-[color:var(--cream-text)]">The main event</span>
+          <Link to="/judge" className="choice lace lace-berry" data-testid="home-judge-my-gift-card">
+            <span className="label-mono text-[color:var(--card-pine)]">The main event</span>
             <b>Judge my gift</b>
             <span>Tell Santa what you got. He’ll rate how much effort went into it.</span>
-            <span className="mt-auto inline-flex items-center gap-2 font-bold">Ask Santa <ArrowRight size={18} /></span>
+            <span className="mt-auto inline-flex items-center gap-2 font-bold text-[color:var(--red)]">Ask Santa <ArrowRight size={18} /></span>
           </Link>
-          <Link to="/groups" className="choice lace" data-testid="home-groups-card">
+          <Link to="/groups" className="choice lace lace-quilt" data-testid="home-groups-card">
             <span className="label-mono text-[color:var(--card-pine)]">For organisers &amp; elves</span>
             <b>Start or join a group</b>
             <span>Invite the team with a code. Names are drawn automatically.</span>
             <span className="mt-auto inline-flex items-center gap-2 font-bold text-[color:var(--red)]">Open groups <ArrowRight size={18} /></span>
           </Link>
-          <Link to="/wishlist" className="choice lace" data-testid="home-wishlist-card">
+          <Link to="/wishlist" className="choice lace lace-sugar" data-testid="home-wishlist-card">
             <span className="label-mono text-[color:var(--card-pine)]">Strictly confidential</span>
             <b>My wishlist</b>
             <span>Drop hints so your Secret Santa doesn’t panic-buy a candle.</span>
             <span className="mt-auto inline-flex items-center gap-2 font-bold text-[color:var(--red)]">Write to Santa <ArrowRight size={18} /></span>
           </Link>
         </div>
-
-        <div className="quilt-divider -mx-[18px] rounded-sm" aria-hidden="true" />
 
         <section aria-labelledby="how-title" data-testid="home-how-it-works">
           <h2 id="how-title" className="m-0 mb-2 text-center">

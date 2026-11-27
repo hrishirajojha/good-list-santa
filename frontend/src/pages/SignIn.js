@@ -33,7 +33,7 @@ export default function SignIn() {
     <div className="photo-bg photo-golden page flex items-center">
       <div className="page-inner grid w-full items-center gap-10 md:grid-cols-[auto_minmax(0,460px)] md:justify-center">
         <SantaFrame says="Name and email. That’s it. I already know if you’ve been good." plaque="Front Desk" />
-        <form className="lace" onSubmit={submit} data-testid="signin-form">
+        <form className="lace lace-berry" onSubmit={submit} data-testid="signin-form">
           <span className="label-mono text-[color:var(--card-pine)]">Sign in · No passwords</span>
           <h1 className="font-script m-0 mt-1 text-6xl font-normal leading-tight text-[color:var(--cream-text)]">Who’s there?</h1>
           <p className="m-0 mb-6 mt-1 italic">Use your work email so your group can find you.</p>

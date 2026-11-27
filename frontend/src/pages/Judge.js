@@ -31,7 +31,7 @@ function resizeImage(file, max = 1024) {
 
 function VerdictCard({ v }) {
   return (
-    <article className="lace fade-up" data-testid="judge-verdict-card">
+    <article className="lace lace-berry fade-up" data-testid="judge-verdict-card">
       <span className="label-mono text-[color:var(--card-pine)]">The verdict · {shortDateTime(v.created_at)}</span>
       <blockquote className="m-0 mt-3 border-l-4 border-[color:var(--gold)] pl-4 text-xl italic leading-snug" data-testid="judge-verdict-gift">“{v.description}”</blockquote>
       {v.clues.length > 0 && <p className="label-mono m-0 mt-3">Clues: {v.clues.join(" · ")}</p>}
@@ -175,7 +175,7 @@ export default function Judge() {
               <button type="button" className="btn btn-red" onClick={() => submit()} data-testid="judge-retry-button">Try again</button>
             )}
           </div>
-          <form className="lace" onSubmit={submit} data-testid="judge-form">
+          <form className="lace lace-berry" onSubmit={submit} data-testid="judge-form">
             <span className="label-mono text-[color:var(--card-pine)]">Judge my gift</span>
             <h1 className="font-script m-0 mt-1 text-[clamp(2.8rem,8vw,4.6rem)] font-normal leading-[1.05] text-[color:var(--cream-text)]">What did you get?</h1>
             <label htmlFor="j-desc" className="field-label mt-5">Describe the gift <span className="normal-case tracking-normal">· {800 - desc.length} left</span></label>
@@ -205,8 +205,6 @@ export default function Judge() {
           </form>
         </div>
       </div>
-
-      <div className="quilt-divider" aria-hidden="true" />
       <section ref={showRef} className="tx-checker scroll-mt-24 px-4 py-14" aria-label="Verdict showcase" data-testid="judge-verdict-showcase">
         <div className="mx-auto max-w-[1120px]">
           {busy ? (
@@ -240,7 +238,7 @@ export default function Judge() {
             ) : (
               <ul className="m-0 mt-6 grid list-none gap-6 p-0 md:grid-cols-2" data-testid="judge-verdict-history">
                 {history.map((h) => (
-                  <li key={h.id} className="lace lace-compact" data-testid="judge-history-item">
+                  <li key={h.id} className="lace lace-berry lace-compact" data-testid="judge-history-item">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <span className="label-mono">{shortDateTime(h.created_at)}</span>

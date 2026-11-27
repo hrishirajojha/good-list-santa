@@ -88,7 +88,6 @@ export function Header({ floating = false, hidden = false }) {
 export function Footer() {
   return (
     <footer data-testid="global-footer">
-      <div className="quilt-divider" aria-hidden="true" />
       <div className="site-footer">
         <p>Built with Emergent</p>
       </div>

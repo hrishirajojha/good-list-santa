@@ -51,14 +51,14 @@ export default function Wishlist() {
       <div className="page-inner grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="flex flex-col items-center gap-6 lg:sticky lg:top-28 lg:self-start">
           <SantaFrame says={says} plaque="Mail Room" />
-          <div className="lace lace-compact w-full" data-testid="wishlist-privacy-note">
+          <div className="lace lace-sugar lace-compact w-full" data-testid="wishlist-privacy-note">
             <p className="m-0 flex items-start gap-2"><EyeOff size={18} className="mt-1 shrink-0" aria-hidden="true" /> <span>Only your Secret Santa can see this, and only if you make Santa’s <b>Good list</b>.</span></p>
             {quiz === null && <Link to="/quiz" className="btn btn-red btn-sm mt-3 w-full" data-testid="wishlist-take-quiz-link">Take the quiz</Link>}
             {quiz && <p className="label-mono m-0 mt-3 text-[color:var(--card-pine)]">You’re on the {quiz.status === "good" ? "Good" : "Bad"} list ({quiz.score}/12)</p>}
           </div>
         </aside>
 
-        <section className="lace" aria-labelledby="wl-title">
+        <section className="lace lace-sugar" aria-labelledby="wl-title">
           <h1 id="wl-title" className="font-script m-0 text-[clamp(2.6rem,7vw,4.4rem)] font-normal leading-[1.1] text-[color:var(--cream-text)]" data-testid="wishlist-heading">Dear Santa, here’s what I’d love.</h1>
 
           <form onSubmit={add} className="mt-6 grid gap-3 rounded-2xl bg-[color:var(--blush)] p-4 sm:p-5" data-testid="wishlist-add-form">
@@ -80,7 +80,7 @@ export default function Wishlist() {
           ) : (
             <ol className="m-0 mt-8 flex list-none flex-col gap-3 p-0" data-testid="wishlist-items">
               {items.map((w, i) => (
-                <li key={w.id} className="fade-up flex items-start gap-4 border-b border-dashed border-[rgba(58,10,18,.3)] pb-3 last:border-0" data-testid="wishlist-item">
+                <li key={w.id} className="fade-up flex items-start gap-4 border-b border-solid border-[rgba(58,10,18,.12)] pb-3 last:border-0" data-testid="wishlist-item">
                   <span className="font-script w-8 shrink-0 text-4xl leading-none text-[color:var(--cream-text)]" aria-hidden="true">{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <b className="block break-words text-xl" data-testid="wishlist-item-title">{w.title}</b>

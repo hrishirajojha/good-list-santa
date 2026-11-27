@@ -47,34 +47,39 @@ body { margin: 0; background: var(--night); color: var(--cream-text); font-famil
 .tx-checker { background-color: var(--burgundy); background-image: var(--u-velvet-checker); background-size: 360px 360px; color: var(--cream-text); }
 .knit-band { height: 26px; background-image: var(--u-fair-isle-knit); background-size: 220px auto; background-position: 0 -1px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
 .knit-band.tall { height: 34px; background-position: 0 -40px; }
-.quilt-divider { height: 22px; background-image: var(--u-cross-stitch-quilt); background-size: 132px 132px; background-position: 0 -6px; border-top: 2px solid rgba(232,182,76,.55); border-bottom: 2px solid rgba(232,182,76,.55); }
 
 .page { min-height: calc(100svh - 80px); padding: 28px 16px 72px; }
 .page-inner { max-width: 1120px; margin: 0 auto; }
 
-/* ---------------------------------------------------------------- lace card */
+/* ---------------------------------------------------------------- patterned tile card (replaces old scalloped stamp lace) */
 .lace {
-  --lace-bg: var(--cream);
+  --tile-pattern: var(--u-pat-quilt);
+  --tile-pattern-size: 900px 720px;
   position: relative; isolation: isolate;
-  background: var(--lace-bg); color: var(--ink);
-  border-radius: 16px;
-  padding: 30px 26px;
-  filter: drop-shadow(0 24px 60px rgba(0, 0, 0, .45));
+  color: var(--ink);
+  background: var(--tile-pattern) 0 0 / var(--tile-pattern-size) repeat, #1f4a33;
+  border-radius: 6px;
+  padding: 42px;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .45);
+  transition: transform .25s ease, box-shadow .25s ease;
 }
 .lace::before {
-  content: ""; position: absolute; inset: -8px; z-index: -1; pointer-events: none; border-radius: 22px;
-  --sc: radial-gradient(circle at 50% 50%, var(--lace-bg) 0 7.4px, transparent 8px);
-  background: var(--sc) 0 0 / 16px 16px repeat-x, var(--sc) 0 100% / 16px 16px repeat-x,
-              var(--sc) 0 0 / 16px 16px repeat-y, var(--sc) 100% 0 / 16px 16px repeat-y;
+  content: ""; position: absolute; inset: 18px; z-index: 0; pointer-events: none;
+  background: var(--cream, #FBF4EA);
+  border-radius: 4px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, .25);
 }
-.lace::after {
-  content: ""; position: absolute; inset: 9px; pointer-events: none; border-radius: 10px;
-  border: 1.5px dashed rgba(58, 10, 18, .38);
-}
-.lace.lace-red { --lace-bg: var(--red); color: var(--cream-text); }
-.lace.lace-red::after { border-color: rgba(251, 244, 234, .6); }
-.lace.lace-compact { padding: 22px 20px; }
 .lace > * { position: relative; z-index: 1; }
+@media (hover: hover) { .lace:hover { transform: translateY(-3px); box-shadow: 0 28px 54px rgba(0, 0, 0, .5); } }
+
+/* pattern modifiers: pick the seamless /patterns PNG at ~60% of its pixel size */
+.lace.lace-quilt   { --tile-pattern: var(--u-pat-quilt);   --tile-pattern-size: 900px 720px; background-color: #1f4a33; }
+.lace.lace-sugar   { --tile-pattern: var(--u-pat-sugar);   --tile-pattern-size: 612px 552px; background-color: #f0a3b2; }
+.lace.lace-berry   { --tile-pattern: var(--u-pat-berry);   --tile-pattern-size: 612px 552px; background-color: #7a1020; }
+.lace.lace-ribbons { --tile-pattern: var(--u-pat-ribbons); --tile-pattern-size: 720px 720px; background-color: #fbf4ea; }
+
+.lace.lace-compact { padding: 32px; }
+.lace.lace-compact::before { inset: 14px; }
 
 /* ---------------------------------------------------------------- buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .6em 1.3em; border-radius: 999px; font: 800 1.02rem/1.1 var(--serif); cursor: pointer; border: 2px solid transparent; text-decoration: none; transition: background-color .2s ease, box-shadow .25s ease, color .2s ease, transform .15s ease; }

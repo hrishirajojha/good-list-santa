@@ -12,7 +12,7 @@ function Result({ result, fresh, groupId, groupName }) {
   return (
     <div className="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)]" data-testid="quiz-result">
       <SantaFrame says={good ? "Ho ho! Good list. Your wishlist will be honoured." : "Oh dear. Bad list. Expect a festive sock."} plaque="Verdict" />
-      <div className="lace flex flex-col items-center text-center">
+      <div className="lace lace-ribbons flex flex-col items-center text-center">
         <span className="label-mono text-[color:var(--card-pine)]">{fresh ? "Sealed and delivered" : "Santa only checks once"}</span>
         <div className="my-8"><WaxSeal status={result.status} score={result.score} max={result.max} animate={fresh} testId="quiz-result-wax-seal" /></div>
         <h2 className="m-0 mt-4 text-3xl font-extrabold" data-testid="quiz-result-title">You’re on the {good ? "Good" : "Bad"} list</h2>
@@ -69,7 +69,7 @@ export default function TakeQuiz() {
     return (
       <div className="photo-bg photo-velvet page">
         <div className="page-inner">
-          <div className="lace mx-auto max-w-lg text-center">
+          <div className="lace lace-ribbons mx-auto max-w-lg text-center">
             <h1 className="font-script m-0 text-5xl text-[color:var(--cream-text)]">Waiting for the quiz</h1>
             <p className="m-0 mt-3">The Quizmaster hasn’t published the quiz yet. Come back once they have.</p>
             <Link to={`/groups/${groupId}`} className="btn btn-red mt-6" data-testid="quiz-back-to-group">Back to the group</Link>
@@ -134,7 +134,7 @@ export default function TakeQuiz() {
             className="md:sticky md:top-28"
             testId="quiz-santa"
           />
-          <section className="lace" aria-labelledby="q-head" data-testid="quiz-card">
+          <section className="lace lace-ribbons" aria-labelledby="q-head" data-testid="quiz-card">
             <div className="mb-6 flex flex-col items-center gap-2">
               <Ornaments total={total} current={step} answered={answers} />
               <span className="label-mono" data-testid="quiz-step-label">
