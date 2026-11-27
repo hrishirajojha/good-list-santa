@@ -1,26 +1,22 @@
-/* Renders the 1080×1350 shareable verdict card on a canvas. */
+// Share card renderer. Uses only the two site fonts: Last Christmas (headings) and Averia Serif (body).
 const W = 1080, H = 1350;
-const C = { cream: "#FBF4EA", ink: "#3A0A12", red: "#C41E3A", pine: "#1F4A33", gold: "#E8B64C", goldSoft: "#F3D9A4", burgundy: "#5A0B16" };
+const C = {
+  burgundy: "#5A0B16", red: "#C41E3A", gold: "#E8B64C", goldSoft: "#F3D9A4",
+  cream: "#FBF4EA", ink: "#3A0A12", pine: "#1F4A33",
+};
 
-const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 
-function wrap(ctx, text, maxW, maxLines) {
-  const words = String(text).split(/\s+/);
-  const lines = [];
-  let line = "";
+function wrap(ctx, text, maxW, maxLines = 4) {
+  const words = String(text || "").split(/\s+/);
+  const lines = []; let line = "";
   for (const w of words) {
-    const t = line ? `${line} ${w}` : w;
-    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width > maxW) { if (line) lines.push(line); line = w; if (lines.length === maxLines - 1) break; }
+    else { line = t; }
   }
   if (line) lines.push(line);
-  if (lines.length > maxLines) {
-    const kept = lines.slice(0, maxLines);
-    let last = kept[maxLines - 1];
-    while (ctx.measureText(last + "…").width > maxW && last.length) last = last.slice(0, -1);
-    kept[maxLines - 1] = last.replace(/[\s,.;:]+$/, "") + "…";
-    return kept;
-  }
-  return lines;
+  return lines.slice(0, maxLines);
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -42,8 +38,9 @@ export function reaction(score) {
 
 export async function renderVerdictCard(v, siteUrl) {
   await Promise.all([
-    document.fonts.load('400 64px "Home Christmas"'), document.fonts.load('italic 400 40px "Lora"'),
-    document.fonts.load('400 40px "Lora"'),
+    document.fonts.load('700 64px "Last Christmas"'),
+    document.fonts.load('italic 400 40px "Averia Serif"'),
+    document.fonts.load('400 40px "Averia Serif"'),
   ]).catch(() => {});
   const [checker, santa] = await Promise.all([loadImg("/textures/velvet-checker.png"), loadImg("/images/santa-cutout.png")]);
   const cv = document.createElement("canvas");
@@ -57,15 +54,13 @@ export async function renderVerdictCard(v, siteUrl) {
   vg.addColorStop(0, "rgba(18,4,8,0)"); vg.addColorStop(1, "rgba(18,4,8,.55)");
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 
-  // header label
+  // header label — sentence case (never uppercase)
   ctx.fillStyle = C.goldSoft;
-  ctx.font = '400 30px "Home Christmas", Georgia, serif';
+  ctx.font = '400 30px "Averia Serif", Georgia, serif';
   ctx.textAlign = "left";
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "2.4px";
-  ctx.fillText("SECRET SANTA · THE VERDICT", 80, 110);
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  ctx.fillText("Secret Santa · the verdict", 80, 110);
 
-  // lace card with scalloped edge
+  // card background
   const cx = 70, cy = 220, cw = 940, ch = 990, R = 13, step = 26;
   ctx.save();
   ctx.shadowColor = "rgba(10,2,5,.55)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 22;
@@ -80,7 +75,7 @@ export async function renderVerdictCard(v, siteUrl) {
   roundRect(ctx, cx + 22, cy + 22, cw - 44, ch - 44, 14); ctx.stroke();
   ctx.restore();
 
-  // Santa in a gold-bordered velvet roundel, top right
+  // Santa roundel, top right
   const fx = 850, fy = 250, fr = 118;
   ctx.save();
   ctx.shadowColor = "rgba(232,182,76,.8)"; ctx.shadowBlur = 50;
@@ -100,7 +95,7 @@ export async function renderVerdictCard(v, siteUrl) {
 
   // speech bubble
   const say = reaction(v.score);
-  ctx.font = 'italic 400 40px "Lora", Georgia, serif';
+  ctx.font = 'italic 400 40px "Averia Serif", Georgia, serif';
   const bw = ctx.measureText(say).width + 56, bx = fx - fr - bw - 10, by = 130;
   ctx.fillStyle = C.cream; ctx.strokeStyle = C.gold; ctx.lineWidth = 3;
   roundRect(ctx, bx, by, bw, 74, 30); ctx.fill(); ctx.stroke();
@@ -111,17 +106,17 @@ export async function renderVerdictCard(v, siteUrl) {
   const x0 = 140, maxW = 800;
   let y = 320;
   ctx.fillStyle = C.pine;
-  ctx.font = '400 28px "Home Christmas", Georgia, serif';
-  ctx.fillText("EFFORT SCORE", x0, y);
+  ctx.font = '700 28px "Averia Serif", Georgia, serif';
+  ctx.fillText("Effort score", x0, y);
   y += 180;
-  // candy-cane lettering for the score
+  // candy-cane lettering for the score number
   const pc = document.createElement("canvas");
   pc.width = pc.height = 24;
   const pctx = pc.getContext("2d");
   pctx.fillStyle = "#FFFFFF"; pctx.fillRect(0, 0, 24, 24);
   pctx.strokeStyle = "#C41E3A"; pctx.lineWidth = 8.5;
   for (const o of [-24, 0, 24]) { pctx.beginPath(); pctx.moveTo(o, 0); pctx.lineTo(o + 24, 24); pctx.stroke(); }
-  ctx.font = '400 190px "Home Christmas", Georgia, serif';
+  ctx.font = '700 190px "Last Christmas", Georgia, serif';
   ctx.fillStyle = ctx.createPattern(pc, "repeat");
   ctx.fillText(`${v.score}/10`, x0 - 4, y);
   ctx.lineWidth = 3; ctx.strokeStyle = "#8E1428";
@@ -138,34 +133,34 @@ export async function renderVerdictCard(v, siteUrl) {
   for (let sx = x0 - 60; sx < x0 + barW + 60; sx += 32) { ctx.beginPath(); ctx.moveTo(sx, y + barH); ctx.lineTo(sx + 16, y + barH); ctx.lineTo(sx + 16 + barH, y); ctx.lineTo(sx + barH, y); ctx.closePath(); ctx.fill(); }
   ctx.restore();
 
-  // headline
+  // headline — Last Christmas Bold 34px
   y += barH + 90;
   ctx.fillStyle = C.ink;
-  ctx.font = '400 60px "Home Christmas", Georgia, serif';
-  for (const l of wrap(ctx, v.headline, maxW, 3)) { ctx.fillText(l, x0, y); y += 70; }
+  ctx.font = '700 34px "Last Christmas", Georgia, serif';
+  for (const l of wrap(ctx, v.headline, maxW, 3)) { ctx.fillText(l, x0, y); y += 46; }
 
-  // gift quote
+  // gift quote — Averia Serif italic
   y += 20;
-  ctx.font = 'italic 400 36px "Lora", Georgia, serif';
+  ctx.font = 'italic 400 28px "Averia Serif", Georgia, serif';
   ctx.fillStyle = "#5A0B16";
-  for (const l of wrap(ctx, `“${v.description}”`, maxW, 3)) { ctx.fillText(l, x0, y); y += 48; }
+  for (const l of wrap(ctx, `\u201C${v.description}\u201D`, maxW, 3)) { ctx.fillText(l, x0, y); y += 42; }
 
-  // sentence
+  // sentence — Averia Serif 700 (sentence case, never upper)
   y += 24;
-  ctx.font = '400 28px "Home Christmas", Georgia, serif';
+  ctx.font = '700 22px "Averia Serif", Georgia, serif';
   ctx.fillStyle = C.pine;
-  for (const l of wrap(ctx, `SENTENCE: ${v.sentence}`.toUpperCase(), maxW, 2)) { ctx.fillText(l, x0, y); y += 36; }
+  for (const l of wrap(ctx, `Sentence: ${v.sentence}`, maxW, 2)) { ctx.fillText(l, x0, y); y += 32; }
 
-  // signature
+  // signature — Last Christmas Bold
   ctx.fillStyle = "#5A0B16";
-  ctx.font = '400 96px "Home Christmas", Georgia, serif';
+  ctx.font = '700 72px "Last Christmas", Georgia, serif';
   ctx.textAlign = "right";
-  ctx.fillText("— Santa", cx + cw - 70, cy + ch - 60);
+  ctx.fillText("\u2014 Santa", cx + cw - 70, cy + ch - 60);
 
-  // site URL
+  // site URL — Averia Serif
   ctx.textAlign = "center";
   ctx.fillStyle = C.goldSoft;
-  ctx.font = '400 28px "Home Christmas", Georgia, serif';
+  ctx.font = '400 22px "Averia Serif", Georgia, serif';
   ctx.fillText(siteUrl.replace(/^https?:\/\//, ""), W / 2, H - 58);
 
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("canvas"))), "image/png"));

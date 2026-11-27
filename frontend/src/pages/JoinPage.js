@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { api, errMsg } from "@/lib/api";
+import { cleanHeading } from "@/lib/text";
 import { money, niceDate, plural } from "@/lib/format";
 import { useAuth } from "@/context/AuthContext";
 import { SantaFrame, Spinner } from "@/components/Decor";
@@ -48,7 +49,7 @@ export default function JoinPage() {
           {g && (
             <>
               <span className="label-mono text-[color:var(--card-pine)]">You’re invited · Code {code.toUpperCase()}</span>
-              <h1 className="font-script m-0 mt-1 text-6xl font-normal leading-tight text-[color:var(--cream-text)]" data-testid="join-group-name">{g.name}</h1>
+              <h1 className="font-script m-0 mt-1 text-6xl font-normal leading-tight text-[color:var(--cream-text)]" data-testid="join-group-name">{cleanHeading(g.name)}</h1>
               <p className="m-0 mt-2 text-lg">Organised by <b>{g.organiser_name}</b> · {plural(g.member_count, "stocking")} hung so far</p>
               <p className="label-mono mt-3">Budget {money(g.budget, g.currency)} · Exchange {niceDate(g.exchange_date)}</p>
               {g.drawn ? (

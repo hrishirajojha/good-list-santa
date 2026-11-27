@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, LogIn, Users } from "lucide-react";
 import { HowItWorksGrid } from "@/components/HowItWorksTiles";
 import { useAuth } from "@/context/AuthContext";
+import { cleanHeading } from "@/lib/text";
 
 /**
  * Welcome page shown at /home — plain golden-bokeh page with normal header spacing.
@@ -10,7 +11,7 @@ import { useAuth } from "@/context/AuthContext";
  */
 export default function Home() {
   const { user } = useAuth();
-  const firstName = user?.name?.split(" ")[0] || "";
+  const firstName = cleanHeading(user?.name?.split(" ")[0] || "");
   return (
     <div className="photo-bg photo-golden page welcome-page" data-testid="welcome-page">
       <div className="page-inner welcome-inner">

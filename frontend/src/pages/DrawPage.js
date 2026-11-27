@@ -6,6 +6,7 @@ import { Spinner } from "@/components/Decor";
 import buildScene from "@/lib/house/buildScene";
 import UnwrapGift from "@/components/UnwrapGift";
 import { useAuth } from "@/context/AuthContext";
+import { cleanHeading } from "@/lib/text";
 
 const OPENED_KEY = (gid) => `secretsanta.gift_opened.${gid}`;
 const NS = "http://www.w3.org/2000/svg";
@@ -211,7 +212,7 @@ export default function DrawPage() {
     <div className="photo-bg photo-golden page house-page" data-testid="draw-page">
       <div className="house-stage">
         <header className="house-float">
-          <h1 className="house-title" data-testid="draw-title">{g.name + "\u2019s"} house</h1>
+          <h1 className="house-title" data-testid="draw-title">{cleanHeading(g.name) + "\u2019s"} house</h1>
           <p className="house-sub">A window for each of you. Follow the spark to yours.</p>
           <button type="button" className="house-watch-again" onClick={() => playSparkRef.current && playSparkRef.current(true)} data-testid="house-watch-spark-again">Watch again</button>
         </header>

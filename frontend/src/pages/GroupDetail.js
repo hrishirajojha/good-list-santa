@@ -8,6 +8,7 @@ import { copyText } from "@/lib/clipboard";
 import { money, niceDate, plural, daysUntil } from "@/lib/format";
 import { useAuth } from "@/context/AuthContext";
 import { Garland, Spinner } from "@/components/Decor";
+import { cleanHeading } from "@/lib/text";
 
 function ago(iso) {
   if (!iso) return "";
@@ -166,7 +167,7 @@ export default function GroupDetail() {
       <div className="page-inner flex flex-col gap-10">
         <header className="text-center" data-testid="group-header">
           <span className="label-mono text-[color:var(--gold-soft)]">{g.demo ? "Demo group · " : ""}{g.is_organiser ? "You’re the organiser" : "Secret Santa group"}</span>
-          <h1 className="font-script m-0 text-[clamp(3.2rem,10vw,6rem)] font-normal leading-[1.05]" style={{ textShadow: "0 0 30px rgba(232,182,76,.35)" }} data-testid="group-name">{g.name}</h1>
+          <h1 className="font-script m-0 text-[clamp(3.2rem,10vw,6rem)] font-normal leading-[1.05]" style={{ textShadow: "0 0 30px rgba(232,182,76,.35)" }} data-testid="group-name">{cleanHeading(g.name)}</h1>
           <p className="label-mono m-0 mt-2 text-[color:var(--cream-text)]" data-testid="group-meta">
             Budget {money(g.budget, g.currency)} · Exchange {niceDate(g.exchange_date)}{d != null && d >= 0 ? ` · ${d} days to go` : ""} · {plural(g.members.length, "stocking")}
           </p>

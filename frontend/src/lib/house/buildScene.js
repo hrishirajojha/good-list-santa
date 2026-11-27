@@ -64,8 +64,8 @@ export default function buildScene(members, mine, group, opts) {
     d += `<rect x="${cx - w / 2 - 8}" y="${top}" width="${w + 16}" height="${h}" fill="${C.trim}"/><rect x="${cx - w / 2 - 8}" y="${top}" width="${w + 16}" height="${h}" fill="url(#shadeY)"/>`;
     if (label) {
       d += `<rect x="${cx - w / 2}" y="${top + 10}" width="${w}" height="${h - 24}" rx="6" fill="${C.wine}"/>`;
-      d += `<text x="${cx}" y="${top + h / 2 + 4}" text-anchor="middle" font-family="Home Christmas, Lora, Georgia, serif" font-weight="700" font-size="26" fill="${C.trim}">${esc(label)}</text>`;
-      d += `<text x="${cx}" y="${top + h / 2 + 24}" text-anchor="middle" font-family="Lora, Georgia, serif" font-style="italic" font-size="14" fill="${C.glow1}">Secret Santa</text>`;
+      d += `<text x="${cx}" y="${top + h / 2 + 4}" text-anchor="middle" font-family="Last Christmas, Georgia, serif" font-weight="700" font-size="26" fill="${C.trim}">${esc(String(label).replace(/_/g, " "))}</text>`;
+      d += `<text x="${cx}" y="${top + h / 2 + 24}" text-anchor="middle" font-family="Averia Serif, Georgia, serif" font-style="italic" font-size="14" fill="${C.glow1}">Secret Santa</text>`;
       { const pts = [], x0 = cx - w / 2 - 2, x1 = cx + w / 2 + 2, y0 = top + 8, y1 = top + h - 12; for (let x = x0; x <= x1; x += 13) { pts.push([x, y0], [x, y1]); } for (let y = y0 + 13; y < y1; y += 13) { pts.push([x0, y], [x1, y]); } d += bulbs(pts, 2.2); }
       d += bow(cx, top - 26, 1.25);
     } else {
@@ -138,9 +138,9 @@ export default function buildScene(members, mine, group, opts) {
     if (t.includes("bow")) g += bow(sl.x, y - (arch ? 10 : 4), 0.9);
     if (t.includes("wreath")) g += wreath(sl.x, y + 26, 14);
     if (m) {
-      const label = isMine ? "You" : esc(m.name), pw = Math.max(72, label.length * 10.2 + 32);
+      const label = isMine ? "You" : esc(String(m.name || "").replace(/_/g, " ")), pw = Math.max(72, label.length * 10.2 + 32);
       g += `<rect x="${sl.x - pw / 2}" y="${y + h + 18}" width="${pw}" height="27" rx="13.5" fill="${isMine ? C.red : C.trim}" stroke="${isMine ? C.gold : C.trimShade}" stroke-width="1.5"/>`;
-      g += `<text x="${sl.x}" y="${y + h + 37}" text-anchor="middle" font-family="Lora, Georgia, serif" font-weight="700" font-size="16" fill="${isMine ? C.trim : C.wine}">${label}</text>`;
+      g += `<text x="${sl.x}" y="${y + h + 37}" text-anchor="middle" font-family="Averia Serif, Georgia, serif" font-weight="700" font-size="16" fill="${isMine ? C.trim : C.wine}">${label}</text>`;
     }
     return g;
   };

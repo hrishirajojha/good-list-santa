@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { SantaMood } from "@/components/Decor";
+import { cleanHeading } from "@/lib/text";
 
 /**
  * Ported from the updated secret-santa-house.html.
@@ -148,7 +149,7 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
 
   if (!open) return null;
   const m = match, good = m && m.status === "good";
-  const firstName = (m?.name || "").split(" ")[0] || (m?.name || "");
+  const firstName = cleanHeading((m?.name || "").split(" ")[0] || (m?.name || ""));
   const showUntie = stage === "ribbon";
   const showTear = stage === "paper";
   const showAgain = stage === "done";
@@ -173,7 +174,7 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
               testId="unwrap-card-santa"
             />
             <span className="pre">You’re Santa for</span>
-            <span className="who" data-testid="unwrap-match-name">{m?.name || ""}</span>
+            <span className="who" data-testid="unwrap-match-name">{cleanHeading(m?.name || "")}</span>
             <span
               className="status"
               data-naughty={good ? "false" : "true"}
@@ -239,7 +240,7 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
               <ellipse id="knot" fill="#b8862c" />
               <path id="shine" stroke="#fff7e0" strokeWidth="3" fill="none" strokeLinecap="round" opacity=".7" />
               <circle id="grab" r="18" fill="transparent" />
-              <g id="cue" opacity=".85"><path id="cueArrow" stroke="#fbf4ea" strokeWidth="3" fill="none" strokeLinecap="round" /><text id="cueText" fill="#fbf4ea" fontFamily="Lora, Georgia, serif" fontStyle="italic" fontSize="18">pull</text></g>
+              <g id="cue" opacity=".85"><path id="cueArrow" stroke="#fbf4ea" strokeWidth="3" fill="none" strokeLinecap="round" /><text id="cueText" fill="#fbf4ea" fontFamily="Averia Serif, Georgia, serif" fontStyle="italic" fontSize="18">pull</text></g>
             </g>
           </svg>
         </div>

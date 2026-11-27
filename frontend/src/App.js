@@ -80,7 +80,7 @@ export default function App() {
         <Toaster
           position="top-center"
           toastOptions={{
-            style: { background: "#FBF4EA", color: "#3A0A12", border: "1.5px solid #E8B64C", fontFamily: "Lora, Georgia, serif", fontSize: "1rem" },
+            style: { background: "#FBF4EA", color: "#3A0A12", border: "1.5px solid #E8B64C", fontFamily: "Averia Serif, Georgia, serif", fontSize: "1rem" },
           }}
         />
         <Routes>

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Check, Gift, Sparkles } from "lucide-react";
 import { api, errMsg } from "@/lib/api";
 import { Spinner } from "@/components/Decor";
+import { cleanHeading } from "@/lib/text";
 
 /**
  * Recipient wishlist for the signed-in Santa. Visible for BOTH Good and Bad listers.
@@ -94,7 +95,7 @@ export default function MatchWishlist() {
         <header className="mb-6 text-center">
           <span className="label-mono text-[color:var(--gold-soft)]">You’re Santa for</span>
           <h1 className="font-script m-0 text-[clamp(2.8rem,7vw,4.6rem)] text-[color:var(--cream-text)]" data-testid="match-wishlist-name">
-            {match.name}
+            {cleanHeading(match.name)}
           </h1>
           <p className="m-0 mt-2 italic text-[color:var(--gold-soft)]" data-testid="match-wishlist-rule">
             {good

@@ -51,15 +51,15 @@ function TileArt({ kind }) {
         <path d="M48 132 V88 A52 52 0 0 1 152 88 V132 Z" fill="#e46f86" stroke="#7a1020" strokeWidth="3" strokeLinejoin="round" />
         <path d="M60 120 V90 A40 40 0 0 1 84 52" stroke="#fff" strokeOpacity=".3" strokeWidth="6" fill="none" strokeLinecap="round" />
         <rect x="64" y="64" width="72" height="38" rx="16" fill="#fbf4ea" stroke="#7a1020" strokeWidth="3" />
-        <text x="100" y="80" textAnchor="middle" fontFamily="Lora, Georgia, serif" fontWeight="700" fontSize="11" fill="#7a1020">Names</text>
-        <text x="100" y="94" textAnchor="middle" fontFamily="Lora, Georgia, serif" fontWeight="700" fontSize="11" fill="#7a1020">inside</text>
+        <text x="100" y="80" textAnchor="middle" fontFamily="Averia Serif, Georgia, serif" fontWeight="700" fontSize="11" fill="#7a1020">Names</text>
+        <text x="100" y="94" textAnchor="middle" fontFamily="Averia Serif, Georgia, serif" fontWeight="700" fontSize="11" fill="#7a1020">inside</text>
         <rect x="74" y="111" width="52" height="7" rx="3.5" fill="#4e0a15" />
         <g clipPath="url(#slotClip)"><g className="tk">
           <rect x="77" y="116" width="46" height="100" rx="2" fill="#fffaf0" stroke="#c41e3a" strokeWidth="2" strokeDasharray="4 3" />
-          <text x="100" y="138" textAnchor="middle" fontFamily="Lora, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">You{"’"}re</text>
-          <text x="100" y="150" textAnchor="middle" fontFamily="Lora, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">Santa for</text>
+          <text x="100" y="138" textAnchor="middle" fontFamily="Averia Serif, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">You{"’"}re</text>
+          <text x="100" y="150" textAnchor="middle" fontFamily="Averia Serif, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">Santa for</text>
           <rect x="84" y="158" width="32" height="9" rx="2" fill="#3a0a12" />
-          <text x="100" y="190" textAnchor="middle" fontFamily="Home Christmas, Lora, Georgia, serif" fontWeight="700" fontSize="14" fill="#7a1020">Shh!</text>
+          <text x="100" y="190" textAnchor="middle" fontFamily="Last Christmas, Georgia, serif" fontWeight="700" fontSize="14" fill="#7a1020">Shh!</text>
         </g></g>
         <g transform="translate(100 34)">
           <path d="M0 0 C-14 -22 -40 -18 -34 -2 C-30 8 -12 6 0 0 Z M0 0 C14 -22 40 -18 34 -2 C30 8 12 6 0 0 Z" fill="#fbf4ea" stroke="#7a1020" strokeWidth="3" />

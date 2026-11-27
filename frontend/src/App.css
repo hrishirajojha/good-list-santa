@@ -25,12 +25,17 @@
   --cream-text: #FBF4EA;       /* main text on dark / photo backgrounds — AA on burgundy/pine */
   --card-pine: #1F4A33;        /* eyebrow labels on cream */
   --card-burgundy: #7A1020;    /* display titles on cream */
-  --font-display: "Home Christmas", "Lora", Georgia, serif;
-  --script: var(--font-display);
-  --display: var(--font-display);
-  --serif: "Lora", Georgia, "Times New Roman", serif;
-  --mono: var(--font-display);
+  /* Two fonts only across the entire site. Georgia fallback carries the ₹ symbol. */
+  --font-heading: "Last Christmas", Georgia, serif;
+  --font-body: "Averia Serif", Georgia, "Noto Serif", serif;
+  /* Legacy aliases — resolve to the two allowed families so older rules keep working */
+  --font-display: var(--font-heading);
+  --script: var(--font-heading);
+  --display: var(--font-heading);
+  --serif: var(--font-body);
+  --mono: var(--font-body);
 }
+/* @font-face rules live in /public/index.html so CRA's css-loader doesn't try to bundle them */
 
 html { background: var(--night); scroll-padding-top: 90px; }
 body { margin: 0; background: var(--night); color: var(--cream-text); font-family: var(--serif); -webkit-font-smoothing: antialiased; }
@@ -410,10 +415,10 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 }
 .choice { display: flex; flex-direction: column; gap: 8px; text-decoration: none; transition: transform .25s ease; min-height: 160px; }
 @media (hover: hover) { .choice:hover { transform: translateY(-4px) rotate(-.4deg); } }
-.choice b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.1; letter-spacing: .01em; text-transform: none; color: var(--wine, #7a1020); }
-.choice .step-label { display: block; font-family: var(--serif); font-weight: 600; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--wine-text); }
-.choice span { font-family: var(--serif); font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--ink, #3a0a12); letter-spacing: 0; text-transform: none; }
-.choice span.inline-flex, .choice > span:last-child { font-family: var(--serif); font-weight: 700; font-size: 15px; color: var(--red-link); text-transform: none; letter-spacing: 0; }
+.choice b { display: block; font-family: var(--font-heading); font-weight: 700; font-size: 32px; line-height: 1.1; letter-spacing: 0; text-transform: none; color: var(--wine, #7a1020); }
+.choice .step-label { display: block; font-family: var(--font-body); font-weight: 700; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--wine-text); }
+.choice span { font-family: var(--font-body); font-size: 17px; font-weight: 400; line-height: 1.6; color: var(--ink, #3a0a12); letter-spacing: 0; text-transform: none; }
+.choice span.inline-flex, .choice > span:last-child { font-family: var(--font-body); font-weight: 700; font-size: 15px; color: var(--red-link); text-transform: none; letter-spacing: 0; }
 @media (hover: hover) { .choice:hover span.inline-flex, .choice:hover > span:last-child { text-decoration: underline; } }
 
 /* Home step card row: max 960px total, 3 cards at 300px each, 24px gaps, centred */
@@ -439,44 +444,44 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 }
 
 /* ================================================================ Typography system
- * Rule: the display font (Home Christmas) is used ONLY for text ≥ 28px — large titles,
- * page headings, card/tile titles, big moments, the Enter button. Everything smaller is
- * Lora in sentence case, never all caps.
+ * Two fonts only: Last Christmas (headings, ≥24px) and Averia Serif (everything else).
+ * Normal sentence case. Never uppercase. letter-spacing 0. line-height 1.1 for headings.
  */
-h1, h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: .01em; text-transform: none; line-height: 1.1; }
-h3 { font-family: var(--serif); font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1.25; }
-h4 { font-family: var(--serif); font-weight: 600; letter-spacing: 0; text-transform: none; }
-.font-script { font-family: var(--font-display) !important; font-weight: 400 !important; letter-spacing: .01em; text-transform: none; line-height: 1.12; padding-block: .06em; }
-.font-extrabold, .font-bold { font-family: var(--serif) !important; font-weight: 700 !important; letter-spacing: 0; text-transform: none; }
-.font-serif-ss { font-family: var(--serif); }
-.font-mono, .font-mono-ss { font-family: var(--serif) !important; font-weight: 600; letter-spacing: .12em; }
+h1, h2 { font-family: var(--font-heading); font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1.1; }
+h3 { font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1.25; }
+h4 { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; text-transform: none; }
+body { font-family: var(--font-body); font-weight: 400; font-size: 17px; line-height: 1.6; }
+p { font-family: var(--font-body); font-weight: 400; font-size: 17px; line-height: 1.6; letter-spacing: 0; }
+.font-script { font-family: var(--font-heading) !important; font-weight: 700 !important; letter-spacing: 0; text-transform: none; line-height: 1.12; padding-block: .06em; }
+.font-extrabold, .font-bold { font-family: var(--font-body) !important; font-weight: 700 !important; letter-spacing: 0; text-transform: none; }
+.font-serif-ss { font-family: var(--font-body); }
+.font-mono, .font-mono-ss { font-family: var(--font-body) !important; font-weight: 600; letter-spacing: 0; }
 b, strong { font-weight: 700; font-family: inherit; }
 .label-mono, .field-label, .stocking-tag, .list-row .score {
-  font-family: var(--serif); font-weight: 600; letter-spacing: .02em; text-transform: none; }
+  font-family: var(--font-body); font-weight: 600; letter-spacing: 0; text-transform: none; }
 .label-mono { font-size: .95rem; }
 .field-label { font-size: .95rem; }
-.santa-frame .plaque { font-family: var(--serif); font-weight: 700; letter-spacing: .02em; text-transform: none; }
-.nav-link { font-family: var(--serif); font-weight: 600; letter-spacing: .02em; text-transform: none; font-size: 1rem; padding: 10px 12px; color: var(--cream-text); }
-.brand { font-family: var(--font-display); font-weight: 400; font-size: 2.1rem; letter-spacing: .01em; text-transform: none; color: var(--cream-text); }
-.btn { font-family: var(--serif); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: .9375rem; }
-.btn-sm { font-size: .875rem; }
-.link-btn, .chip, .option, .ss-input, .speech, .stocking-name, .loader > div, .hint, input, textarea, select { font-family: var(--serif); letter-spacing: 0; text-transform: none; }
-.option .letter { font-family: var(--serif); font-weight: 700; }
-.title h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(3.4rem, 9vw, 9rem); line-height: 1.1; letter-spacing: .01em; text-transform: none; color: var(--cream-text); }
-.seal .txt b { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; letter-spacing: .01em; text-transform: none; }
-.seal.mini .txt b { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
-.seal .txt span { font-family: var(--serif); font-weight: 600; letter-spacing: .02em; }
-.candy-text { font-family: var(--font-display); font-weight: 400; text-transform: none; letter-spacing: .01em; background: repeating-linear-gradient(-45deg, #C41E3A 0 6px, #FFFFFF 6px 12px); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px #8E1428; text-shadow: none; }
+.santa-frame .plaque { font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none; }
+.nav-link { font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none; font-size: 16px; padding: 10px 12px; color: var(--cream-text); }
+.brand { font-family: var(--font-heading); font-weight: 700; font-size: 2.6rem; letter-spacing: 0; text-transform: none; color: var(--cream-text); }
+.btn { font-family: var(--font-body); font-weight: 700; letter-spacing: 0; text-transform: none; font-size: 1rem; }
+.btn-sm { font-size: .9375rem; }
+.link-btn, .chip, .option, .ss-input, .speech, .stocking-name, .loader > div, .hint, input, textarea, select { font-family: var(--font-body); letter-spacing: 0; text-transform: none; }
+.option .letter { font-family: var(--font-body); font-weight: 700; }
+.title h1 { font-family: var(--font-heading); font-weight: 700; font-size: clamp(3.4rem, 9vw, 9rem); line-height: 1.1; letter-spacing: 0; text-transform: none; color: var(--cream-text); }
+.seal .txt b { font-family: var(--font-heading); font-weight: 700; font-size: 34px; letter-spacing: 0; text-transform: none; }
+.seal.mini .txt b { font-family: var(--font-heading); font-weight: 700; font-size: 24px; letter-spacing: 0; text-transform: none; }
+.seal .txt span { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
+.candy-text { font-family: var(--font-heading); font-weight: 700; text-transform: none; letter-spacing: 0; background: repeating-linear-gradient(-45deg, #C41E3A 0 6px, #FFFFFF 6px 12px); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px #8E1428; text-shadow: none; }
 .seal .txt b.candy-text { filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); }
-/* Page-title cap for long names like "Welcome back, Tharini" — lets them wrap to at most two lines */
-.page-inner h1 .font-script, .welcome-head h1 .font-script { font-size: clamp(2.4rem, 5vw, 3.6rem); letter-spacing: .01em; line-height: 1.1; text-transform: none; }
-/* Small-sized sibling under H1 titles on DARK photo pages stays Lora italic in gold-soft.
- * Inside cream cards/dialogs it falls back to the solid wine-text colour via the overrides block. */
+/* Page-title cap for long names: clamp(2.6rem, 5.5vw, 4.2rem), Last Christmas Bold, two-line max */
+.page-inner h1 .font-script, .welcome-head h1 .font-script { font-family: var(--font-heading); font-weight: 700; font-size: clamp(2.6rem, 5.5vw, 4.2rem); letter-spacing: 0; line-height: 1.1; text-transform: none; }
+/* Small sibling under H1 titles on dark photo pages: Averia Serif italic 20px in gold-soft */
 .photo-bg > .page-inner > h1 + p,
 .photo-bg > .page-inner > .welcome-head h1 + p,
 .photo-bg .welcome-head h1 + p,
 .photo-bg .page-inner > h1 .font-script + span,
-.photo-bg .welcome-head h1 > span:last-child { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; font-size: 1.25rem; color: var(--gold-soft); }
+.photo-bg .welcome-head h1 > span:last-child { font-family: var(--font-body); font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; font-size: 20px; color: var(--gold-soft); }
 /* Display text sitting on cream surfaces: burgundy titles, pine headings/labels */
 :where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"]) :where(h1, h2, .font-extrabold) { color: var(--card-pine); }
 :where(.lace, .parchment) .choice b, :where(.lace, .parchment) h3 { color: var(--wine, #7a1020); }
@@ -502,8 +507,8 @@ b, strong { font-weight: 700; font-family: inherit; }
 
 .feat-tile { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 6px; box-shadow: 0 22px 44px rgba(0,0,0,0.45); display: grid; place-items: center; transition: transform .25s ease, box-shadow .25s ease; container-type: inline-size; }
 @media (hover: hover) { .feat-card:hover .feat-tile { transform: translateY(-4px); box-shadow: 0 28px 54px rgba(0,0,0,0.5); } }
-.feat-title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 22px; line-height: 1.15; color: var(--cream-text); }
-.feat-text { margin: 0; font-family: var(--serif); font-size: 14px; line-height: 1.5; color: var(--gold-soft); opacity: 1; max-width: 32em; }
+.feat-title { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: 26px; line-height: 1.15; color: var(--cream-text); }
+.feat-text { margin: 0; font-family: var(--font-body); font-size: 17px; line-height: 1.6; color: var(--gold-soft); opacity: 1; max-width: 32em; }
 
 /* Pattern backgrounds at ~60% of the PNG's pixel size, seamlessly repeated */
 .feat-tile.bg-quilt { background: var(--u-pat-quilt) center / 900px 720px repeat, #1f4a33; }
@@ -602,8 +607,8 @@ b, strong { font-weight: 700; font-family: inherit; }
 .house-page { padding-top: 24px; padding-bottom: 48px; }
 .house-inner { display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .house-head { text-align: center; }
-.house-title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 4.5vw, 3.2rem); color: var(--cream-text); text-shadow: 0 4px 20px rgba(0,0,0,0.5); line-height: 1.05; }
-.house-sub { margin: 10px 0 0; font-style: italic; color: var(--gold-soft); font-size: 1.1rem; }
+.house-title { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: clamp(2.6rem, 5.5vw, 4.2rem); color: var(--cream-text); text-shadow: 0 4px 20px rgba(0,0,0,0.5); line-height: 1.1; }
+.house-sub { margin: 10px 0 0; font-style: italic; color: var(--gold-soft); font-family: var(--font-body); font-size: 20px; }
 .house { width: min(100%, 1000px); transform-origin: 50% 50%; transition: transform .9s cubic-bezier(.6,0,.3,1), opacity .9s ease; }
 .house svg { display: block; width: 100%; height: auto; max-height: 92vh; margin: 0 auto; overflow: visible; }
 .house.zoom { opacity: 0; }
@@ -753,12 +758,12 @@ html.house-no-scroll, html.house-no-scroll body { overflow: hidden; height: 100%
 .house-page .house.zoom { transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
 .house-page .house-float { position: absolute; top: 18px; left: 0; right: 0; z-index: 3; text-align: center; pointer-events: none; }
 .house-page .house-float > * { pointer-events: auto; }
-.house-page .house-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 3.4vw, 2.6rem); line-height: 1.1; letter-spacing: .01em; color: #FBF4EA; margin: 0; text-shadow: 0 2px 16px rgba(18,13,10,.75), 0 0 32px rgba(232,182,76,.35); }
-.house-page .house-sub { font: italic 15px/1.3 var(--serif); color: #FBF4EA; margin: 2px 0 8px; text-shadow: 0 2px 10px rgba(18,13,10,.7); opacity: .95; }
-.house-page .house-watch-again { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(251, 244, 234, 0.12); border: 1.5px solid rgba(251, 244, 234, 0.6); color: #FBF4EA; font: 600 13px var(--serif); cursor: pointer; backdrop-filter: blur(6px); }
+.house-page .house-title { font-family: var(--font-heading); font-weight: 700; font-size: clamp(2rem, 3.4vw, 2.6rem); line-height: 1.1; letter-spacing: 0; color: #FBF4EA; margin: 0; text-shadow: 0 2px 16px rgba(18,13,10,.75), 0 0 32px rgba(232,182,76,.35); }
+.house-page .house-sub { font: italic 400 15px/1.3 var(--font-body); color: #FBF4EA; margin: 2px 0 8px; text-shadow: 0 2px 10px rgba(18,13,10,.7); opacity: .95; }
+.house-page .house-watch-again { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(251, 244, 234, 0.12); border: 1.5px solid rgba(251, 244, 234, 0.6); color: #FBF4EA; font: 700 13px var(--font-body); cursor: pointer; backdrop-filter: blur(6px); }
 .house-page .house-watch-again:hover { background: rgba(251, 244, 234, 0.2); }
 .house-page .house-watch-again:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
-.house-page .house-back-link { position: absolute; bottom: 12px; right: 16px; z-index: 3; font: 600 13px var(--serif); color: #FBF4EA; text-decoration: none; padding: 6px 14px; border-radius: 999px; background: rgba(18,13,10,0.45); border: 1px solid rgba(251, 244, 234, 0.4); backdrop-filter: blur(6px); }
+.house-page .house-back-link { position: absolute; bottom: 12px; right: 16px; z-index: 3; font: 700 13px var(--font-body); color: #FBF4EA; text-decoration: none; padding: 6px 14px; border-radius: 999px; background: rgba(18,13,10,0.45); border: 1px solid rgba(251, 244, 234, 0.4); backdrop-filter: blur(6px); }
 .house-page .house-back-link:hover { background: rgba(18,13,10,0.65); }
 .win { cursor: pointer; }
 .win:focus-visible rect:first-of-type, .win:focus-visible path:first-of-type { outline: 3px solid var(--gold-soft); }
@@ -769,11 +774,11 @@ html.house-no-scroll, html.house-no-scroll body { overflow: hidden; height: 100%
   .house-page .house-back-link { bottom: 8px; right: 10px; padding: 5px 12px; font-size: 12px; }
 }
 
-/* Quiz-taking card: question is an h2 on cream paper */
-.quiz-question { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.2; letter-spacing: .01em; color: var(--ink); text-transform: none; margin: 0; }
-@media (max-width: 640px) { .quiz-question { font-size: 24px; } }
-.quiz-group-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--wine-text); margin: 0; }
-.quiz-written-by { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--wine-text); margin: 0; }
+/* Quiz-taking card: question is an h2 on cream paper (Averia Serif 700 26px per spec) */
+.quiz-question { font-family: var(--font-body); font-weight: 700; font-size: 26px; line-height: 1.35; letter-spacing: 0; color: var(--ink); text-transform: none; margin: 0; }
+@media (max-width: 640px) { .quiz-question { font-size: 22px; } }
+.quiz-group-sub { font-family: var(--font-body); font-style: italic; font-size: 20px; color: var(--wine-text); margin: 0; }
+.quiz-written-by { font-family: var(--font-body); font-style: italic; font-size: 14px; color: var(--wine-text); margin: 0; }
 .quiz-answers { margin-top: 24px; }
 .quiz-missing { color: var(--wine-text); font-style: italic; }
 .photo-bg .italic:not(.lace *):not(.parchment *) { color: var(--gold-soft); }
