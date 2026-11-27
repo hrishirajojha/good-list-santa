@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { api, errMsg } from "@/lib/api";
@@ -8,6 +8,7 @@ import UnwrapGift from "@/components/UnwrapGift";
 import { useAuth } from "@/context/AuthContext";
 
 const OPENED_KEY = (gid) => `secretsanta.gift_opened.${gid}`;
+const NS = "http://www.w3.org/2000/svg";
 
 export default function DrawPage() {
   const { id } = useParams();
@@ -18,11 +19,17 @@ export default function DrawPage() {
   const [unwrapOpen, setUnwrapOpen] = useState(false);
   const [alreadyOpened, setAlreadyOpened] = useState(false);
   const houseRef = useRef(null);
+  const runIdRef = useRef(0);
+  const flightIdRef = useRef(0);
+  const landscapeRef = useRef(null);
+  const playSparkRef = useRef(() => {});
+  const resizeTimerRef = useRef(null);
   const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const smallScreen = typeof window !== "undefined" && window.innerWidth < 560;
 
   useEffect(() => {
-    Promise.all([api.get(`/groups/${id}/my-match`), api.get(`/groups/${id}`)]).then(([a, b]) => { setData(a.data); setGroup(b.data.group); setMembers(b.data.members || []); }).catch((e) => toast.error(errMsg(e)));
+    Promise.all([api.get(`/groups/${id}/my-match`), api.get(`/groups/${id}`)])
+      .then(([a, b]) => { setData(a.data); setGroup(b.data.group); setMembers(b.data.members || []); })
+      .catch((e) => toast.error(errMsg(e)));
     try { if (sessionStorage.getItem(OPENED_KEY(id)) === "1") setAlreadyOpened(true); } catch {}
   }, [id]);
 
@@ -30,42 +37,170 @@ export default function DrawPage() {
   const myIndex = (members || []).findIndex((m) => m.id === user?.id || m.user_id === user?.id);
   const mates = (members || []).map((m) => ({ name: (m.name || "").split(" ")[0] || m.name || "", joined: m.joined !== false }));
 
-  useEffect(() => {
+  const openUnwrap = useCallback((win) => {
+    const hr = houseRef.current.getBoundingClientRect(), wr = win.getBoundingClientRect();
+    houseRef.current.style.transformOrigin = ((wr.left + wr.width / 2 - hr.left) / hr.width * 100) + "% " + ((wr.top + wr.height / 2 - hr.top) / hr.height * 100) + "%";
+    if (!reduce) { houseRef.current.style.transform = "scale(3.2)"; houseRef.current.classList.add("zoom"); }
+    setTimeout(() => setUnwrapOpen(true), reduce ? 0 : 700);
+  }, [reduce]);
+
+  const isWide = () => {
+    const r = houseRef.current.getBoundingClientRect();
+    return r.width / Math.max(1, r.height) >= 1.05;
+  };
+
+  const buildAndWire = useCallback((fly) => {
     if (!houseRef.current || !mates.length || !g) return;
-    houseRef.current.innerHTML = buildScene(mates, Math.max(0, myIndex), g.name || "Our team");
-    const wins = houseRef.current.querySelectorAll(".win");
-    wins.forEach((win) => {
+    const landscape = isWide();
+    landscapeRef.current = landscape;
+    houseRef.current.innerHTML = buildScene(mates, Math.max(0, myIndex), g.name || "Our team", { landscape });
+    const svg = houseRef.current.querySelector("svg");
+    if (!svg) return;
+    let LO = null;
+    try { LO = JSON.parse(svg.dataset.layout); } catch { LO = null; }
+    if (!LO) return;
+    // Tap behaviour: own window opens gift, others toast
+    svg.querySelectorAll(".win").forEach((win) => {
       const i = +win.dataset.i;
       const m = mates[i];
       const act = () => {
         if (i === myIndex) {
           if (!data?.drawn || !data?.match) { toast.message("The draw hasn’t happened yet. Check back soon."); return; }
-          const hr = houseRef.current.getBoundingClientRect(), wr = win.getBoundingClientRect();
-          houseRef.current.style.transformOrigin = ((wr.left + wr.width / 2 - hr.left) / hr.width * 100) + "% " + ((wr.top + wr.height / 2 - hr.top) / hr.height * 100) + "%";
-          if (!reduce) { houseRef.current.style.transform = "scale(3.2)"; houseRef.current.classList.add("zoom"); }
-          setTimeout(() => setUnwrapOpen(true), reduce ? 0 : 700);
+          openUnwrap(win);
         } else if (!m.joined) toast.message(`${m.name} hasn’t moved in yet.`);
-        else toast.message(`That’s ${m.name}’s window. Follow the sparkles to yours.`);
+        else toast.message(`That’s ${m.name}’s window. Follow the spark to yours.`);
       };
       win.addEventListener("click", act);
       win.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
     });
-    // animated flakes and sparkles
-    const svg = houseRef.current.querySelector("svg");
-    if (!svg) return;
-    const NS = "http://www.w3.org/2000/svg";
-    const mineG = svg.querySelector(".win.mine .halo");
-    const target = mineG ? { x: +mineG.getAttribute("cx"), y: +mineG.getAttribute("cy") } : { x: 500, y: 500 };
-    const flakeParent = svg.querySelector("#flakes"), sparkParent = svg.querySelector("#sparkles");
-    const flakes = Array.from({ length: 110 }, (_, i) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", (0.8 + ((i * 37) % 10) / 6).toFixed(2)); c.setAttribute("fill", "#fff"); c.setAttribute("opacity", (0.45 + ((i * 13) % 10) / 20).toFixed(2)); flakeParent && flakeParent.append(c); return { c, x: (i * 97) % 1000, y0: (i * 151) % 1060, v: 18 + ((i * 29) % 30), ph: i }; });
-    const sparks = data?.drawn && mineG ? Array.from({ length: 46 }, (_, i) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("fill", i % 3 ? "#ffd98a" : "#fff4d6"); sparkParent && sparkParent.append(c); return { c, off: i / 46, j: ((i * 53) % 17) - 8, r: 1.2 + ((i * 7) % 5) * 0.45 }; }) : [];
-    const P0 = { x: 795, y: 755 }, P1 = { x: 960, y: 420 }, P2 = { x: 180, y: 560 }, P3 = target;
-    const bez = (t, a, b, c, d) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
-    let raf = 0;
-    const tick = (now) => { const T = now / 1000; for (const f of flakes) { const y = (f.y0 + T * f.v) % 1060, x = f.x + 10 * Math.sin(T * 0.8 + f.ph); f.c.setAttribute("cx", x.toFixed(1)); f.c.setAttribute("cy", y.toFixed(1)); } for (const p of sparks) { const t = (T * 0.11 + p.off) % 1; const x = bez(t, P0.x, P1.x, P2.x, P3.x) + p.j * Math.sin(T * 2 + p.off * 20) * (1 - t); const y = bez(t, P0.y, P1.y, P2.y, P3.y) + p.j * Math.cos(T * 2 + p.off * 20) * (1 - t); p.c.setAttribute("cx", x.toFixed(1)); p.c.setAttribute("cy", y.toFixed(1)); p.c.setAttribute("r", (p.r * (0.6 + 0.4 * Math.sin(T * 5 + p.off * 30))).toFixed(2)); p.c.setAttribute("opacity", (Math.sin(Math.PI * t) * 0.95).toFixed(2)); } if (!reduce) raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [members, g, myIndex, data?.drawn, data?.match, reduce]);
+    const id2 = ++runIdRef.current;
+
+    // Falling snow
+    const flakes = Array.from({ length: Math.round(LO.W / 9) }, (_, i) => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("r", (0.8 + ((i * 37) % 10) / 6).toFixed(2));
+      c.setAttribute("fill", "#fff");
+      c.setAttribute("opacity", (0.45 + ((i * 13) % 10) / 20).toFixed(2));
+      svg.querySelector("#flakes").append(c);
+      return { c, x: (i * 97) % LO.W, y0: (i * 151) % LO.H, v: 18 + ((i * 29) % 30), ph: i };
+    });
+    const snow = (now) => {
+      if (id2 !== runIdRef.current) return;
+      const T = now / 1000;
+      for (const f of flakes) { f.c.setAttribute("cx", (f.x + 10 * Math.sin(T * 0.8 + f.ph)).toFixed(1)); f.c.setAttribute("cy", ((f.y0 + T * f.v) % LO.H).toFixed(1)); }
+      if (!reduce) requestAnimationFrame(snow);
+    };
+    requestAnimationFrame(snow);
+
+    // Spark path from the layout
+    const mineWin = svg.querySelector(".win.mine");
+    if (!mineWin || !data?.drawn) { playSparkRef.current = () => {}; return; }
+    const halo = mineWin.querySelector(".halo");
+    const target = { x: +halo.getAttribute("cx"), y: +halo.getAttribute("cy") };
+    const lights = [...svg.querySelectorAll(".shade, .bl, .sp, .lt")].map((n) => ({ n, x: +n.dataset.x, y: +n.dataset.y }));
+    const layer = svg.querySelector("#sparkles");
+    const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); layer.append(e); return e; };
+    const TRAIL = 40;
+    const trail = Array.from({ length: TRAIL }, (_, i) => mk("circle", { r: 0, fill: i < 8 ? "#fff8e0" : "#ffd36b" }));
+    const glit = Array.from({ length: 150 }, () => ({ c: mk("circle", { r: 0, fill: "#ffe7a8" }), life: 0 }));
+    const core = mk("g", { opacity: 0 });
+    core.innerHTML = '<circle r="44" fill="url(#sparkGlow)"/><path d="M-30 0H30M0 -30V30" stroke="#fffbe8" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><path d="M-14 -14L14 14M14 -14L-14 14" stroke="#fffbe8" stroke-width="1" opacity=".6"/><circle r="5.5" fill="#fff"/>';
+    const { W, CX, X0, X1, cols, rows, lampL, lampR, lampY, groundWinY, streetY, shop, treeL, treeR } = LO;
+    const WP = [[W + 90, -90], [treeR + 20, 110], [treeR - 40, 380], [treeR + 40, streetY - 300], [treeR + 30, streetY - 120], [treeR - 40, streetY + 10], [lampR, lampY], [X1 - 20, streetY],
+      [CX + 150, streetY + 20], [CX - 150, streetY + 20], [X0 + 20, streetY], [treeL + 40, streetY + 10], [treeL - 30, streetY - 120], [treeL + 20, streetY - 280], [lampL, lampY], [X0 - 30, groundWinY + 30]];
+    [...shop, CX].sort((p, q) => p - q).forEach((x) => WP.push([x, groundWinY - (x === CX ? 30 : 0)]));
+    let right = true;
+    for (let r = rows.length - 1; r >= 0; r--) {
+      WP.push([right ? X1 + 50 : X0 - 50, rows[r] + 40]);
+      (right ? [...cols].reverse() : cols).forEach((x) => WP.push([x, rows[r]]));
+      right = !right;
+    }
+    WP.push([right ? X1 - 60 : X0 + 60, 300], [CX + (right ? 150 : -150), 240], [CX, 190], [CX + (right ? -150 : 150), 240], [right ? X0 + 60 : X1 - 60, 300], [CX + (right ? -60 : 60), 330], [target.x, target.y]);
+    const path = [];
+    for (let i = 0; i < WP.length - 1; i++) {
+      const p0 = WP[Math.max(0, i - 1)], p1 = WP[i], p2 = WP[i + 1], p3 = WP[Math.min(WP.length - 1, i + 2)];
+      for (let k = 0; k < 24; k++) {
+        const t = k / 24, t2 = t * t, t3 = t2 * t;
+        path.push([0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)]);
+      }
+    }
+    path.push([target.x, target.y]);
+    const cum = [0]; for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+    const total = cum[cum.length - 1];
+    const at = (d) => { let lo = 0, hi = cum.length - 1; while (lo < hi - 1) { const m = (lo + hi) >> 1; cum[m] < d ? (lo = m) : (hi = m); } const f = (d - cum[lo]) / ((cum[hi] - cum[lo]) || 1); return [path[lo][0] + (path[hi][0] - path[lo][0]) * f, path[lo][1] + (path[hi][1] - path[lo][1]) * f]; };
+    const FLY = Math.min(11, 6 + total / 2200), hist = [];
+    let t0 = null, phase = "fly";
+    const lightNear = (x, y, r) => { for (const Lt of lights) if (!Lt.n.classList.contains("on") && Math.hypot(Lt.x - x, Lt.y - y) < r) Lt.n.classList.add("on"); };
+    const lightRest = () => { for (const Lt of lights) if (!Lt.n.classList.contains("on")) setTimeout(() => Lt.n.classList.add("on"), Math.random() * 1400); };
+    const spawn = (x, y, k) => { for (let q = 0; q < k; q++) { const g2 = glit.find((z) => z.life <= 0); if (!g2) return; g2.x = x + (Math.random() - 0.5) * 8; g2.y = y + (Math.random() - 0.5) * 8; g2.vx = (Math.random() - 0.5) * 1.2; g2.vy = (Math.random() - 0.6) * 1.0; g2.life = g2.max = 50 + Math.random() * 50; g2.r = 0.8 + Math.random() * 1.8; } };
+    const frame = (now, fid) => {
+      if (id2 !== runIdRef.current || fid !== flightIdRef.current) return;
+      if (t0 === null) t0 = now;
+      const T = (now - t0) / 1000;
+      let x, y, scale = 1;
+      if (phase === "fly") {
+        const u = Math.min(1, T / FLY), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        [x, y] = at(e * total);
+        core.setAttribute("opacity", Math.min(1, T * 2).toFixed(2));
+        lightNear(x, y, 80); spawn(x, y, 3);
+        if (u >= 1) { phase = "settle"; t0 = now; mineWin.classList.add("arrived"); lightRest(); }
+      } else {
+        const a = T * 1.3; x = target.x + Math.cos(a) * 58; y = target.y + Math.sin(a) * 68;
+        scale = Math.max(0.5, 1 - T * 0.5); spawn(x, y, 1); core.setAttribute("opacity", 1);
+      }
+      core.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") scale(" + (scale * (0.9 + 0.1 * Math.sin(now / 90))).toFixed(3) + ") rotate(" + ((now / 20) % 360).toFixed(1) + ")");
+      hist.unshift([x, y]); if (hist.length > TRAIL) hist.pop();
+      const tl = phase === "fly" ? TRAIL : 16;
+      trail.forEach((c, i) => {
+        const h = hist[i];
+        if (!h || i >= tl) { c.setAttribute("r", 0); return; }
+        const f = 1 - i / tl;
+        c.setAttribute("cx", h[0].toFixed(1)); c.setAttribute("cy", h[1].toFixed(1));
+        c.setAttribute("r", ((phase === "fly" ? 6.5 : 3.4) * f * scale + 0.4).toFixed(2));
+        c.setAttribute("opacity", (0.75 * f).toFixed(2));
+      });
+      for (const g2 of glit) {
+        if (g2.life <= 0) { g2.c.setAttribute("r", 0); continue; }
+        g2.life--; g2.vy += 0.02; g2.x += g2.vx; g2.y += g2.vy;
+        g2.c.setAttribute("cx", g2.x.toFixed(1)); g2.c.setAttribute("cy", g2.y.toFixed(1)); g2.c.setAttribute("r", g2.r.toFixed(2));
+        g2.c.setAttribute("opacity", ((g2.life / g2.max) * (0.55 + 0.45 * Math.sin(now / 60 + g2.max))).toFixed(2));
+      }
+      requestAnimationFrame((nn) => frame(nn, fid));
+    };
+    playSparkRef.current = (doFly) => {
+      const fid = ++flightIdRef.current;
+      for (const Lt of lights) Lt.n.classList.remove("on");
+      mineWin.classList.remove("arrived"); hist.length = 0; glit.forEach((gl) => (gl.life = 0));
+      if (reduce) { for (const Lt of lights) Lt.n.classList.add("on"); mineWin.classList.add("arrived"); core.setAttribute("opacity", 0); return; }
+      t0 = null;
+      if (doFly === false) { for (const Lt of lights) Lt.n.classList.add("on"); mineWin.classList.add("arrived"); phase = "settle"; requestAnimationFrame((nn) => frame(nn, fid)); return; }
+      phase = "fly";
+      setTimeout(() => requestAnimationFrame((nn) => frame(nn, fid)), 600);
+    };
+    playSparkRef.current(fly);
+  }, [mates, g, myIndex, data?.drawn, data?.match, reduce, openUnwrap]);
+
+  useEffect(() => {
+    document.documentElement.classList.add("house-no-scroll");
+    return () => { document.documentElement.classList.remove("house-no-scroll"); };
+  }, []);
+
+  useEffect(() => {
+    if (!houseRef.current || !mates.length || !g) return;
+    buildAndWire(true);
+    const onResize = () => {
+      clearTimeout(resizeTimerRef.current);
+      resizeTimerRef.current = setTimeout(() => {
+        if (!houseRef.current) return;
+        const now = houseRef.current.getBoundingClientRect();
+        const nowWide = now.width / Math.max(1, now.height) >= 1.05;
+        if (nowWide !== landscapeRef.current && !unwrapOpen) buildAndWire(false);
+      }, 250);
+    };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("resize", onResize); clearTimeout(resizeTimerRef.current); };
+  }, [buildAndWire, unwrapOpen, mates.length, g]);
 
   const closeUnwrap = () => { setUnwrapOpen(false); if (houseRef.current) { houseRef.current.style.transform = ""; houseRef.current.classList.remove("zoom"); } };
   const onOpened = () => { try { sessionStorage.setItem(OPENED_KEY(id), "1"); } catch {}; setAlreadyOpened(true); };
@@ -74,21 +209,14 @@ export default function DrawPage() {
 
   return (
     <div className="photo-bg photo-golden page house-page" data-testid="draw-page">
-      <div className="page-inner house-inner">
-        <header className="house-head">
-          <h1 className="house-title" data-testid="draw-title">{g.name + "’s"} house</h1>
-          <p className="house-sub">A window for each of you. Follow the sparkles to yours.</p>
+      <div className="house-stage">
+        <header className="house-float">
+          <h1 className="house-title" data-testid="draw-title">{g.name + "\u2019s"} house</h1>
+          <p className="house-sub">A window for each of you. Follow the spark to yours.</p>
+          <button type="button" className="house-watch-again" onClick={() => playSparkRef.current && playSparkRef.current(true)} data-testid="house-watch-spark-again">Watch again</button>
         </header>
         <div ref={houseRef} className="house" id="house" aria-label={`${g.name} house`} />
-        {smallScreen && mates.length > 0 && (
-          <ul className="house-names" aria-label="Members" data-testid="house-names">
-            {mates.map((m, i) => (<li key={i}>{i === myIndex ? "You" : m.name}{!m.joined && " — not joined"}</li>))}
-          </ul>
-        )}
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { const svg = houseRef.current && houseRef.current.querySelector("svg"); if (!svg) return; svg.querySelectorAll("#sparkles circle").forEach((c) => { c.setAttribute("opacity", "0"); }); setTimeout(() => { if (houseRef.current) houseRef.current.setAttribute("data-spark-replay", String(Date.now())); }, 50); }} data-testid="house-watch-spark-again">Watch the spark again</button>
-          <Link to={`/groups/${id}`} className="btn btn-ghost btn-sm" data-testid="draw-back-to-group-link">Back to {g.name}</Link>
-        </div>
+        <Link to={`/groups/${id}`} className="house-back-link" data-testid="draw-back-to-group-link">Back to {g.name}</Link>
       </div>
       <UnwrapGift open={unwrapOpen} onClose={closeUnwrap} match={data.match} group={g} onOpened={onOpened} alreadyOpened={alreadyOpened && unwrapOpen} groupId={id} />
     </div>

@@ -744,6 +744,31 @@ b, strong { font-weight: 700; font-family: inherit; }
 .site-header .bar, body, .photo-bg, .tx-velvet, .tx-green, .tx-checker { color: var(--cream-text); }
 .photo-bg > .page-inner > h1, .photo-bg > .page-inner > h2, .photo-bg > .page-inner > p { color: var(--cream-text); }
 
+/* House page: exactly one screen, no scrolling. Title floats over the sky. */
+html.house-no-scroll, html.house-no-scroll body { overflow: hidden; height: 100%; }
+.house-page { position: relative; height: calc(100svh - var(--header-h, 72px)); min-height: calc(100svh - var(--header-h, 72px)); padding: 0; overflow: hidden; }
+.house-page .house-stage { position: relative; width: 100%; height: 100%; display: flex; align-items: stretch; justify-content: center; }
+.house-page .house { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transition: transform .7s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+.house-page .house svg { width: 100%; height: 100%; display: block; }
+.house-page .house.zoom { transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+.house-page .house-float { position: absolute; top: 18px; left: 0; right: 0; z-index: 3; text-align: center; pointer-events: none; }
+.house-page .house-float > * { pointer-events: auto; }
+.house-page .house-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 3.4vw, 2.6rem); line-height: 1.1; letter-spacing: .01em; color: #FBF4EA; margin: 0; text-shadow: 0 2px 16px rgba(18,13,10,.75), 0 0 32px rgba(232,182,76,.35); }
+.house-page .house-sub { font: italic 15px/1.3 var(--serif); color: #FBF4EA; margin: 2px 0 8px; text-shadow: 0 2px 10px rgba(18,13,10,.7); opacity: .95; }
+.house-page .house-watch-again { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(251, 244, 234, 0.12); border: 1.5px solid rgba(251, 244, 234, 0.6); color: #FBF4EA; font: 600 13px var(--serif); cursor: pointer; backdrop-filter: blur(6px); }
+.house-page .house-watch-again:hover { background: rgba(251, 244, 234, 0.2); }
+.house-page .house-watch-again:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.house-page .house-back-link { position: absolute; bottom: 12px; right: 16px; z-index: 3; font: 600 13px var(--serif); color: #FBF4EA; text-decoration: none; padding: 6px 14px; border-radius: 999px; background: rgba(18,13,10,0.45); border: 1px solid rgba(251, 244, 234, 0.4); backdrop-filter: blur(6px); }
+.house-page .house-back-link:hover { background: rgba(18,13,10,0.65); }
+.win { cursor: pointer; }
+.win:focus-visible rect:first-of-type, .win:focus-visible path:first-of-type { outline: 3px solid var(--gold-soft); }
+.shade.on, .bl.on, .sp.on, .lt.on { opacity: 1; }
+@media (max-width: 599px) {
+  .house-page .house-title { font-size: 1.6rem; }
+  .house-page .house-sub { font-size: 13px; margin-bottom: 6px; }
+  .house-page .house-back-link { bottom: 8px; right: 10px; padding: 5px 12px; font-size: 12px; }
+}
+
 /* Quiz-taking card: question is an h2 on cream paper */
 .quiz-question { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.2; letter-spacing: .01em; color: var(--ink); text-transform: none; margin: 0; }
 @media (max-width: 640px) { .quiz-question { font-size: 24px; } }
