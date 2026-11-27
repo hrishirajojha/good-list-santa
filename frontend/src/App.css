@@ -337,27 +337,48 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .skip-intro:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 /* ================================================================ photo backgrounds (bokeh) + snow */
+/* ================================================================ Illustrated burgundy page background
+ * One tiled motif across every content page. "photo-golden" / "photo-velvet" are kept as no-op
+ * class hooks so existing JSX doesn't need a sweep — they inherit the same burgundy pattern.
+ */
 .photo-bg {
   position: relative;
   min-height: 100vh;
   color: var(--cream-text);
   isolation: isolate;
-  background-color: #1a0a12;
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
-  background-attachment: fixed;
+  background-color: #3F0A14;
+  background-image: var(--u-bg-motifs-soft);
+  background-repeat: repeat;
+  background-size: 560px 560px;
+  background-attachment: scroll;
 }
 .photo-bg::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(70% 55% at 50% 30%, transparent, rgba(0,0,0,.35));
 }
-.photo-golden { background-image: var(--u-bg-golden-desktop); }
-.photo-velvet { background-image: var(--u-bg-velvet-desktop); }
-@media (orientation: portrait) {
-  .photo-bg { background-attachment: scroll; }
-  .photo-golden { background-image: var(--u-bg-golden-mobile); }
-  .photo-velvet { background-image: var(--u-bg-velvet-mobile); }
+/* Legacy class hooks — now inert, pattern comes from .photo-bg */
+.photo-golden, .photo-velvet { /* intentionally empty; inherits .photo-bg background */ }
+
+/* Soft dark glow behind heading + CTA blocks so cream text stays readable on the pattern.
+ * Applies to the first page-inner heading area (welcome-head and bare <h1> siblings). */
+.photo-bg .welcome-head,
+.photo-bg > .page-inner > h1,
+.photo-bg > .page-inner > header {
+  position: relative; isolation: isolate;
+}
+.photo-bg .welcome-head::before,
+.photo-bg > .page-inner > h1::before,
+.photo-bg > .page-inner > header::before {
+  content: ""; position: absolute; inset: -40px -10%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(36,6,12,0.6), rgba(36,6,12,0) 70%);
+}
+
+/* ---------------------------------------------------------------- Knitted divider */
+.knit-divider {
+  display: block; width: 100%; height: 84px;
+  background: var(--u-knit-band) repeat-x center / auto 84px;
+  box-shadow: 0 -6px 12px rgba(0,0,0,0.35), 0 6px 12px rgba(0,0,0,0.35);
+  margin: 32px 0;
 }
 .photo-bg .label-mono:not(:is(.lace, .parchment, [role="dialog"], [role="alertdialog"]) *),
 .photo-bg > .page-inner > h1,
@@ -751,9 +772,12 @@ b, strong { font-weight: 700; font-family: inherit; }
 .site-header .bar, body, .photo-bg, .tx-velvet, .tx-green, .tx-checker { color: var(--cream-text); }
 .photo-bg > .page-inner > h1, .photo-bg > .page-inner > h2, .photo-bg > .page-inner > p { color: var(--cream-text); }
 
-/* House page: exactly one screen, no scrolling. Title floats over the sky. */
+/* House page: exactly one screen, no scrolling. Plain burgundy with a soft glow behind the house. */
 html.house-no-scroll, html.house-no-scroll body { overflow: hidden; height: 100%; }
-.house-page { position: relative; height: calc(100svh - var(--header-h, 72px)); min-height: calc(100svh - var(--header-h, 72px)); padding: 0; overflow: hidden; }
+.house-page { position: relative; height: calc(100svh - var(--header-h, 72px)); min-height: calc(100svh - var(--header-h, 72px)); padding: 0; overflow: hidden; background: #3F0A14; background-image: radial-gradient(ellipse at 50% 60%, #6E1424, #3F0A14 70%); }
+/* Override .photo-bg's tiled motif when the house page is also a photo-bg */
+.photo-bg.house-page { background: #3F0A14; background-image: radial-gradient(ellipse at 50% 60%, #6E1424, #3F0A14 70%); }
+.photo-bg.house-page::before { display: none; }
 .house-page .house-stage { position: relative; width: 100%; height: 100%; display: flex; align-items: stretch; justify-content: center; }
 .house-page .house { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: center; transition: transform .7s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
 .house-page .house svg { width: 100%; height: 100%; display: block; }

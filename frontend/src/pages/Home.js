@@ -59,13 +59,15 @@ export default function Home() {
         )}
 
         <section aria-labelledby="how-title" data-testid="home-how-it-works">
+          <div className="knit-divider" aria-hidden="true" />
           <h2 id="how-title" className="m-0 mb-2 text-center">
             <span className="font-script block text-[clamp(2.6rem,5.5vw,4.2rem)] font-normal text-[color:var(--cream-text)]">How it works</span>
           </h2>
-          <p className="m-0 mb-10 text-center text-lg italic text-[color:var(--gold-soft)]">Four little things from Santa’s desk.</p>
+          <p className="m-0 mb-10 text-center text-lg italic text-[color:var(--gold-soft)]">Four little things from Santa{"\u2019"}s desk.</p>
           <HowItWorksGrid />
         </section>
 
+        <div className="knit-divider" aria-hidden="true" />
         <p className="m-0 text-center text-[.95rem] text-[color:var(--gold-soft)]">Office Secret Santa 2026</p>
       </div>
     </div>
