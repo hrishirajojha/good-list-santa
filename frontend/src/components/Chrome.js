@@ -19,7 +19,7 @@ export function Header({ floating = false, hidden = false }) {
     <header className={`site-header ${floating ? "floating" : ""} ${hidden ? "hidden-up" : ""}`} data-testid="site-header">
       <div className="bar">
         <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-3 px-4 py-2.5">
-          <Link to="/" className="brand" data-testid="header-brand-link" aria-label="Secret Santa home">
+          <Link to="/home" className="brand" data-testid="header-brand-link" aria-label="Secret Santa home">
             Secret Santa
           </Link>
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
@@ -35,7 +35,7 @@ export function Header({ floating = false, hidden = false }) {
                 <span className="label-mono text-[color:var(--gold-soft)]" data-testid="header-user-name">
                   {user.name}
                 </span>
-                <button className="btn btn-ghost btn-sm" onClick={async () => { await signOut(); nav("/"); }} data-testid="header-signout-button" aria-label="Sign out">
+                <button className="btn btn-ghost btn-sm" onClick={async () => { await signOut(); nav("/home"); }} data-testid="header-signout-button" aria-label="Sign out">
                   <LogOut size={16} /> Sign out
                 </button>
               </div>
@@ -68,7 +68,7 @@ export function Header({ floating = false, hidden = false }) {
                 </nav>
                 <div className="px-5">
                   {user ? (
-                    <button className="btn btn-ghost w-full" onClick={async () => { setOpen(false); await signOut(); nav("/"); }} data-testid="mobile-signout-button">
+                    <button className="btn btn-ghost w-full" onClick={async () => { setOpen(false); await signOut(); nav("/home"); }} data-testid="mobile-signout-button">
                       <LogOut size={16} /> Sign out
                     </button>
                   ) : (

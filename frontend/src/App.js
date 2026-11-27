@@ -7,6 +7,7 @@ import { Header, Footer } from "@/components/Chrome";
 import { Snow } from "@/components/Snow";
 import { Spinner } from "@/components/Decor";
 import Landing from "@/pages/Landing";
+import Home from "@/pages/Home";
 import SignIn from "@/pages/SignIn";
 import Groups from "@/pages/Groups";
 import GroupDetail from "@/pages/GroupDetail";
@@ -47,11 +48,34 @@ function ScrollTop() {
   return null;
 }
 
+const INTRO_SEEN_KEY = "secretsanta.intro_seen";
+
+function RouteFlashExit() {
+  const { pathname } = useLocation();
+  const [showExit, setShowExit] = React.useState(false);
+  const firstRender = React.useRef(true);
+  React.useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    if (pathname === "/home") {
+      try {
+        if (sessionStorage.getItem(INTRO_SEEN_KEY) === "1") {
+          setShowExit(true);
+          const t = setTimeout(() => setShowExit(false), 320);
+          return () => clearTimeout(t);
+        }
+      } catch {}
+    }
+  }, [pathname]);
+  if (!showExit) return null;
+  return <div className="route-flash-exit" aria-hidden="true" data-testid="welcome-transition-flash" />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <ScrollTop />
+        <RouteFlashExit />
         <Toaster
           position="top-center"
           toastOptions={{
@@ -61,6 +85,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route element={<Shell />}>
+            <Route path="/home" element={<Home />} />
             <Route path="/signin" element={<SignIn />} />
             <Route path="/join/:code" element={<JoinPage />} />
             <Route path="/groups" element={<RequireAuth><Groups /></RequireAuth>} />

@@ -13,7 +13,7 @@ const SRC = {
 };
 const TITLE = "Secret Santa";
 
-export default function Intro({ onPast }) {
+export default function Intro({ onEnter }) {
   const introRef = useRef(null);
   const videoRef = useRef(null);
   const scrimRef = useRef(null);
@@ -24,8 +24,6 @@ export default function Intro({ onPast }) {
   const loadTextRef = useRef(null);
   const enterRef = useRef(null);
   const titleRef = useRef(null);
-  const onPastRef = useRef(onPast);
-  onPastRef.current = onPast;
 
   useEffect(() => {
     const FILM_END = 0.78;
@@ -40,7 +38,7 @@ export default function Intro({ onPast }) {
     const title = lineOf(titleRef.current);
 
     let alive = true, ready = false, duration = 15, kind = null, lite = false, usingEmbed = false;
-    let objectUrl = null, ctrl = null, slowTimer = null, raf = 0, current = 0, past = false;
+    let objectUrl = null, ctrl = null, slowTimer = null, raf = 0, current = 0;
     const pick = () => (window.innerWidth / window.innerHeight < 1 ? "tall" : "wide");
     const srcFor = (k) => (k === "tall" && lite ? SRC.tallLite : SRC[k]);
     const setLoader = (on) => loaderRef.current && loaderRef.current.classList.toggle("done", !on);
@@ -166,11 +164,6 @@ export default function Intro({ onPast }) {
       scrimRef.current.style.opacity = String(seg(p, 0.76, 0.82));
       type(title, p, T1);
       enterRef.current.classList.toggle("show", p >= (reduce ? T1[0] : ENTER_AT));
-      const nowPast = intro.getBoundingClientRect().bottom < window.innerHeight * 0.6;
-      if (nowPast !== past) {
-        past = nowPast;
-        onPastRef.current && onPastRef.current(past);
-      }
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
@@ -192,10 +185,9 @@ export default function Intro({ onPast }) {
     };
   }, []);
 
-  const goHome = (e) => {
+  const handleEnter = (e) => {
     e.preventDefault();
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("home").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    onEnter && onEnter();
   };
 
   const letters = (text) =>
@@ -205,7 +197,7 @@ export default function Intro({ onPast }) {
 
   return (
     <section className="intro" id="intro" ref={introRef} aria-label="Snow globe intro" data-testid="intro-section">
-      <a href="#home" className="skip-intro" onClick={goHome} data-testid="intro-skip-link">Skip the intro</a>
+      <a href="/home" className="skip-intro" onClick={handleEnter} data-testid="intro-skip-link">Skip intro</a>
       <div className="stage">
         <video ref={videoRef} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} data-testid="intro-video" />
         <div className="vignette" />
@@ -216,7 +208,7 @@ export default function Intro({ onPast }) {
             {letters(TITLE)}
             <i className="caret" aria-hidden="true" />
           </h1>
-          <a className="enter xmas-btn" ref={enterRef} href="#home" onClick={goHome} data-testid="intro-enter-button">
+          <a className="enter xmas-btn" ref={enterRef} href="/home" onClick={handleEnter} data-testid="intro-enter-button">
             <span className="bulbs" aria-hidden="true" />
             <svg className="star" style={{ left: "7%", top: "30%" }} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3 7.5 8 .6-6.1 5.2 1.9 7.9L12 18l-6.8 4.2 1.9-7.9L1 9.1l8-.6z" /></svg>
             <svg className="star" style={{ left: "12%", top: "58%", transform: "scale(.7)" }} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3 7.5 8 .6-6.1 5.2 1.9 7.9L12 18l-6.8 4.2 1.9-7.9L1 9.1l8-.6z" /></svg>
