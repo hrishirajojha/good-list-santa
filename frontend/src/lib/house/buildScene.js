@@ -56,7 +56,7 @@ export default function buildScene(members, mine, group) {
     d += `<rect x="${cx - w / 2 - 8}" y="${top}" width="${w + 16}" height="${h}" fill="${C.trim}"/><rect x="${cx - w / 2 - 8}" y="${top}" width="${w + 16}" height="${h}" fill="url(#shadeY)"/>`;
     if (label) {
       d += `<rect x="${cx - w / 2}" y="${top + 10}" width="${w}" height="${h - 24}" rx="6" fill="${C.wine}"/>`;
-      d += `<text x="${cx}" y="${top + h / 2 + 2}" text-anchor="middle" font-family="Amore Christmas, Lora, Georgia, serif" font-weight="400" font-size="18" fill="${C.trim}">${label}</text>`;
+      d += `<text x="${cx}" y="${top + h / 2 + 2}" text-anchor="middle" font-family="Home Christmas, Lora, Georgia, serif" font-weight="400" font-size="18" fill="${C.trim}">${label}</text>`;
       d += `<text x="${cx}" y="${top + h / 2 + 20}" text-anchor="middle" font-family="Lora, Georgia, serif" font-style="italic" font-size="10.5" fill="${C.glow1}">Secret Santa</text>`;
       d += wreath(cx, top - 14, 9);
     } else {

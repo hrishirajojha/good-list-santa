@@ -27,6 +27,7 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 from quiz_data import EXAMPLE_QUESTIONS, DEFAULT_PASS_PCT, BAD_LIST_IDEAS  # noqa: E402
+from quiz_templates import QUIZ_TEMPLATES, CATEGORIES as TEMPLATE_CATEGORIES  # noqa: E402
 from demo_data import DEMO_MEMBERS, DEMO_PENDING_INVITE, DEMO_EMAIL_DOMAIN  # noqa: E402
 from santa_ai import judge_gift  # noqa: E402
 from mailer import send_email  # noqa: E402
@@ -200,9 +201,16 @@ class QuizSubmitIn(BaseModel):
 def _validate_quiz_shape(questions: list) -> None:
     if not (MIN_QUESTIONS <= len(questions) <= MAX_QUESTIONS):
         raise HTTPException(400, f"A quiz has between {MIN_QUESTIONS} and {MAX_QUESTIONS} questions")
-    for q in questions:
+    for i, q in enumerate(questions, start=1):
         if not (MIN_ANSWERS <= len(q.answers) <= MAX_ANSWERS):
             raise HTTPException(400, f"Each question needs {MIN_ANSWERS}\u2013{MAX_ANSWERS} answers")
+        scores = [int(a.score) for a in q.answers]
+        if 2 not in scores:
+            raise HTTPException(400,
+                f"Question {i}: Add at least one Nice answer so it's possible to be good.")
+        if not any(s in (0, 1) for s in scores):
+            raise HTTPException(400,
+                f"Question {i}: Add at least one Meh or Naughty answer.")
 
 
 def _normalise_quiz(body: QuizSaveIn) -> dict:
@@ -235,12 +243,28 @@ def _score_submission(quiz: dict, answer_ids: list[str]) -> tuple[int, int, str]
     return total, maximum, status
 
 
-def _member_view_quiz(quiz: dict) -> dict:
-    """Strip Santa's per-answer scoring before sending to members."""
-    return {"pass_pct": quiz["pass_pct"], "max": _quiz_max(quiz),
-            "questions": [{"id": q["id"], "text": q["text"],
-                           "answers": [{"id": a["id"], "text": a["text"]} for a in q["answers"]]}
-                          for q in quiz["questions"]]}
+def _member_view_quiz(quiz: dict, member_id: Optional[str] = None) -> dict:
+    """Strip Santa's per-answer scoring before sending to members.
+
+    When a member_id is supplied, the answers for each question are shuffled
+    deterministically per (member, question) pair so the Nice answer isn't
+    always first — but the member sees the same order every time they load
+    the quiz. Tags are never exposed to members.
+    """
+    import hashlib
+    questions_out = []
+    for q in quiz["questions"]:
+        answers = [{"id": a["id"], "text": a["text"]} for a in q["answers"]]
+        if member_id:
+            seed = int(hashlib.sha256(f"{member_id}:{q['id']}".encode()).hexdigest()[:12], 16)
+            # Deterministic Fisher–Yates shuffle
+            n = len(answers)
+            for i in range(n - 1, 0, -1):
+                seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+                j = seed % (i + 1)
+                answers[i], answers[j] = answers[j], answers[i]
+        questions_out.append({"id": q["id"], "text": q["text"], "answers": answers})
+    return {"pass_pct": quiz["pass_pct"], "max": _quiz_max(quiz), "questions": questions_out}
 
 
 def _leader_view_quiz(quiz: dict) -> dict:
@@ -504,8 +528,14 @@ async def quiz_get(group_id: str, user=Depends(current_user)):
     if not quiz.get("published"):
         return {"is_leader": False, "has_quiz": False, "quiz": None}
     submitted = await db.quiz_results.find_one({"group_id": group_id, "user_id": user["id"]}, {"_id": 0})
-    return {"is_leader": False, "has_quiz": True, "quiz": _member_view_quiz(quiz),
+    return {"is_leader": False, "has_quiz": True, "quiz": _member_view_quiz(quiz, user["id"]),
             "my_result": quiz_result_public(submitted)}
+
+
+@api.get("/quiz-templates")
+async def quiz_templates(user=Depends(current_user)):
+    """Seed library of question templates used by the leader's builder."""
+    return {"categories": TEMPLATE_CATEGORIES, "templates": QUIZ_TEMPLATES}
 
 
 @api.put("/groups/{group_id}/quiz")

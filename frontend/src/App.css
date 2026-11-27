@@ -25,7 +25,7 @@
   --cream-text: #FBF4EA;       /* main text on dark / photo backgrounds — AA on burgundy/pine */
   --card-pine: #1F4A33;        /* eyebrow labels on cream */
   --card-burgundy: #7A1020;    /* display titles on cream */
-  --font-display: "Amore Christmas", Georgia, serif;
+  --font-display: "Home Christmas", "Lora", Georgia, serif;
   --script: var(--font-display);
   --display: var(--font-display);
   --serif: "Lora", Georgia, "Times New Roman", serif;
@@ -144,7 +144,7 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .nav-link { font: 400 1rem var(--serif); color: var(--cream-text); text-decoration: none; padding: 8px 10px; border-radius: 999px; transition: background-color .2s ease; white-space: nowrap; }
 .nav-link:hover, .nav-link.active { background: rgba(232,182,76,.18); }
 .nav-link.active { box-shadow: inset 0 0 0 1px rgba(232,182,76,.6); }
-.brand { font-family: var(--script); font-size: 2.1rem; line-height: 1; color: var(--cream-text); text-decoration: none; text-shadow: 0 0 18px rgba(232,182,76,.45); }
+.brand { font-family: var(--font-display); font-size: 2.1rem; line-height: 1; letter-spacing: .01em; color: var(--cream-text); text-decoration: none; text-shadow: 0 0 18px rgba(232,182,76,.45); }
 
 /* ---------------------------------------------------------------- footer */
 .site-footer { background: var(--cream); color: var(--ink); text-align: center; padding: 18px 16px 22px; }
@@ -309,7 +309,7 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 .title { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; padding: 0 24px calc(max(10vh, 64px) + env(safe-area-inset-bottom, 0px)); text-align: center; pointer-events: none; }
 .title > h1 { align-self: center; }
-.title h1 { margin: 0; font-weight: 800; font-size: clamp(3rem, 9vw, 8.6rem); line-height: 1.02; letter-spacing: -0.01em; color: var(--cream-text); text-shadow: 0 0 40px rgba(232,182,76,.5), 0 4px 24px rgba(18,13,10,.7); }
+.title h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(3rem, 9vw, 8.6rem); line-height: 1.1; letter-spacing: .01em; color: var(--cream-text); text-shadow: 0 0 40px rgba(232,182,76,.5), 0 4px 24px rgba(18,13,10,.7); }
 .typed span { display: inline-block; white-space: pre; opacity: 0; transform: translateY(.12em); transition: opacity .12s ease, transform .18s ease; }
 .typed span.on { opacity: 1; transform: none; }
 .caret { display: inline-block; width: .06em; height: .92em; margin-left: .04em; vertical-align: -.08em; background: var(--gold); border-radius: 2px; opacity: 0; }
@@ -409,7 +409,7 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 }
 .choice { display: flex; flex-direction: column; gap: 8px; text-decoration: none; transition: transform .25s ease; min-height: 160px; }
 @media (hover: hover) { .choice:hover { transform: translateY(-4px) rotate(-.4deg); } }
-.choice b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.15; letter-spacing: .01em; text-transform: uppercase; color: var(--wine, #7a1020); }
+.choice b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.1; letter-spacing: .01em; text-transform: none; color: var(--wine, #7a1020); }
 .choice .step-label { display: block; font-family: var(--serif); font-weight: 600; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--wine-text); }
 .choice span { font-family: var(--serif); font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--ink, #3a0a12); letter-spacing: 0; text-transform: none; }
 .choice span.inline-flex, .choice > span:last-child { font-family: var(--serif); font-weight: 700; font-size: 15px; color: var(--red-link); text-transform: none; letter-spacing: 0; }
@@ -438,14 +438,14 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 }
 
 /* ================================================================ Typography system
- * Rule: the display font (Amore Christmas) is used ONLY for text ≥ 28px — large titles,
+ * Rule: the display font (Home Christmas) is used ONLY for text ≥ 28px — large titles,
  * page headings, card/tile titles, big moments, the Enter button. Everything smaller is
  * Lora in sentence case, never all caps.
  */
-h1, h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: .01em; text-transform: uppercase; line-height: 1.1; }
+h1, h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: .01em; text-transform: none; line-height: 1.1; }
 h3 { font-family: var(--serif); font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1.25; }
 h4 { font-family: var(--serif); font-weight: 600; letter-spacing: 0; text-transform: none; }
-.font-script { font-family: var(--font-display) !important; font-weight: 400 !important; letter-spacing: .01em; text-transform: uppercase; line-height: 1.12; padding-block: .06em; }
+.font-script { font-family: var(--font-display) !important; font-weight: 400 !important; letter-spacing: .01em; text-transform: none; line-height: 1.12; padding-block: .06em; }
 .font-extrabold, .font-bold { font-family: var(--serif) !important; font-weight: 700 !important; letter-spacing: 0; text-transform: none; }
 .font-serif-ss { font-family: var(--serif); }
 .font-mono, .font-mono-ss { font-family: var(--serif) !important; font-weight: 600; letter-spacing: .12em; }
@@ -456,19 +456,19 @@ b, strong { font-weight: 700; font-family: inherit; }
 .field-label { font-size: .95rem; }
 .santa-frame .plaque { font-family: var(--serif); font-weight: 700; letter-spacing: .02em; text-transform: none; }
 .nav-link { font-family: var(--serif); font-weight: 600; letter-spacing: .02em; text-transform: none; font-size: 1rem; padding: 10px 12px; color: var(--cream-text); }
-.brand { font-family: var(--font-display); font-weight: 400; font-size: 2.1rem; letter-spacing: .01em; text-transform: uppercase; color: var(--cream-text); }
+.brand { font-family: var(--font-display); font-weight: 400; font-size: 2.1rem; letter-spacing: .01em; text-transform: none; color: var(--cream-text); }
 .btn { font-family: var(--serif); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: .9375rem; }
 .btn-sm { font-size: .875rem; }
 .link-btn, .chip, .option, .ss-input, .speech, .stocking-name, .loader > div, .hint, input, textarea, select { font-family: var(--serif); letter-spacing: 0; text-transform: none; }
 .option .letter { font-family: var(--serif); font-weight: 700; }
-.title h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(3.4rem, 9vw, 9rem); line-height: 1.15; letter-spacing: .01em; text-transform: uppercase; color: var(--cream-text); }
-.seal .txt b { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; letter-spacing: .01em; text-transform: uppercase; }
+.title h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(3.4rem, 9vw, 9rem); line-height: 1.1; letter-spacing: .01em; text-transform: none; color: var(--cream-text); }
+.seal .txt b { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; letter-spacing: .01em; text-transform: none; }
 .seal.mini .txt b { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
 .seal .txt span { font-family: var(--serif); font-weight: 600; letter-spacing: .02em; }
-.candy-text { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; background: repeating-linear-gradient(-45deg, #C41E3A 0 6px, #FFFFFF 6px 12px); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px #8E1428; text-shadow: none; }
+.candy-text { font-family: var(--font-display); font-weight: 400; text-transform: none; letter-spacing: .01em; background: repeating-linear-gradient(-45deg, #C41E3A 0 6px, #FFFFFF 6px 12px); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px #8E1428; text-shadow: none; }
 .seal .txt b.candy-text { filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); }
 /* Page-title cap for long names like "Welcome back, Tharini" — lets them wrap to at most two lines */
-.page-inner h1 .font-script, .welcome-head h1 .font-script { font-size: clamp(2.2rem, 9vw, 3.4rem); }
+.page-inner h1 .font-script, .welcome-head h1 .font-script { font-size: clamp(2.4rem, 5vw, 3.6rem); letter-spacing: .01em; line-height: 1.1; text-transform: none; }
 /* Small-sized sibling under H1 titles on DARK photo pages stays Lora italic in gold-soft.
  * Inside cream cards/dialogs it falls back to the solid wine-text colour via the overrides block. */
 .photo-bg > .page-inner > h1 + p,
@@ -643,7 +643,7 @@ b, strong { font-weight: 700; font-family: inherit; }
 .unwrap .close { position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); right: 16px; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(251,244,234,0.15); color: var(--cream-text); font-size: 1.4rem; cursor: pointer; z-index: 2; }
 .unwrap .gift { position: relative; width: min(84vw, 360px); aspect-ratio: 1; touch-action: none; }
 .unwrap .card { position: absolute; inset: 0; z-index: 0; border-radius: 10px; padding: 34px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--ink); background: radial-gradient(circle, rgba(201,149,47,0.16) 0 1.6px, transparent 2px) 0 0 / 26px 26px, radial-gradient(circle at 50% 30%, #fffdf6, #f3e4c6); box-shadow: inset 0 0 0 8px #fbf4ea, inset 0 0 0 10px #c9952f, inset 0 0 0 13px #fbf4ea, inset 0 0 0 14px #c9952f, 0 24px 50px rgba(0,0,0,0.45); }
-.unwrap .card .who { font: 400 clamp(2rem, 8vw, 2.7rem)/1.05 var(--font-display); color: var(--wine, #7a1020); letter-spacing: .01em; text-transform: uppercase; }
+.unwrap .card .who { font: 400 clamp(2rem, 8vw, 2.7rem)/1.1 var(--font-display); color: var(--wine, #7a1020); letter-spacing: .01em; text-transform: none; }
 .unwrap .card .pre { font: italic 1.1rem var(--serif); }
 .unwrap .card .divider { width: 60%; height: 10px; background: radial-gradient(circle, #c41e3a 0 3px, transparent 3.5px) 50% 50% / 20px 10px repeat-x; opacity: .7; }
 .unwrap .card .status { display: inline-block; margin-top: 4px; padding: 6px 12px; border-radius: 999px; color: #FFFFFF; font: 600 0.85rem var(--serif); }
@@ -849,3 +849,44 @@ body > .photo-bg .label-mono, .photo-bg > .page-inner > .label-mono,
   background: var(--red);
   box-shadow: 0 0 0 3px rgba(196,30,58,.18);
 }
+
+/* ---------------------------------------------------------------- Quiz builder */
+.qb-grid { display: grid; gap: 24px; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: start; }
+@media (max-width: 960px) { .qb-grid { grid-template-columns: 1fr; } }
+.qb-library { position: sticky; top: 100px; max-height: calc(100vh - 120px); display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 960px) { .qb-library { position: static; max-height: none; } }
+.qb-lib-head { display: flex; flex-direction: column; gap: 2px; }
+.qb-quickstart { display: flex; flex-wrap: wrap; gap: 8px; }
+.qb-search { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1.5px solid var(--wine); border-radius: 999px; background: #fffaf3; color: var(--wine); }
+.qb-search-input { flex: 1; border: 0; background: transparent; color: var(--ink); font: 400 15px var(--serif); outline: none; min-width: 0; }
+.qb-search-input::placeholder { color: var(--placeholder); font-style: italic; opacity: 1; }
+.qb-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.qb-cat { padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--wine); background: var(--cream); color: var(--wine); font: 600 13px var(--serif); cursor: pointer; }
+.qb-cat[data-active="true"] { background: var(--wine); color: #FFFFFF; }
+.qb-templates { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 4px; margin-right: -4px; }
+@media (min-width: 961px) { .qb-templates { max-height: calc(100vh - 360px); } }
+.tmpl-card { background: var(--cream); color: var(--ink); border: 1.5px solid rgba(90,11,22,.25); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.tmpl-card.is-added { background: #f1e6d3; border-color: rgba(31,74,51,.4); }
+.tmpl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tmpl-head .label-mono { color: var(--pine); font-size: 12px; }
+.tmpl-added { color: var(--pine); font: 700 14px var(--serif); }
+.tmpl-q { margin: 0; font: 700 14px/1.35 var(--serif); color: var(--ink); }
+.tmpl-answers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tmpl-answers li { display: flex; align-items: flex-start; gap: 8px; }
+.tmpl-answers .score-chip { pointer-events: none; min-height: 28px; padding: 4px 10px; font-size: 12px; }
+.tmpl-answer-text { font: 400 13px/1.35 var(--serif); color: var(--ink); }
+.qb-chosen { display: flex; flex-direction: column; gap: 0; }
+.qb-question { }
+.qb-question-head { display: flex; align-items: center; gap: 8px; }
+.qb-grip { color: var(--wine-text); cursor: grab; }
+.qb-question[draggable="true"]:active .qb-grip { cursor: grabbing; }
+.qb-question-actions { margin-left: auto; display: flex; gap: 4px; }
+.icon-btn { width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; border: 1.5px solid var(--wine); background: var(--cream); color: var(--wine); cursor: pointer; }
+.icon-btn:hover:not(:disabled) { background: rgba(122,16,32,.08); }
+.icon-btn:disabled { background: var(--disabled-bg); color: var(--disabled-text); border-color: var(--disabled-bg); cursor: not-allowed; }
+.icon-btn-danger { border-color: var(--red); color: var(--red); }
+.icon-btn-danger:hover:not(:disabled) { background: rgba(196,30,58,.08); }
+.qb-answer-row { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto auto; align-items: center; gap: 8px; }
+@media (max-width: 720px) { .qb-answer-row { grid-template-columns: 2.4rem 1fr; } .qb-answer-row .score-chip-group, .qb-answer-row .icon-btn-danger { grid-column: 1 / -1; } }
+.qb-letter { text-align: center; color: var(--pine); }
+.qb-problem { margin: 8px 0 0; padding: 8px 12px; background: rgba(196,30,58,.08); border-left: 3px solid var(--red); color: var(--red); font: 600 14px/1.35 var(--serif); border-radius: 4px; }
