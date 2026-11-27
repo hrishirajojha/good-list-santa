@@ -168,13 +168,12 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
           <div className="card" data-testid="unwrap-card">
             <SantaMood
               mood={good ? "good" : "bad"}
-              size={56}
+              size={72}
               className="unwrap-card-santa"
               testId="unwrap-card-santa"
             />
             <span className="pre">You’re Santa for</span>
             <span className="who" data-testid="unwrap-match-name">{m?.name || ""}</span>
-            <span className="divider" aria-hidden="true" />
             <span
               className="status"
               data-naughty={good ? "false" : "true"}
@@ -185,36 +184,39 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
             </span>
             {good ? (
               <>
-                <span>Pick something from their wishlist.</span>
-                <a
-                  href={`/groups/${groupId}/match-wishlist`}
-                  data-testid="unwrap-wishlist-link"
-                  onClick={goMatchWishlist()}
-                >
-                  See their wishlist
-                </a>
+                <p className="reveal-text" data-testid="unwrap-reveal-text">Pick something from their wishlist.</p>
+                <div className="reveal-actions" data-testid="unwrap-good-actions">
+                  <a
+                    href={`/groups/${groupId}/match-wishlist`}
+                    className="btn-reveal-primary"
+                    data-testid="unwrap-wishlist-link"
+                    onClick={goMatchWishlist()}
+                  >
+                    See their wishlist
+                  </a>
+                </div>
               </>
             ) : (
               <>
-                <span>
+                <p className="reveal-text" data-testid="unwrap-reveal-text">
                   Santa says anything goes for {firstName} this year. But if you’re feeling generous, their wishlist is still there.
-                </span>
+                </p>
                 <div className="reveal-actions" data-testid="unwrap-bad-actions">
                   <a
-                    href={`/groups/${groupId}/match-wishlist`}
-                    className="btn btn-sm btn-reveal-outline"
-                    data-testid="unwrap-peek-wishlist-link"
-                    onClick={goMatchWishlist()}
-                  >
-                    Peek at their wishlist
-                  </a>
-                  <a
                     href={`/groups/${groupId}/match-wishlist#ideas`}
-                    className="btn btn-sm btn-reveal-primary"
+                    className="btn-reveal-primary"
                     data-testid="unwrap-ideas-link"
                     onClick={goMatchWishlist("#ideas")}
                   >
                     Give me gift ideas
+                  </a>
+                  <a
+                    href={`/groups/${groupId}/match-wishlist`}
+                    className="btn-reveal-outline"
+                    data-testid="unwrap-peek-wishlist-link"
+                    onClick={goMatchWishlist()}
+                  >
+                    Peek at their wishlist
                   </a>
                 </div>
               </>
