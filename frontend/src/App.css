@@ -337,8 +337,10 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 }
 .choice { display: flex; flex-direction: column; gap: 10px; text-decoration: none; transition: transform .25s ease; min-height: 200px; }
 @media (hover: hover) { .choice:hover { transform: translateY(-4px) rotate(-.4deg); } }
-.choice b { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
-.choice span { font-size: 1.05rem; line-height: 1.5; }
+.choice b { display: block; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 2.4vw, 2.1rem); line-height: 1.1; letter-spacing: .01em; text-transform: uppercase; color: var(--wine, #7a1020); }
+.choice span { font-family: var(--serif); font-size: 1.0625rem; font-weight: 400; line-height: 1.6; color: var(--ink, #3a0a12); letter-spacing: 0; text-transform: none; }
+.choice span.inline-flex, .choice > span:last-child { font-family: var(--serif); font-weight: 700; font-size: 1rem; color: var(--red, #c41e3a); text-transform: none; letter-spacing: 0; }
+@media (hover: hover) { .choice:hover span.inline-flex, .choice:hover > span:last-child { text-decoration: underline; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
@@ -346,35 +348,45 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
   .typed span, .enter, .gift .lid-group, .candybar > i { transition: none !important; }
 }
 
-/* ================================================================ typography system (Amore Christmas display / Lora body) */
-h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; letter-spacing: .01em; }
-.font-extrabold, .font-bold { font-family: var(--font-display); font-weight: 400 !important; letter-spacing: .01em; }
-.font-script { font-family: var(--font-display) !important; font-weight: 400 !important; letter-spacing: 0; line-height: 1.15; padding-block: .06em; }
+/* ================================================================ Typography system
+ * Rule: the display font (Amore Christmas) is used ONLY for text ≥ 28px — large titles,
+ * page headings, card/tile titles, big moments, the Enter button. Everything smaller is
+ * Lora in sentence case, never all caps.
+ */
+h1, h2 { font-family: var(--font-display); font-weight: 400; letter-spacing: .01em; text-transform: uppercase; line-height: 1.1; }
+h3 { font-family: var(--serif); font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1.25; }
+h4 { font-family: var(--serif); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.font-script { font-family: var(--font-display) !important; font-weight: 400 !important; letter-spacing: .01em; text-transform: uppercase; line-height: 1.12; padding-block: .06em; }
+.font-extrabold, .font-bold { font-family: var(--serif) !important; font-weight: 700 !important; letter-spacing: 0; text-transform: none; }
 .font-serif-ss { font-family: var(--serif); }
-/* invite codes stay in Lora so letters and digits are unambiguous */
 .font-mono, .font-mono-ss { font-family: var(--serif) !important; font-weight: 600; letter-spacing: .12em; }
-b, strong { font-weight: 600; }
-.label-mono, .field-label, .stocking-tag, .santa-frame .plaque, .list-row .score {
-  font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; }
-.label-mono { font-size: .86rem; }
-.field-label { font-size: .86rem; }
-.nav-link { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .08em; font-size: .92rem; padding: 10px 12px; }
-.brand { font-family: var(--font-display); font-weight: 400; font-size: 2.1rem; color: var(--cream-text); }
-.btn { font-family: var(--font-display); font-weight: 400; letter-spacing: .02em; font-size: 1.12rem; }
-.link-btn, .chip, .option, .ss-input, .speech, .stocking-name, .loader > div, .hint, input, textarea, select { font-family: var(--serif); }
-.option .letter { font-family: var(--font-display); font-weight: 400; }
-.title h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(3.4rem, 9vw, 9rem); line-height: 1.15; letter-spacing: 0; color: var(--cream-text); }
-.seal .txt b { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; letter-spacing: .04em; }
-.seal.mini .txt b { font-size: 1.05rem; }
-.seal .txt span { font-family: var(--font-display); font-weight: 400; }
-/* candy-cane lettering: ONLY the verdict score and the GOOD/BAD LIST seal text */
-.candy-text { font-family: var(--font-display); font-weight: 400; background: repeating-linear-gradient(-45deg, #C41E3A 0 6px, #FFFFFF 6px 12px); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px #8E1428; text-shadow: none; }
+b, strong { font-weight: 700; font-family: inherit; }
+.label-mono, .field-label, .stocking-tag, .list-row .score {
+  font-family: var(--serif); font-weight: 600; letter-spacing: .02em; text-transform: none; }
+.label-mono { font-size: .95rem; }
+.field-label { font-size: .95rem; }
+.santa-frame .plaque { font-family: var(--serif); font-weight: 700; letter-spacing: .02em; text-transform: none; }
+.nav-link { font-family: var(--serif); font-weight: 600; letter-spacing: .02em; text-transform: none; font-size: 1rem; padding: 10px 12px; color: var(--cream-text); }
+.brand { font-family: var(--font-display); font-weight: 400; font-size: 2.1rem; letter-spacing: .01em; text-transform: uppercase; color: var(--cream-text); }
+.btn { font-family: var(--serif); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: .9375rem; }
+.btn-sm { font-size: .875rem; }
+.link-btn, .chip, .option, .ss-input, .speech, .stocking-name, .loader > div, .hint, input, textarea, select { font-family: var(--serif); letter-spacing: 0; text-transform: none; }
+.option .letter { font-family: var(--serif); font-weight: 700; }
+.title h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(3.4rem, 9vw, 9rem); line-height: 1.15; letter-spacing: .01em; text-transform: uppercase; color: var(--cream-text); }
+.seal .txt b { font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; letter-spacing: .01em; text-transform: uppercase; }
+.seal.mini .txt b { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
+.seal .txt span { font-family: var(--serif); font-weight: 600; letter-spacing: .02em; }
+.candy-text { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .01em; background: repeating-linear-gradient(-45deg, #C41E3A 0 6px, #FFFFFF 6px 12px); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1.5px #8E1428; text-shadow: none; }
 .seal .txt b.candy-text { filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); }
-/* display text sitting on cream surfaces: burgundy titles, pine headings/labels (never cream-on-cream) */
-:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"]) :where(h1, h2, h3, h4, .font-extrabold) { color: var(--card-pine); }
+/* Page-title cap for long names like "Welcome back, Tharini" — lets them wrap to at most two lines */
+.page-inner h1 .font-script, .welcome-head h1 .font-script { font-size: clamp(2.2rem, 9vw, 3.4rem); }
+/* Small-sized sibling under H1 titles stays Lora italic in gold */
+.page-inner h1 + p, .welcome-head h1 + p, .page-inner h1 .font-script + span, .welcome-head h1 > span:last-child { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; font-size: 1.25rem; color: var(--gold-soft); }
+/* Display text sitting on cream surfaces: burgundy titles, pine headings/labels */
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"]) :where(h1, h2, .font-extrabold) { color: var(--card-pine); }
+:where(.lace, .parchment) .choice b, :where(.lace, .parchment) h3 { color: var(--wine, #7a1020); }
 .lace .font-script, .parchment .font-script,
 [role="dialog"]:not(.tx-velvet) .font-script, [role="alertdialog"] .font-script { color: var(--card-burgundy) !important; }
-/* labels on cream surfaces default to deep pine (explicit colour classes still win) */
 :where(.lace, .parchment) .label-mono:where(:not([class*="text-[color"])) { color: var(--card-pine); }
 
 /* ---------------------------------------------------------------- Animated feature tiles */
@@ -520,28 +532,32 @@ b, strong { font-weight: 600; }
 @keyframes unwrap-fall { to { transform: translate(var(--x), 105vh); } }
 .confetti { position: absolute; left: 50%; top: 50%; width: 9px; height: 14px; pointer-events: none; animation: unwrap-burst 1.6s cubic-bezier(.2,.7,.4,1) forwards; }
 @keyframes unwrap-burst { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) rotate(var(--r)); opacity: 0; } }
-.unwrap-stage { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(100%, 420px); }
-.unwrap .hint { margin: 0; text-align: center; font: italic 1.15rem/1.4 var(--serif); color: var(--gold-soft); min-height: 1.6em; }
-.unwrap .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.unwrap-stage { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: min(100%, 420px); }
+.unwrap .hint { margin: 0 0 84px; text-align: center; font: italic 1.15rem/1.4 var(--serif); color: var(--gold-soft); min-height: 1.6em; }
+.unwrap .actions { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 44px; }
 .unwrap .link-btn { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--gold-soft); background: transparent; color: var(--cream-text); cursor: pointer; font: inherit; }
+.unwrap .link-btn.again { animation: again-fadein .5s ease .9s backwards; }
+@keyframes again-fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .unwrap .link-btn:focus-visible, .unwrap .close:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .unwrap .close { position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); right: 16px; width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(251,244,234,0.15); color: var(--cream-text); font-size: 1.4rem; cursor: pointer; z-index: 2; }
-.unwrap .gift { position: relative; width: min(84vw, 360px); aspect-ratio: 1; margin-top: 60px; touch-action: none; }
-.unwrap .card { position: absolute; inset: 0; border-radius: 10px; padding: 34px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--ink); background: radial-gradient(circle, rgba(201,149,47,0.16) 0 1.6px, transparent 2px) 0 0 / 26px 26px, radial-gradient(circle at 50% 30%, #fffdf6, #f3e4c6); box-shadow: inset 0 0 0 8px #fbf4ea, inset 0 0 0 10px #c9952f, inset 0 0 0 13px #fbf4ea, inset 0 0 0 14px #c9952f, 0 24px 50px rgba(0,0,0,0.45); }
-.unwrap .card .who { font: 400 clamp(2rem, 8vw, 2.7rem)/1.05 var(--font-display); color: var(--wine, #7a1020); }
+.unwrap .gift { position: relative; width: min(84vw, 360px); aspect-ratio: 1; touch-action: none; }
+.unwrap .card { position: absolute; inset: 0; z-index: 0; border-radius: 10px; padding: 34px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--ink); background: radial-gradient(circle, rgba(201,149,47,0.16) 0 1.6px, transparent 2px) 0 0 / 26px 26px, radial-gradient(circle at 50% 30%, #fffdf6, #f3e4c6); box-shadow: inset 0 0 0 8px #fbf4ea, inset 0 0 0 10px #c9952f, inset 0 0 0 13px #fbf4ea, inset 0 0 0 14px #c9952f, 0 24px 50px rgba(0,0,0,0.45); }
+.unwrap .card .who { font: 400 clamp(2rem, 8vw, 2.7rem)/1.05 var(--font-display); color: var(--wine, #7a1020); letter-spacing: .01em; text-transform: uppercase; }
 .unwrap .card .pre { font: italic 1.1rem var(--serif); }
 .unwrap .card .divider { width: 60%; height: 10px; background: radial-gradient(circle, #c41e3a 0 3px, transparent 3.5px) 50% 50% / 20px 10px repeat-x; opacity: .7; }
 .unwrap .card .status { display: inline-block; margin-top: 4px; padding: 6px 12px; border-radius: 999px; color: #fbf4ea; font: 600 0.85rem var(--serif); }
 .unwrap .card a { margin-top: 10px; color: #c41e3a; font-weight: 700; }
-.unwrap canvas.layer { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; z-index: 1; }
+.unwrap canvas.layer { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; }
+.unwrap canvas.rim { z-index: 1; }
+.unwrap canvas.paper { z-index: 1; }
 .unwrap .lid { position: absolute; left: -4%; right: -4%; top: -4%; height: 22%; border-radius: 8px; box-shadow: 0 8px 14px rgba(0,0,0,0.25); pointer-events: none; transition: transform .8s cubic-bezier(.5,-0.4,.4,1), opacity .8s ease; background-size: 160px auto; z-index: 2; }
 .unwrap .rib { position: absolute; background: linear-gradient(90deg, #a87a24, #f5d98a 42%, #e2b75a 58%, #9c6e1f); box-shadow: 0 0 6px rgba(0,0,0,0.25); pointer-events: none; z-index: 3; }
 .unwrap .rib-h { background: linear-gradient(180deg, #a87a24, #f5d98a 42%, #e2b75a 58%, #9c6e1f); }
-.unwrap .rib-v-top { left: 50%; top: -4%; height: 23%; width: 13%; margin-left: -6.5%; }
+.unwrap .rib-v-top { left: 50%; top: -4%; height: 23%; width: 13%; margin-left: -6.5%; z-index: 4; }
 .unwrap .rib-v-bot { left: 50%; top: 18%; bottom: 0; width: 13%; margin-left: -6.5%; }
 .unwrap .rib-h-l { top: 45%; left: -4%; width: 54%; height: 13%; transform-origin: 100% 50%; }
 .unwrap .rib-h-r { top: 45%; right: -4%; width: 54%; height: 13%; transform-origin: 0 50%; }
-.unwrap .bowsvg { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; z-index: 4; }
+.unwrap .bowsvg { position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; z-index: 5; }
 .unwrap .bowsvg #bowG { pointer-events: visiblePainted; cursor: grab; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.35)); outline: none; }
 .unwrap .bowsvg.dragging #bowG { cursor: grabbing; }
 .unwrap .bowsvg #cue { transition: opacity .3s ease; }
