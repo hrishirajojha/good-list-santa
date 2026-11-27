@@ -39,13 +39,13 @@ export default function DrawPage() {
       const m = mates[i];
       const act = () => {
         if (i === myIndex) {
-          if (!data?.drawn || !data?.match) { toast.message("The draw hasn\u2019t happened yet. Check back soon."); return; }
+          if (!data?.drawn || !data?.match) { toast.message("The draw hasn’t happened yet. Check back soon."); return; }
           const hr = houseRef.current.getBoundingClientRect(), wr = win.getBoundingClientRect();
           houseRef.current.style.transformOrigin = ((wr.left + wr.width / 2 - hr.left) / hr.width * 100) + "% " + ((wr.top + wr.height / 2 - hr.top) / hr.height * 100) + "%";
           if (!reduce) { houseRef.current.style.transform = "scale(3.2)"; houseRef.current.classList.add("zoom"); }
           setTimeout(() => setUnwrapOpen(true), reduce ? 0 : 700);
-        } else if (!m.joined) toast.message(`${m.name} hasn\u2019t moved in yet.`);
-        else toast.message(`That\u2019s ${m.name}\u2019s window. Follow the sparkles to yours.`);
+        } else if (!m.joined) toast.message(`${m.name} hasn’t moved in yet.`);
+        else toast.message(`That’s ${m.name}’s window. Follow the sparkles to yours.`);
       };
       win.addEventListener("click", act);
       win.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
@@ -70,19 +70,19 @@ export default function DrawPage() {
   const closeUnwrap = () => { setUnwrapOpen(false); if (houseRef.current) { houseRef.current.style.transform = ""; houseRef.current.classList.remove("zoom"); } };
   const onOpened = () => { try { sessionStorage.setItem(OPENED_KEY(id), "1"); } catch {}; setAlreadyOpened(true); };
 
-  if (!data || !g) return <div className="photo-bg photo-golden page"><Spinner label="Lighting the windows\u2026" /></div>;
+  if (!data || !g) return <div className="photo-bg photo-golden page"><Spinner label="Lighting the windows…" /></div>;
 
   return (
     <div className="photo-bg photo-golden page house-page" data-testid="draw-page">
       <div className="page-inner house-inner">
         <header className="house-head">
-          <h1 className="house-title" data-testid="draw-title">{g.name + "\u2019s"} house</h1>
+          <h1 className="house-title" data-testid="draw-title">{g.name + "’s"} house</h1>
           <p className="house-sub">A window for each of you. Follow the sparkles to yours.</p>
         </header>
         <div ref={houseRef} className="house" id="house" aria-label={`${g.name} house`} />
         {smallScreen && mates.length > 0 && (
           <ul className="house-names" aria-label="Members" data-testid="house-names">
-            {mates.map((m, i) => (<li key={i}>{i === myIndex ? "You" : m.name}{!m.joined && " \u2014 not joined"}</li>))}
+            {mates.map((m, i) => (<li key={i}>{i === myIndex ? "You" : m.name}{!m.joined && " — not joined"}</li>))}
           </ul>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">

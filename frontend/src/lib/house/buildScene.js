@@ -127,7 +127,7 @@ export default function buildScene(members, mine, group) {
   let wins = "";
   slots.forEach((sl, i) => {
     const mi = order.indexOf(i), m = mi >= 0 ? members[mi] : null, isMine = mi === mine && mi >= 0, inner = win(sl, m, isMine);
-    wins += m ? `<g class="win${isMine ? " mine" : ""}${m.joined ? "" : " away"}" data-i="${mi}" tabindex="0" role="button" aria-label="${isMine ? "Your window: open your gift" : m.name + "\u2019s window"}">${inner}</g>` : `<g aria-hidden="true">${inner}</g>`;
+    wins += m ? `<g class="win${isMine ? " mine" : ""}${m.joined ? "" : " away"}" data-i="${mi}" tabindex="0" role="button" aria-label="${isMine ? "Your window: open your gift" : m.name + "’s window"}">${inner}</g>` : `<g aria-hidden="true">${inner}</g>`;
   });
   s = s.replace(`<g id="spills"></g>`, `<g>${spillMarkup.join("")}</g>`) + wins;
   s += `<rect x="${X0 - 8}" y="826" width="${BW + 16}" height="13" fill="${C.trim}"/><rect x="${X0}" y="839" width="${BW}" height="6" fill="#000" opacity=".15"/>`;
@@ -153,5 +153,5 @@ export default function buildScene(members, mine, group) {
   front += gift(40, 1020, 34, 28, C.red, C.gold) + gift(78, 1022, 26, 22, C.trim, C.red) + gift(120, 1024, 30, 24, C.gold, C.wine) + gift(852, 1022, 30, 26, C.pineDark, C.gold) + gift(886, 1024, 34, 30, C.red, C.trim) + gift(924, 1022, 24, 20, C.gold, C.red);
   for (const [bx, br] of [[180, 26], [455, 20], [545, 20], [820, 28], [10, 30], [990, 30]]) front += `<ellipse cx="${bx}" cy="1012" rx="${br * 1.4}" ry="${br * 0.8}" fill="${C.pineDark}"/><path d="M${bx - br * 1.4} 1010 q${br * 1.4} ${-br * 1.3} ${br * 2.8} 0" fill="#fff"/>`;
   front += `<g id="flakes"></g><g id="sparkles"></g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${(group||'').replace(/[<>&]/g,'')}\u2019s house">${defs}${back}${s}${front}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${(group||'').replace(/[<>&]/g,'')}’s house">${defs}${back}${s}${front}</svg>`;
 }

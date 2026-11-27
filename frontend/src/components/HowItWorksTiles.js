@@ -19,7 +19,7 @@ export const TILES = {
     key: "wishlists",
     to: "/wishlist",
     title: "Share wishlists",
-    text: "Drop hints so your Santa doesn\u2019t panic-buy a candle. Good-listers\u2019 wishes must be honoured.",
+    text: "Drop hints so your Santa doesn’t panic-buy a candle. Good-listers’ wishes must be honoured.",
     bgClass: "bg-sugar",
   },
   verdict: {
@@ -33,7 +33,7 @@ export const TILES = {
     key: "list",
     to: "/santas-list",
     title: "Good list or bad list?",
-    text: "Your team leader\u2019s quiz decides. Good-listers get their wishlist. Bad-listers get\u2026 whatever Santa fancies.",
+    text: "Your team leader’s quiz decides. Good-listers get their wishlist. Bad-listers get… whatever Santa fancies.",
     bgClass: "bg-ribbons",
   },
 };
@@ -56,7 +56,7 @@ function TileArt({ kind }) {
         <rect x="74" y="111" width="52" height="7" rx="3.5" fill="#4e0a15" />
         <g clipPath="url(#slotClip)"><g className="tk">
           <rect x="77" y="116" width="46" height="100" rx="2" fill="#fffaf0" stroke="#c41e3a" strokeWidth="2" strokeDasharray="4 3" />
-          <text x="100" y="138" textAnchor="middle" fontFamily="Lora, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">You{"\u2019"}re</text>
+          <text x="100" y="138" textAnchor="middle" fontFamily="Lora, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">You{"’"}re</text>
           <text x="100" y="150" textAnchor="middle" fontFamily="Lora, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">Santa for</text>
           <rect x="84" y="158" width="32" height="9" rx="2" fill="#3a0a12" />
           <text x="100" y="190" textAnchor="middle" fontFamily="Home Christmas, Lora, Georgia, serif" fontWeight="700" fontSize="14" fill="#7a1020">Shh!</text>
@@ -89,8 +89,8 @@ function TileArt({ kind }) {
     return (
       <div className="t-envelope">
         <div className="t-env-back" />
-        <div className="t-letter">{"Santa\u2019s verdict"}<span className="t-score">{"3/10"}</span><strong>{"Regifted, but with confidence."}</strong></div>
-        <div className="t-env-front"><span>{"\u2014 Santa"}</span></div>
+        <div className="t-letter">{"Santa’s verdict"}<span className="t-score">{"3/10"}</span><strong>{"Regifted, but with confidence."}</strong></div>
+        <div className="t-env-front"><span>{"— Santa"}</span></div>
         <div className="t-flap" />
       </div>
     );
@@ -98,7 +98,7 @@ function TileArt({ kind }) {
   // list
   return (
     <div className="t-notepad">
-      <h3>{"Santa\u2019s list"}</h3>
+      <h3>{"Santa’s list"}</h3>
       <div className="t-cols">
         <div><b>{"Good"}</b><span>{"Ananya"}</span><span>{"Meera"}</span><span>{"Arjun"}</span></div>
         <div><b>{"Bad"}</b><span>{"Rohit"}</span><span>{"Kabir"}</span></div>

@@ -51,9 +51,9 @@ export default function Wishlist() {
       <div className="page-inner grid gap-10 lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="flex flex-col items-center gap-6 lg:sticky lg:top-28 lg:self-start">
           <SantaFrame says={says} plaque="Mail Room" />
-          <div className="lace lace-sugar lace-compact w-full" data-testid="wishlist-privacy-note">
-            <p className="m-0 flex items-start gap-2"><EyeOff size={18} className="mt-1 shrink-0" aria-hidden="true" /> <span>Only your Secret Santa can see this. If you\u2019re on the <b>Good list</b>, they shop from it. If you\u2019re on the <b>Bad list</b>, they can still peek \u2014 it\u2019s optional for them.</span></p>
-            {quiz === null && <Link to="/quiz" className="btn btn-red btn-sm mt-3 w-full" data-testid="wishlist-take-quiz-link">Take the quiz</Link>}
+          <div className="lace lace-sugar w-full" data-testid="wishlist-privacy-note">
+            <p className="m-0 flex items-start gap-2"><EyeOff size={18} className="mt-1 shrink-0" aria-hidden="true" /> <span>Only your Secret Santa can see this. If you’re on the <b>Good list</b>, they shop from it. If you’re on the <b>Bad list</b>, it’s optional, but they can still peek.</span></p>
+            {quiz === null && <Link to="/quiz" className="btn btn-red btn-sm mt-4 w-full box-border" data-testid="wishlist-take-quiz-link">Take the quiz</Link>}
             {quiz && <p className="label-mono m-0 mt-3 text-[color:var(--card-pine)]">You’re on the {quiz.status === "good" ? "Good" : "Bad"} list ({quiz.score}/12)</p>}
           </div>
         </aside>

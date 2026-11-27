@@ -253,7 +253,7 @@ export default function GroupDetail() {
             ) : missingQuiz.length === 0 ? (
               <div className="mt-3">
                 <p className="m-0 text-lg">Everyone has taken the quiz. The list is checked twice.</p>
-                <button className="btn btn-red mt-4" onClick={() => setDlg("draw")} disabled={busyKey === "draw"} data-testid="group-draw-button"><Gift size={18} aria-hidden="true" /> {busyKey === "draw" ? "Shaking the hat\u2026" : "Draw names"}</button>
+                <button className="btn btn-red mt-4" onClick={() => setDlg("draw")} disabled={busyKey === "draw"} data-testid="group-draw-button"><Gift size={18} aria-hidden="true" /> {busyKey === "draw" ? "Shaking the hat…" : "Draw names"}</button>
               </div>
             ) : (
               <div className="mt-3">

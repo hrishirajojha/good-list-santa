@@ -17,7 +17,7 @@ function Column({ title, items, kind, meId, testId, maxFallback }) {
   const rule = kind === "good"
     ? "Your Santa shops from your wishlist."
     : kind === "bad"
-    ? "Your Santa can give you anything they like. Your wishlist is still there if they\u2019re feeling kind."
+    ? "Your Santa can give you anything they like. Your wishlist is still there if they’re feeling kind."
     : null;
   const moodForColumn = kind === "good" ? "good" : kind === "bad" ? "bad" : null;
   return (
@@ -35,7 +35,7 @@ function Column({ title, items, kind, meId, testId, maxFallback }) {
       </div>
       {rule && <p className="m-0 mt-2 text-sm italic" data-testid={`${testId}-rule`}>{rule}</p>}
       {items.length === 0 ? (
-        <p className="mt-3 italic">{kind === "pending" ? "Everyone\u2019s been judged." : (kind === "quizmaster" ? "\u2014" : "Nobody. Yet.")}</p>
+        <p className="mt-3 italic">{kind === "pending" ? "Everyone’s been judged." : (kind === "quizmaster" ? "—" : "Nobody. Yet.")}</p>
       ) : (
         <ul className="m-0 mt-2 list-none p-0">
           {items.map((p) => (

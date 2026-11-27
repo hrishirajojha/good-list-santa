@@ -203,7 +203,7 @@ def _validate_quiz_shape(questions: list) -> None:
         raise HTTPException(400, f"A quiz has between {MIN_QUESTIONS} and {MAX_QUESTIONS} questions")
     for i, q in enumerate(questions, start=1):
         if not (MIN_ANSWERS <= len(q.answers) <= MAX_ANSWERS):
-            raise HTTPException(400, f"Each question needs {MIN_ANSWERS}\u2013{MAX_ANSWERS} answers")
+            raise HTTPException(400, f"Each question needs {MIN_ANSWERS}–{MAX_ANSWERS} answers")
         scores = [int(a.score) for a in q.answers]
         if 2 not in scores:
             raise HTTPException(400,
@@ -747,7 +747,7 @@ async def draw(group_id: str, body: DrawIn, user=Depends(current_user)):
     if g.get("drawn_at"):
         raise HTTPException(409, "Names have already been drawn")
     if not (g.get("quiz") or {}).get("published"):
-        raise HTTPException(409, "Publish the quiz first \u2014 Santa is still waiting")
+        raise HTTPException(409, "Publish the quiz first — Santa is still waiting")
     members = await members_of(group_id)
     if len(members) < MIN_DRAW_MEMBERS:
         raise HTTPException(400, f"You need at least {MIN_DRAW_MEMBERS} people for a proper Secret Santa")
