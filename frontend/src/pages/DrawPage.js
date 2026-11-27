@@ -1,140 +1,95 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Lock, Sparkles } from "lucide-react";
 import { api, errMsg } from "@/lib/api";
-import { money, niceDate } from "@/lib/format";
-import { Bow, PageTitle, Spinner, WaxSeal } from "@/components/Decor";
+import { Spinner } from "@/components/Decor";
+import buildScene from "@/lib/house/buildScene";
+import UnwrapGift from "@/components/UnwrapGift";
+import { useAuth } from "@/context/AuthContext";
 
-const PAPERS = [
-  { cls: "paper-plaid", ribbon: "#C41E3A", label: "plaid" },
-  { cls: "paper-polka", ribbon: "#E8B64C", label: "polka dot" },
-  { cls: "paper-candy", ribbon: "#1F4A33", label: "candy stripe" },
-  { cls: "paper-gold", ribbon: "#C41E3A", label: "gold" },
-  { cls: "paper-pink", ribbon: "#C41E3A", label: "pink sparkle" },
-  { cls: "paper-stars", ribbon: "#E8B64C", label: "green stars" },
-];
-const SIZES = ["mid", "tall", "short", "mid", "short", "tall", "short", "mid", "tall", "tall", "mid", "short"];
+const OPENED_KEY = (gid) => `secretsanta.gift_opened.${gid}`;
 
 export default function DrawPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [data, setData] = useState(null);
-  const [opened, setOpened] = useState(null);
-  const [revealed, setRevealed] = useState(false);
-  const revealRef = useRef(null);
+  const [group, setGroup] = useState(null);
+  const [members, setMembers] = useState(null);
+  const [unwrapOpen, setUnwrapOpen] = useState(false);
+  const [alreadyOpened, setAlreadyOpened] = useState(false);
+  const houseRef = useRef(null);
+  const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const smallScreen = typeof window !== "undefined" && window.innerWidth < 560;
 
   useEffect(() => {
-    api.get(`/groups/${id}/my-match`).then((r) => setData(r.data)).catch((e) => toast.error(errMsg(e)));
+    Promise.all([api.get(`/groups/${id}/my-match`), api.get(`/groups/${id}`)]).then(([a, b]) => { setData(a.data); setGroup(b.data.group); setMembers(b.data.members || []); }).catch((e) => toast.error(errMsg(e)));
+    try { if (sessionStorage.getItem(OPENED_KEY(id)) === "1") setAlreadyOpened(true); } catch {}
   }, [id]);
 
-  const open = (i) => {
-    if (opened !== null) return;
-    setOpened(i);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => {
-      setRevealed(true);
-      setTimeout(() => revealRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 60);
-      setTimeout(() => revealRef.current?.focus({ preventScroll: true }), 400);
-    }, reduce ? 0 : 700);
-  };
+  const g = group || data?.group;
+  const myIndex = (members || []).findIndex((m) => m.id === user?.id || m.user_id === user?.id);
+  const mates = (members || []).map((m) => ({ name: (m.name || "").split(" ")[0] || m.name || "", joined: m.joined !== false }));
 
-  if (!data) return <div className="photo-bg photo-golden page"><Spinner label="Wrapping the gifts…" /></div>;
-  const g = data.group;
+  useEffect(() => {
+    if (!houseRef.current || !mates.length || !g) return;
+    houseRef.current.innerHTML = buildScene(mates, Math.max(0, myIndex), g.name || "Our team");
+    const wins = houseRef.current.querySelectorAll(".win");
+    wins.forEach((win) => {
+      const i = +win.dataset.i;
+      const m = mates[i];
+      const act = () => {
+        if (i === myIndex) {
+          if (!data?.drawn || !data?.match) { toast.message("The draw hasn\u2019t happened yet. Check back soon."); return; }
+          const hr = houseRef.current.getBoundingClientRect(), wr = win.getBoundingClientRect();
+          houseRef.current.style.transformOrigin = ((wr.left + wr.width / 2 - hr.left) / hr.width * 100) + "% " + ((wr.top + wr.height / 2 - hr.top) / hr.height * 100) + "%";
+          if (!reduce) { houseRef.current.style.transform = "scale(3.2)"; houseRef.current.classList.add("zoom"); }
+          setTimeout(() => setUnwrapOpen(true), reduce ? 0 : 700);
+        } else if (!m.joined) toast.message(`${m.name} hasn\u2019t moved in yet.`);
+        else toast.message(`That\u2019s ${m.name}\u2019s window. Follow the sparkles to yours.`);
+      };
+      win.addEventListener("click", act);
+      win.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+    });
+    // animated flakes and sparkles
+    const svg = houseRef.current.querySelector("svg");
+    if (!svg) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const mineG = svg.querySelector(".win.mine .halo");
+    const target = mineG ? { x: +mineG.getAttribute("cx"), y: +mineG.getAttribute("cy") } : { x: 500, y: 500 };
+    const flakeParent = svg.querySelector("#flakes"), sparkParent = svg.querySelector("#sparkles");
+    const flakes = Array.from({ length: 110 }, (_, i) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", (0.8 + ((i * 37) % 10) / 6).toFixed(2)); c.setAttribute("fill", "#fff"); c.setAttribute("opacity", (0.45 + ((i * 13) % 10) / 20).toFixed(2)); flakeParent && flakeParent.append(c); return { c, x: (i * 97) % 1000, y0: (i * 151) % 1060, v: 18 + ((i * 29) % 30), ph: i }; });
+    const sparks = data?.drawn && mineG ? Array.from({ length: 46 }, (_, i) => { const c = document.createElementNS(NS, "circle"); c.setAttribute("fill", i % 3 ? "#ffd98a" : "#fff4d6"); sparkParent && sparkParent.append(c); return { c, off: i / 46, j: ((i * 53) % 17) - 8, r: 1.2 + ((i * 7) % 5) * 0.45 }; }) : [];
+    const P0 = { x: 795, y: 755 }, P1 = { x: 960, y: 420 }, P2 = { x: 180, y: 560 }, P3 = target;
+    const bez = (t, a, b, c, d) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+    let raf = 0;
+    const tick = (now) => { const T = now / 1000; for (const f of flakes) { const y = (f.y0 + T * f.v) % 1060, x = f.x + 10 * Math.sin(T * 0.8 + f.ph); f.c.setAttribute("cx", x.toFixed(1)); f.c.setAttribute("cy", y.toFixed(1)); } for (const p of sparks) { const t = (T * 0.11 + p.off) % 1; const x = bez(t, P0.x, P1.x, P2.x, P3.x) + p.j * Math.sin(T * 2 + p.off * 20) * (1 - t); const y = bez(t, P0.y, P1.y, P2.y, P3.y) + p.j * Math.cos(T * 2 + p.off * 20) * (1 - t); p.c.setAttribute("cx", x.toFixed(1)); p.c.setAttribute("cy", y.toFixed(1)); p.c.setAttribute("r", (p.r * (0.6 + 0.4 * Math.sin(T * 5 + p.off * 30))).toFixed(2)); p.c.setAttribute("opacity", (Math.sin(Math.PI * t) * 0.95).toFixed(2)); } if (!reduce) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [members, g, myIndex, data?.drawn, data?.match, reduce]);
 
-  if (!data.drawn || !data.match) {
-    return (
-      <div className="photo-bg photo-golden page">
-        <div className="page-inner">
-          <PageTitle script="Not yet!" plain="The gifts are still being wrapped." />
-          <div className="lace lace-quilt mx-auto max-w-lg text-center" data-testid="draw-not-ready">
-            <p className="m-0 text-lg">{data.drawn ? "You joined after the draw, so you don’t have a match in this group." : "The organiser hasn’t drawn names yet. Take the quiz and write your wishlist while you wait."}</p>
-            <Link to={`/groups/${id}`} className="btn btn-red mt-5" data-testid="draw-back-link">Back to {g.name}</Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const closeUnwrap = () => { setUnwrapOpen(false); if (houseRef.current) { houseRef.current.style.transform = ""; houseRef.current.classList.remove("zoom"); } };
+  const onOpened = () => { try { sessionStorage.setItem(OPENED_KEY(id), "1"); } catch {}; setAlreadyOpened(true); };
 
-  const m = data.match;
-  const good = m.status === "good";
+  if (!data || !g) return <div className="photo-bg photo-golden page"><Spinner label="Lighting the windows\u2026" /></div>;
 
   return (
-    <div className="photo-bg photo-golden page">
-      <div className="page-inner">
-        <PageTitle script="Pick a gift" plain="Any gift. They all say the same thing. It’s Christmas, not a lottery." testId="draw-title" />
-        <ul className="gift-wall m-0 list-none p-0 pt-12" aria-label="Wall of wrapped gifts" data-testid="draw-gift-wall">
-          {SIZES.map((size, i) => {
-            const p = PAPERS[i % PAPERS.length];
-            return (
-              <li key={i} className="pt-10">
-                <button type="button" className={`gift ${opened === i ? "opened" : opened !== null ? "dim" : ""}`} onClick={() => open(i)} aria-label={`Open the ${p.label} gift`} data-testid={`draw-gift-${i}`} style={{ "--ribbon": p.ribbon }}>
-                  <div className={`box ${size} ${p.cls}`}>
-                    <span className="ribbon-v" />
-                    <span className="ribbon-h" />
-                  </div>
-                  <span className="lid-group" aria-hidden="true">
-                    <span className={`lid ${p.cls}`} />
-                    <Bow colour={p.ribbon} knot={p.ribbon === "#E8B64C" ? "#C41E3A" : "#E8B64C"} />
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-
-        {revealed && (
-          <section ref={revealRef} tabIndex={-1} className="lace lace-quilt fade-up mx-auto mt-14 max-w-3xl scroll-mt-28 outline-none" aria-live="polite" data-testid="draw-reveal-card">
-            <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
-              <WaxSeal status={m.status} score={m.score} max={m.max} mini animate testId="draw-reveal-seal" />
-              <div>
-                <span className="label-mono text-[color:var(--card-pine)]">Top secret · {g.name}</span>
-                <h2 className="m-0 mt-1 text-[clamp(1.9rem,5vw,2.8rem)] font-extrabold leading-tight" data-testid="draw-reveal-name">
-                  You’re Santa for <span className="text-[color:var(--red)]">{m.name}</span>
-                </h2>
-                <p className="m-0 mt-2 text-lg" data-testid="draw-reveal-status">
-                  {m.waved_through ? <>{m.name} skipped Santa’s quiz, so the organiser waved them onto the <b>Good list</b>.</>
-                    : <>{m.name} is on Santa’s <b>{good ? "Good" : "Bad"} list</b> ({m.score}/{m.max} nice points).</>}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 border-t border-solid border-[rgba(58,10,18,.12)] pt-6">
-              {good ? (
-                <div data-testid="draw-reveal-wishlist">
-                  <h3 className="m-0 text-xl font-extrabold">Good list means rules: you must pick from their wishlist.</h3>
-                  {m.wishlist.length === 0 ? (
-                    <p className="mt-3 italic">Their wishlist is empty for now. Check back closer to the day; wishes appear here as soon as they add them.</p>
-                  ) : (
-                    <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
-                      {m.wishlist.map((w) => (
-                        <li key={w.id} className="wish-tag rounded-xl bg-[#fffaf3] py-3 pl-10 pr-4 shadow-[0_0_0_1.5px_rgba(58,10,18,.2)]" data-testid="draw-wish-item">
-                          <b className="text-lg">{w.title}</b>
-                          {w.note && <p className="m-0 mt-0.5 italic">{w.note}</p>}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ) : (
-                <div data-testid="draw-reveal-locked">
-                  <h3 className="m-0 flex items-center gap-2 text-xl font-extrabold"><Lock size={18} aria-hidden="true" /> Their wishlist is locked.</h3>
-                  <p className="m-0 mt-2 text-lg">Bad list means freedom: give anything you like within {money(g.budget, g.currency)}. Some festive suggestions:</p>
-                  <ul className="m-0 mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
-                    {m.ideas.map((idea) => (
-                      <li key={idea} className="flex items-center gap-2 rounded-xl bg-[#fffaf3] px-4 py-3 shadow-[0_0_0_1.5px_rgba(58,10,18,.2)]" data-testid="draw-idea-item"><Sparkles size={16} className="shrink-0 text-[color:var(--red)]" aria-hidden="true" /> {idea}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-            <p className="label-mono m-0 mt-6">Budget {money(g.budget, g.currency)} · Exchange {niceDate(g.exchange_date)} · Keep it secret</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link to={`/groups/${id}`} className="btn btn-pine btn-sm" data-testid="draw-back-to-group-link">Back to {g.name}</Link>
-              <button className="btn btn-ghost btn-sm" onClick={() => { setRevealed(false); setOpened(null); }} data-testid="draw-rewrap-button">Re-wrap the gifts</button>
-            </div>
-          </section>
+    <div className="photo-bg photo-golden page house-page" data-testid="draw-page">
+      <div className="page-inner house-inner">
+        <header className="house-head">
+          <h1 className="house-title" data-testid="draw-title">{g.name + "\u2019s"} house</h1>
+          <p className="house-sub">A window for each of you. Follow the sparkles to yours.</p>
+        </header>
+        <div ref={houseRef} className="house" id="house" aria-label={`${g.name} house`} />
+        {smallScreen && mates.length > 0 && (
+          <ul className="house-names" aria-label="Members" data-testid="house-names">
+            {mates.map((m, i) => (<li key={i}>{i === myIndex ? "You" : m.name}{!m.joined && " \u2014 not joined"}</li>))}
+          </ul>
         )}
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link to={`/groups/${id}`} className="btn btn-ghost btn-sm" data-testid="draw-back-to-group-link">Back to {g.name}</Link>
+        </div>
       </div>
+      <UnwrapGift open={unwrapOpen} onClose={closeUnwrap} match={data.match} group={g} onOpened={onOpened} alreadyOpened={alreadyOpened && unwrapOpen} groupId={id} />
     </div>
   );
 }
