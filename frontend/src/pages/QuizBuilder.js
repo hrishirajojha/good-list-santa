@@ -21,7 +21,6 @@ function blankQuestion() {
     answers: [
       { text: "", score: 2 },
       { text: "", score: 1 },
-      { text: "", score: 0 },
     ],
   };
 }
@@ -54,7 +53,7 @@ function validateQuestion(q) {
   return null;
 }
 
-function ScoreChips({ value, onChange, disabled }) {
+function ScoreChips({ value, onChange, disabled, testPrefix }) {
   return (
     <div role="group" aria-label="Tag this answer" className="score-chip-group">
       {[2, 1, 0].map((s) => (
@@ -63,6 +62,7 @@ function ScoreChips({ value, onChange, disabled }) {
           type="button"
           className="score-chip"
           data-score={SCORE_KEY[s]}
+          data-testid={testPrefix ? `${testPrefix}-${SCORE_KEY[s]}` : undefined}
           aria-pressed={value === s}
           disabled={disabled}
           onClick={() => onChange(s)}
@@ -439,7 +439,7 @@ export default function QuizBuilder() {
                         <div key={ai} className="qb-answer-row" data-testid={`quiz-answer-${qi}-${ai}`}>
                           <span className="label-mono qb-letter">{LETTERS[ai]}</span>
                           <input className="ss-input" maxLength={60} value={a.text} onChange={(e) => updateAnswer(qi, ai, { text: e.target.value })} placeholder="An answer members can tap" disabled={locked} data-testid={`quiz-answer-text-${qi}-${ai}`} />
-                          <ScoreChips value={a.score} onChange={(s) => updateAnswer(qi, ai, { score: s })} disabled={locked} />
+                          <ScoreChips value={a.score} onChange={(s) => updateAnswer(qi, ai, { score: s })} disabled={locked} testPrefix={`quiz-answer-score-${qi}-${ai}`} />
                           <button type="button" className="icon-btn icon-btn-danger" onClick={() => removeAnswer(qi, ai)} disabled={locked || q.answers.length <= MIN_A} data-testid={`quiz-remove-answer-${qi}-${ai}`} aria-label="Remove answer"><Trash2 size={14} /></button>
                         </div>
                       ))}
