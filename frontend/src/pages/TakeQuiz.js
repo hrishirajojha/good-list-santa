@@ -140,7 +140,7 @@ export default function TakeQuiz() {
               <span className="label-mono" data-testid="quiz-step-label">
                 {step < total ? `Question ${step + 1} of ${total}` : `All ${total} answered`}
               </span>
-              {leader && <span className="text-sm italic text-[color:var(--ink)]/70">Written by {leader.name}</span>}
+              {leader && <span className="text-sm italic text-[color:var(--wine-text)]">Written by {leader.name}</span>}
             </div>
             {step < total ? (
               <div key={step} className="fade-up">

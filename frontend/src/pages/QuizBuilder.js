@@ -10,7 +10,7 @@ const MAX_Q = 10;
 const MIN_A = 2;
 const MAX_A = 4;
 const SCORE_LABEL = { 2: "Nice", 1: "Meh", 0: "Naughty" };
-const SCORE_TONE = { 2: "pine", 1: "gold", 0: "red" };
+const SCORE_KEY = { 2: "nice", 1: "meh", 0: "naughty" };
 const LETTERS = ["A", "B", "C", "D"];
 
 function newQuestion() {
@@ -197,7 +197,7 @@ export default function QuizBuilder() {
               <div key={qi} className="lace lace-ribbons" data-testid={`quiz-builder-question-${qi}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="label-mono text-[color:var(--card-pine)]">Question {qi + 1}</span>
-                  <button type="button" className="link-btn text-[color:var(--red)]" onClick={() => removeQuestion(qi)} disabled={locked || questions.length <= MIN_Q} data-testid={`quiz-remove-question-${qi}`}><Trash2 size={14} aria-hidden="true" /> Remove</button>
+                  <button type="button" className="link-btn" onClick={() => removeQuestion(qi)} disabled={locked || questions.length <= MIN_Q} data-testid={`quiz-remove-question-${qi}`}><Trash2 size={14} aria-hidden="true" /> Remove</button>
                 </div>
                 <label className="mt-2 block">
                   <span className="sr-only">Question text</span>
@@ -208,19 +208,20 @@ export default function QuizBuilder() {
                     <div key={ai} className="grid gap-2 sm:grid-cols-[2.4rem_minmax(0,1fr)_auto_auto] sm:items-center" data-testid={`quiz-answer-${qi}-${ai}`}>
                       <span className="label-mono text-center text-[color:var(--card-pine)]">{LETTERS[ai]}</span>
                       <input className="ss-input" maxLength={120} value={a.text} onChange={(e) => updateAnswer(qi, ai, { text: e.target.value })} placeholder="An answer members can tap" disabled={locked} data-testid={`quiz-answer-text-${qi}-${ai}`} />
-                      <div role="group" aria-label="How Santa sees this answer" className="flex rounded-full border border-[color:var(--ink)]/20 bg-white/40 p-1">
+                      <div role="group" aria-label="How Santa sees this answer" className="score-chip-group">
                         {[2, 1, 0].map((s) => (
                           <button key={s} type="button"
-                            className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-full transition-colors ${a.score === s ? `bg-[color:var(--${SCORE_TONE[s]})] text-[color:var(--cream-text)]` : "text-[color:var(--ink)] hover:bg-black/5"}`}
+                            className="score-chip"
+                            data-score={SCORE_KEY[s]}
                             onClick={() => updateAnswer(qi, ai, { score: s })}
                             aria-pressed={a.score === s}
                             disabled={locked}
-                            data-testid={`quiz-answer-score-${qi}-${ai}-${SCORE_LABEL[s].toLowerCase()}`}>
+                            data-testid={`quiz-answer-score-${qi}-${ai}-${SCORE_KEY[s]}`}>
                             {SCORE_LABEL[s]}
                           </button>
                         ))}
                       </div>
-                      <button type="button" className="link-btn text-[color:var(--red)]" onClick={() => removeAnswer(qi, ai)} disabled={locked || q.answers.length <= MIN_A} data-testid={`quiz-remove-answer-${qi}-${ai}`} aria-label="Remove answer"><Trash2 size={14} /></button>
+                      <button type="button" className="link-btn" onClick={() => removeAnswer(qi, ai)} disabled={locked || q.answers.length <= MIN_A} data-testid={`quiz-remove-answer-${qi}-${ai}`} aria-label="Remove answer"><Trash2 size={14} /></button>
                     </div>
                   ))}
                   {q.answers.length < MAX_A && (
@@ -236,7 +237,7 @@ export default function QuizBuilder() {
           </div>
         )}
 
-        <div className="sticky bottom-4 mt-10 flex flex-wrap items-center justify-end gap-3 rounded-full bg-[color:var(--night)]/70 px-4 py-3 shadow-lg backdrop-blur">
+        <div className="sticky bottom-4 mt-10 flex flex-wrap items-center justify-end gap-3 rounded-full bg-[color:var(--night)] px-4 py-3 shadow-lg">
           <span className="mr-auto text-sm italic text-[color:var(--cream-text)]">{dirty ? "Unsaved changes" : (published ? "Published" : "Saved")}</span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => save({ thenPublish: false })} disabled={busy || locked} data-testid="quiz-save-button">Save draft</button>
           <button type="button" className="btn btn-red" onClick={() => save({ thenPublish: true })} disabled={busy || locked} data-testid="quiz-publish-button"><Send size={16} aria-hidden="true" /> {published ? "Save & re-notify" : "Publish quiz"}</button>

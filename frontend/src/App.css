@@ -3,16 +3,28 @@
   --burgundy-deep: #2a060c;
   --night: #120d0a;
   --red: #C41E3A;
+  --red-hover: #A3172F;
+  --red-link: #A3172F;         /* links on cream */
   --pine: #1F4A33;
+  --pine-naughty-border: #C41E3A;
+  --meh-bg: #E8B64C;
+  --meh-border: #8A611C;
+  --meh-text: #6B4A12;         /* unselected meh text on cream */
+  --naughty-text: #A3172F;     /* unselected naughty text on cream */
   --gold: #E8B64C;
-  --gold-soft: #F3D9A4;
+  --gold-soft: #F3D9A4;        /* solid secondary text on dark */
   --cream: #FBF4EA;
   --blush: #F4C9D1;
-  --ink: #3A0A12;
+  --ink: #3A0A12;              /* main text on cream */
+  --wine: #7A1020;             /* titles on cream */
+  --wine-text: #5A2A30;        /* solid secondary text + step labels on cream */
+  --placeholder: #7A5A5E;      /* solid placeholder on cream inputs */
+  --disabled-bg: #E7DCCD;
+  --disabled-text: #6B5A5C;
   --festive-red: #B3202F;
-  --cream-text: #F3EAD3;      /* display + body text on dark / photo backgrounds */
-  --card-pine: #2F3B23;       /* display text on cream cards */
-  --card-burgundy: #5A0B16;   /* display text on cream cards */
+  --cream-text: #FBF4EA;       /* main text on dark / photo backgrounds — AA on burgundy/pine */
+  --card-pine: #1F4A33;        /* eyebrow labels on cream */
+  --card-burgundy: #7A1020;    /* display titles on cream */
   --font-display: "Amore Christmas", Georgia, serif;
   --script: var(--font-display);
   --display: var(--font-display);
@@ -25,11 +37,18 @@ body { margin: 0; background: var(--night); color: var(--cream-text); font-famil
 *, *::before, *::after { box-sizing: border-box; }
 ::selection { background: var(--gold); color: var(--ink); }
 
-/* Focus ring: ink inner ring + gold outer, visible on light and dark */
+/* Focus ring — WCAG AA, always solid colours, context-aware.
+   Dark surfaces: 3px solid gold. Cream surfaces: 3px solid wine. */
 :where(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
   outline: 3px solid var(--gold) !important;
   outline-offset: 3px !important;
-  box-shadow: 0 0 0 3px var(--ink) !important;
+  box-shadow: none !important;
+}
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card)
+  :where(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+  outline: 3px solid var(--wine) !important;
+  outline-offset: 3px !important;
+  box-shadow: none !important;
 }
 
 .font-script { font-family: var(--script); font-weight: 400; }
@@ -82,23 +101,38 @@ body { margin: 0; background: var(--night); color: var(--cream-text); font-famil
 .lace.lace-compact::before { inset: 14px; }
 
 /* ---------------------------------------------------------------- buttons */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .6em 1.3em; border-radius: 999px; font: 800 1.02rem/1.1 var(--serif); cursor: pointer; border: 2px solid transparent; text-decoration: none; transition: background-color .2s ease, box-shadow .25s ease, color .2s ease, transform .15s ease; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .6em 1.3em; border-radius: 999px; font: 800 1.02rem/1.1 var(--serif); cursor: pointer; border: 2px solid transparent; text-decoration: none; transition: background-color .2s ease, box-shadow .25s ease, color .2s ease, border-color .2s ease, transform .15s ease; }
 .btn:active { transform: scale(.98); }
-.btn:disabled { opacity: .55; cursor: not-allowed; }
-.btn-red { background: var(--red); color: var(--cream-text); border-color: var(--gold-soft); box-shadow: 0 0 18px rgba(232,182,76,.35); }
-.btn-red:hover:not(:disabled) { background: #a9182f; box-shadow: 0 0 30px rgba(232,182,76,.6); }
-.btn-pine { background: var(--pine); color: var(--cream-text); border-color: rgba(232,182,76,.6); }
-.btn-pine:hover:not(:disabled) { background: #173a28; }
-.btn-ghost { background: transparent; color: inherit; border-color: currentColor; }
-.btn-ghost:hover:not(:disabled) { background: rgba(232,182,76,.16); }
+.btn:disabled, .btn[aria-disabled="true"] {
+  background: var(--disabled-bg) !important;
+  color: var(--disabled-text) !important;
+  border-color: var(--disabled-bg) !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+  opacity: 1;
+}
+.btn-red { background: var(--red); color: #FFFFFF; border-color: var(--gold-soft); box-shadow: 0 0 18px rgba(232,182,76,.35); }
+.btn-red:hover:not(:disabled) { background: var(--red-hover); color: #FFFFFF; box-shadow: 0 0 30px rgba(232,182,76,.6); }
+.btn-pine { background: var(--pine); color: var(--cream-text); border-color: var(--gold-soft); }
+.btn-pine:hover:not(:disabled) { background: #173a28; color: var(--cream-text); }
+.btn-ghost { background: transparent; color: var(--cream-text); border-color: var(--cream-text); border-width: 1.5px; }
+.btn-ghost:hover:not(:disabled) { background: rgba(232,182,76,.16); color: var(--cream-text); }
+/* Ghost buttons on cream surfaces become wine outlines */
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) .btn-ghost {
+  color: var(--wine); border-color: var(--wine); border-width: 1.5px;
+}
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) .btn-ghost:hover:not(:disabled) {
+  background: rgba(122,16,32,.08); color: var(--wine);
+}
 .btn-cream { background: var(--cream); color: var(--ink); border-color: var(--gold); }
-.btn-cream:hover:not(:disabled) { background: #fff; }
+.btn-cream:hover:not(:disabled) { background: #fff; color: var(--ink); }
 .btn-sm { min-height: 38px; padding: .4em .95em; font-size: .9rem; }
-.link-btn { background: none; border: 0; padding: 4px 2px; color: inherit; font: italic 400 1rem var(--serif); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.link-btn { background: none; border: 0; padding: 4px 2px; color: var(--red-link); font: italic 400 1rem var(--serif); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.link-btn:hover:not(:disabled) { color: var(--red-link); text-decoration-thickness: 2px; }
 
 .field-label { display: block; font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); margin-bottom: 6px; }
-.ss-input { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid rgba(58,10,18,.35); background: #fffaf3; color: var(--ink); font: 400 1rem var(--serif); transition: border-color .2s ease; }
-.ss-input::placeholder { color: rgba(58,10,18,.6); font-style: italic; }
+.ss-input { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--wine); background: #fffaf3; color: var(--ink); font: 400 1rem var(--serif); transition: border-color .2s ease; }
+.ss-input::placeholder { color: var(--placeholder); font-style: italic; opacity: 1; }
 .ss-input:focus { border-color: var(--red); }
 textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 
@@ -209,14 +243,41 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .ornament.current .ball { background: radial-gradient(circle at 35% 30%, #ff7d92, var(--red) 60%, #7d0f22); border-color: var(--gold-soft); box-shadow: 0 0 18px rgba(232,182,76,.8); transform: scale(1.15); }
 
 /* ---------------------------------------------------------------- chips & options */
-.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid rgba(58,10,18,.45); background: #fffaf3; color: var(--ink); font: 400 .98rem var(--serif); cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
-.chip:hover { border-color: var(--red); }
-.chip[aria-pressed="true"] { background: var(--red); color: var(--cream-text); border-color: var(--red); }
-.option { display: flex; width: 100%; gap: 14px; align-items: center; text-align: left; padding: 14px 16px; min-height: 58px; border-radius: 14px; border: 1.5px solid rgba(58,10,18,.3); background: #fffaf3; color: var(--ink); font: 400 1.06rem/1.35 var(--serif); cursor: pointer; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
-.option:hover { border-color: var(--red); background: #fff; }
-.option .letter { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 .95rem var(--serif); background: var(--blush); color: var(--ink); }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--wine); background: var(--cream); color: var(--wine); font: 600 1rem var(--serif); cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+.chip:hover { background: rgba(122,16,32,.08); }
+.chip[aria-pressed="true"] { background: var(--red); color: #FFFFFF; border-color: var(--red); }
+.option { display: flex; width: 100%; gap: 14px; align-items: center; text-align: left; padding: 14px 16px; min-height: 58px; border-radius: 14px; border: 2px solid var(--wine); background: var(--cream); color: var(--ink); font: 400 1.06rem/1.35 var(--serif); cursor: pointer; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+.option:hover { background: #fffdf6; }
+.option .letter { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 .95rem var(--serif); background: var(--wine); color: #FFFFFF; }
 .option[aria-pressed="true"] { background: var(--pine); color: var(--cream-text); border-color: var(--pine); }
-.option[aria-pressed="true"] .letter { background: var(--gold); }
+.option[aria-pressed="true"] .letter { background: var(--gold); color: var(--ink); }
+
+/* ----- Quiz score chips (Nice / Meh / Naughty): WCAG-AA, no opacity on text, ✓ on selected */
+.score-chip-group { display: inline-flex; gap: 8px; }
+.score-chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 8px 14px; border-radius: 999px;
+  font: 600 15px/1 var(--serif); letter-spacing: 0; text-transform: none;
+  background: var(--cream); cursor: pointer;
+  border: 2px solid var(--wine);
+  color: var(--wine);
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.score-chip:hover:not(:disabled) { background: #fffdf6; }
+.score-chip::before { content: ""; display: inline-block; width: 0; transition: width .12s ease; }
+.score-chip[aria-pressed="true"]::before { content: "✓"; width: auto; font-weight: 700; }
+.score-chip:disabled { cursor: not-allowed; }
+/* Nice */
+.score-chip[data-score="nice"] { border-color: var(--pine); color: var(--pine); background: var(--cream); }
+.score-chip[data-score="nice"][aria-pressed="true"] { background: var(--pine); color: var(--cream); border-color: var(--pine); }
+/* Meh */
+.score-chip[data-score="meh"] { border-color: var(--meh-border); color: var(--meh-text); background: var(--cream); }
+.score-chip[data-score="meh"][aria-pressed="true"] { background: var(--meh-bg); color: var(--ink); border-color: var(--meh-border); }
+/* Naughty */
+.score-chip[data-score="naughty"] { border-color: var(--red); color: var(--naughty-text); background: var(--cream); }
+.score-chip[data-score="naughty"][aria-pressed="true"] { background: var(--red); color: #FFFFFF; border-color: var(--red); }
+/* Disabled score chip */
+.score-chip:disabled { background: var(--disabled-bg); color: var(--disabled-text); border-color: var(--disabled-bg); }
 
 .fade-up { animation: fade-up .5s ease both; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -338,9 +399,9 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .choice { display: flex; flex-direction: column; gap: 10px; text-decoration: none; transition: transform .25s ease; min-height: 200px; }
 @media (hover: hover) { .choice:hover { transform: translateY(-4px) rotate(-.4deg); } }
 .choice b { display: block; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 2.4vw, 2.1rem); line-height: 1.1; letter-spacing: .01em; text-transform: uppercase; color: var(--wine, #7a1020); }
-.choice .step-label { display: block; font-family: var(--serif); font-weight: 600; font-size: 1rem; letter-spacing: 0; text-transform: none; color: rgba(122, 16, 32, 0.75); }
+.choice .step-label { display: block; font-family: var(--serif); font-weight: 600; font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--wine-text); }
 .choice span { font-family: var(--serif); font-size: 1.0625rem; font-weight: 400; line-height: 1.6; color: var(--ink, #3a0a12); letter-spacing: 0; text-transform: none; }
-.choice span.inline-flex, .choice > span:last-child { font-family: var(--serif); font-weight: 700; font-size: 1rem; color: var(--red, #c41e3a); text-transform: none; letter-spacing: 0; }
+.choice span.inline-flex, .choice > span:last-child { font-family: var(--serif); font-weight: 700; font-size: 1rem; color: var(--red-link); text-transform: none; letter-spacing: 0; }
 @media (hover: hover) { .choice:hover span.inline-flex, .choice:hover > span:last-child { text-decoration: underline; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -381,8 +442,13 @@ b, strong { font-weight: 700; font-family: inherit; }
 .seal .txt b.candy-text { filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); }
 /* Page-title cap for long names like "Welcome back, Tharini" — lets them wrap to at most two lines */
 .page-inner h1 .font-script, .welcome-head h1 .font-script { font-size: clamp(2.2rem, 9vw, 3.4rem); }
-/* Small-sized sibling under H1 titles stays Lora italic in gold */
-.page-inner h1 + p, .welcome-head h1 + p, .page-inner h1 .font-script + span, .welcome-head h1 > span:last-child { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; font-size: 1.25rem; color: var(--gold-soft); }
+/* Small-sized sibling under H1 titles on DARK photo pages stays Lora italic in gold-soft.
+ * Inside cream cards/dialogs it falls back to the solid wine-text colour via the overrides block. */
+.photo-bg > .page-inner > h1 + p,
+.photo-bg > .page-inner > .welcome-head h1 + p,
+.photo-bg .welcome-head h1 + p,
+.photo-bg .page-inner > h1 .font-script + span,
+.photo-bg .welcome-head h1 > span:last-child { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; font-size: 1.25rem; color: var(--gold-soft); }
 /* Display text sitting on cream surfaces: burgundy titles, pine headings/labels */
 :where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"]) :where(h1, h2, .font-extrabold) { color: var(--card-pine); }
 :where(.lace, .parchment) .choice b, :where(.lace, .parchment) h3 { color: var(--wine, #7a1020); }
@@ -402,7 +468,7 @@ b, strong { font-weight: 700; font-family: inherit; }
 .feat-tile { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 6px; box-shadow: 0 22px 44px rgba(0,0,0,0.45); display: grid; place-items: center; transition: transform .25s ease, box-shadow .25s ease; }
 @media (hover: hover) { .feat-card:hover .feat-tile { transform: translateY(-4px); box-shadow: 0 28px 54px rgba(0,0,0,0.5); } }
 .feat-title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.4rem, 2.2vw, 1.75rem); line-height: 1.15; color: var(--cream-text); }
-.feat-text { margin: 0; font-family: var(--serif); font-size: 1rem; line-height: 1.55; color: var(--cream-text); opacity: .88; max-width: 32em; }
+.feat-text { margin: 0; font-family: var(--serif); font-size: 1rem; line-height: 1.55; color: var(--gold-soft); opacity: 1; max-width: 32em; }
 
 /* Pattern backgrounds at ~60% of the PNG's pixel size, seamlessly repeated */
 .feat-tile.bg-quilt { background: var(--u-pat-quilt) 0 0 / 900px 720px repeat, #1f4a33; }
@@ -585,3 +651,104 @@ b, strong { font-weight: 700; font-family: inherit; }
   .unwrap .gift.untied .rib, .unwrap .gift.untied .lid, .unwrap .gift.untied .bowsvg #bowG { animation-duration: .01s !important; animation-delay: 0s !important; }
   .unwrap-snow span { animation: none; display: none; }
 }
+
+/* ================================================================ WCAG AA contrast overrides
+ * Every text colour here is solid (no rgba alpha). Decorative strokes/borders may still use alpha.
+ */
+
+/* --- Cream surfaces: .lace cards, .parchment, dialogs, footer, reveal card --- */
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) {
+  color: var(--ink);
+}
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) p,
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) li,
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) span:not(.label-mono):not(.font-script):not([class*="text-\\[color"]):not(.score):not(.status):not(.letter):not(.dots) {
+  color: var(--ink);
+}
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) h3,
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) h4 {
+  color: var(--wine);
+}
+/* Make any lingering cream-text classes on cream surfaces render in wine/ink */
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) .text-\[color\:var\(--cream-text\)\],
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) [class*="text-[color:var(--cream-text)]"] {
+  color: var(--wine) !important;
+}
+/* label-mono eyebrow text on cream */
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) .label-mono {
+  color: var(--pine);
+}
+/* Italic secondary lines on cream — solid wine-text */
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) em,
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) .italic {
+  color: var(--wine-text);
+}
+/* Links on cream */
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) a:not(.btn):not(.nav-link):not(.feat-card):not(.choice) {
+  color: var(--red-link);
+  text-decoration: none;
+}
+:where(.lace, .parchment, .site-footer, [role="dialog"]:not(.tx-velvet), [role="alertdialog"], .unwrap .card) a:not(.btn):not(.nav-link):not(.feat-card):not(.choice):hover {
+  text-decoration: underline;
+}
+
+/* Reveal card inside .unwrap: ensure solid colours */
+.unwrap .card .pre { color: var(--ink); }
+.unwrap .card .status { color: #FFFFFF; background: var(--pine); }
+.unwrap .card .status[data-naughty="true"] { background: var(--red); color: #FFFFFF; }
+.unwrap .card a { color: var(--red-link); text-decoration: none; }
+.unwrap .card a:hover { text-decoration: underline; }
+.unwrap .hint { color: var(--gold-soft); }
+
+/* --- Dark surfaces: photo-bg, header, velvet, intro, page body --- */
+.site-header .bar, body, .photo-bg, .tx-velvet, .tx-green, .tx-checker { color: var(--cream-text); }
+.photo-bg h1, .photo-bg h2, .photo-bg > .page-inner > p { color: var(--cream-text); }
+.photo-bg .italic:not(.lace *):not(.parchment *) { color: var(--gold-soft); }
+
+/* Text over photo/video backgrounds gets a shadow for readability on bright spots */
+.title h1, .house-title, .photo-bg > .page-inner > h1 .font-script {
+  text-shadow: 0 2px 12px rgba(0,0,0,0.6), 0 0 40px rgba(232,182,76,.4);
+}
+/* Welcome page title + any page-inner h1 on photo */
+.photo-bg > .page-inner > h1,
+.welcome-head h1 {
+  text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+}
+
+/* Nav links — solid cream, hover keeps cream (background changes only) */
+.nav-link, .nav-link:hover, .nav-link.active { color: var(--cream-text); }
+
+/* Secondary text on dark pages (hint lines, captions, italic subtitles) */
+.hint, .photo-bg .italic.text-\[color\:var\(--gold-soft\)\] { color: var(--gold-soft); }
+
+/* Stocking tag stays gold-soft on dark */
+.stocking-tag, .stocking-name { color: var(--cream-text); }
+.stocking-tag { color: var(--gold-soft); }
+
+/* Intro-skip button already solid */
+.skip-intro { color: var(--cream-text); }
+
+/* Table rows / list rows */
+.list-row { color: var(--ink); }
+.list-row .score { color: var(--wine); }
+
+/* --- Inputs & placeholders --- */
+input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1; }
+
+/* --- Native select (shadcn uses div-based; this covers any raw <select>) --- */
+select.ss-input { color: var(--ink); }
+
+/* --- Opacity-80 italic on Groups "Pick the big day": solid wine-text --- */
+.ss-input .italic, button.ss-input .italic { color: var(--wine-text); opacity: 1; }
+
+/* --- label-mono outside .lace lives on dark backgrounds; stay cream/gold-soft --- */
+body > .photo-bg .label-mono, .photo-bg > .page-inner > .label-mono,
+.tx-velvet .label-mono, .tx-green .label-mono {
+  color: var(--gold-soft);
+}
+
+/* --- Gift wall gift.dim: lower box opacity ok (visual), keep text separate --- */
+.gift.dim { opacity: 1; filter: grayscale(.4) brightness(.6); }
+
+/* --- Dialog / dropdown-menu overlays (shadcn): solid ink on cream --- */
+[role="dialog"] *, [role="alertdialog"] * { text-shadow: none; }

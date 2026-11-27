@@ -73,7 +73,7 @@ function CreateGroup({ onCreated }) {
         <PopoverTrigger asChild>
           <button type="button" className="ss-input mb-6 flex items-center gap-2 text-left" aria-labelledby="g-date-label" data-testid="groups-create-date-button">
             <CalendarDays size={18} aria-hidden="true" />
-            {date ? format(date, "EEEE d MMMM yyyy") : <span className="italic opacity-80">Pick the big day</span>}
+            {date ? format(date, "EEEE d MMMM yyyy") : <span className="italic text-[color:var(--placeholder)]">Pick the big day</span>}
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-auto bg-[color:var(--cream)] p-0 text-[color:var(--ink)]" align="start">
