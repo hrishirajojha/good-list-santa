@@ -164,13 +164,16 @@ export default function Judge() {
 
   const FAIL = "My elves dropped the scroll. Try again?";
   const santaSays = busy ? THINKING[think] : failed ? FAIL : verdict ? reaction(verdict.score) : "Tell me everything. Tag on? Smells of someone else’s cupboard?";
+  const moodForScore = (s) => (s >= 7 ? "good" : s >= 4 ? "meh" : "bad");
+  const formSantaMood = verdict && !busy && !failed ? moodForScore(verdict.score) : "meh";
+  const verdictSantaMood = verdict ? moodForScore(verdict.score) : "meh";
 
   return (
     <div className="photo-bg photo-golden page">
       <div className="page">
         <div className="page-inner grid items-start gap-10 lg:grid-cols-[300px_minmax(0,1fr)]">
           <div className="flex flex-col items-center gap-6 lg:sticky lg:top-28">
-            <SantaFrame says={santaSays} plaque="The Judge" testId="judge-santa-frame" />
+            <SantaFrame says={santaSays} mood={formSantaMood} plaque="The Judge" testId="judge-santa-frame" />
             {failed && !busy && (
               <button type="button" className="btn btn-red" onClick={() => submit()} data-testid="judge-retry-button">Try again</button>
             )}
@@ -223,7 +226,7 @@ export default function Judge() {
                   <button className="btn btn-cream" onClick={() => { setVerdict(null); setDesc(""); setClues([]); setPhoto(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} data-testid="judge-another-button"><RotateCcw size={16} aria-hidden="true" /> Judge another</button>
                 </div>
               </div>
-              <SantaFrame says={reaction(verdict.score)} plaque="Case closed" testId="judge-verdict-santa" />
+              <SantaFrame says={reaction(verdict.score)} mood={verdictSantaMood} plaque="Case closed" testId="judge-verdict-santa" />
             </div>
           ) : (
             <p className="m-0 text-center text-xl italic text-[color:var(--cream-text)]" data-testid="judge-showcase-empty">The verdict will appear here, signed and sealed.</p>

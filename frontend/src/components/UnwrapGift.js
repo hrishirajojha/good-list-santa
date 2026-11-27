@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { SantaMood } from "@/components/Decor";
 
 /**
  * Ported from the updated secret-santa-house.html.
@@ -165,6 +166,12 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
         <p className="hint" data-testid="unwrap-hint">{hint}</p>
         <div ref={giftRef} className="gift" data-testid="unwrap-gift">
           <div className="card" data-testid="unwrap-card">
+            <SantaMood
+              mood={good ? "good" : "bad"}
+              size={56}
+              className="unwrap-card-santa"
+              testId="unwrap-card-santa"
+            />
             <span className="pre">You’re Santa for</span>
             <span className="who" data-testid="unwrap-match-name">{m?.name || ""}</span>
             <span className="divider" aria-hidden="true" />

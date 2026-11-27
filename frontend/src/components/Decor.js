@@ -1,13 +1,79 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
-const SANTA = "/images/santa-cutout.png";
+const MOODS = ["good", "meh", "bad"];
+const MOOD_ALT = {
+  good: "Santa, pleased",
+  meh: "Santa, judging",
+  bad: "Santa, disappointed",
+};
+// Base paths — <picture> will choose webp first, then png. On narrow screens
+// the browser picks the -small.webp via media attribute.
+const moodUrl = (mood, variant) => {
+  const base = `/santa-moods/santa-${mood}`;
+  if (variant === "small-webp") return `${base}-small.webp`;
+  if (variant === "webp") return `${base}.webp`;
+  return `${base}.png`;
+};
 
-/** Santa in a gold-bordered velvet frame with a warm glow and an italic speech bubble. */
-export function SantaFrame({ says, size = "md", plaque = "The Judge", bubble = "above", className = "", testId = "santa-frame" }) {
+// Preload all three moods (both normal and -small webp) once, globally.
+let _preloadedMoods = false;
+function preloadMoods() {
+  if (_preloadedMoods || typeof window === "undefined") return;
+  _preloadedMoods = true;
+  for (const m of MOODS) {
+    for (const v of ["webp", "small-webp", "png"]) {
+      const i = new Image();
+      i.src = moodUrl(m, v);
+    }
+  }
+}
+
+/** Santa portrait layer — renders one <picture> per mood and crossfades opacity.
+ *  The media query swaps -small.webp into use under 600px wide.
+ */
+function SantaMoodLayer({ mood, reduceMotion }) {
+  return (
+    <>
+      {MOODS.map((m) => {
+        const active = m === mood;
+        const style = reduceMotion
+          ? { opacity: active ? 1 : 0, transition: "none" }
+          : { opacity: active ? 1 : 0, transition: "opacity 0.4s ease" };
+        return (
+          <picture key={m} className="santa-layer" style={style} aria-hidden={active ? undefined : true}>
+            <source media="(max-width: 599px)" srcSet={moodUrl(m, "small-webp")} type="image/webp" />
+            <source srcSet={moodUrl(m, "webp")} type="image/webp" />
+            <img
+              src={moodUrl(m, "png")}
+              alt={active ? MOOD_ALT[m] : ""}
+              draggable="false"
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
+        );
+      })}
+    </>
+  );
+}
+
+/** Santa in a gold-bordered velvet frame with a warm glow and an italic speech bubble.
+ *  `mood` is one of "good" | "meh" | "bad" (defaults to "meh" — he's always judging).
+ *  When the mood changes on the same screen, the two images crossfade over 0.4s
+ *  (instant swap under prefers-reduced-motion).
+ */
+export function SantaFrame({ says, mood = "meh", size = "md", plaque = "The Judge", bubble = "above", className = "", testId = "santa-frame" }) {
   const [bounceKey, setBounceKey] = useState(0);
+  const reduceRef = useRef(false);
+  const safeMood = MOODS.includes(mood) ? mood : "meh";
   useEffect(() => {
-    setBounceKey((k) => k + 1);
-  }, [says]);
+    if (typeof window !== "undefined") {
+      reduceRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+    preloadMoods();
+  }, []);
+  useEffect(() => { setBounceKey((k) => k + 1); }, [says]);
+
   const width = size === "sm" ? "w-[150px]" : size === "lg" ? "w-[min(320px,78vw)]" : "w-[min(240px,62vw)]";
   const Bubble = says ? (
     <p key={`b-${bounceKey}`} className={`speech speech-pop ${bubble === "side" ? "tail-left" : "tail-down"} max-w-[300px]`} aria-live="polite" data-testid={`${testId}-speech`}>
@@ -17,13 +83,37 @@ export function SantaFrame({ says, size = "md", plaque = "The Judge", bubble = "
   return (
     <div className={`flex ${bubble === "side" ? "flex-row items-center gap-5" : "flex-col items-center gap-4"} ${className}`} data-testid={testId}>
       {bubble !== "side" && Bubble}
-      <div key={`f-${bounceKey}`} className={`santa-frame bounce ${width} shrink-0`}>
+      <div key={`f-${bounceKey}`} className={`santa-frame bounce ${width} shrink-0`} data-mood={safeMood}>
         <div className="inner">
-          <img src={SANTA} alt="Santa, the very honest judge" draggable="false" />
+          <SantaMoodLayer mood={safeMood} reduceMotion={reduceRef.current} />
         </div>
         {plaque && <span className="plaque">{plaque}</span>}
       </div>
       {bubble === "side" && Bubble}
+    </div>
+  );
+}
+
+/** Small Santa portrait with no frame — used for the reveal card corner and the
+ *  Santa's-list column headers. Mood is required.
+ */
+export function SantaMood({ mood = "meh", size = 72, className = "", testId }) {
+  const reduceRef = useRef(false);
+  const safeMood = MOODS.includes(mood) ? mood : "meh";
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      reduceRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+    preloadMoods();
+  }, []);
+  return (
+    <div
+      className={`santa-mood ${className}`}
+      data-mood={safeMood}
+      style={{ width: size, height: Math.round(size * 1.25) }}
+      data-testid={testId}
+    >
+      <SantaMoodLayer mood={safeMood} reduceMotion={reduceRef.current} />
     </div>
   );
 }

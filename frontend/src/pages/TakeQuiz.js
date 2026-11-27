@@ -11,7 +11,7 @@ function Result({ result, fresh, groupId, groupName }) {
   const good = result.status === "good";
   return (
     <div className="grid items-center gap-10 md:grid-cols-[auto_minmax(0,1fr)]" data-testid="quiz-result">
-      <SantaFrame says={good ? "Ho ho! Good list. Your wishlist will be honoured." : "Oh dear. Bad list. Your Santa can still peek at your wishlist if they\u2019re feeling kind."} plaque="Verdict" />
+      <SantaFrame says={good ? "Ho ho! Good list. Your wishlist will be honoured." : "Oh dear. Bad list. Your Santa can still peek at your wishlist if they\u2019re feeling kind."} mood={good ? "good" : "bad"} plaque="Verdict" />
       <div className="lace lace-ribbons flex flex-col items-center text-center">
         <span className="label-mono text-[color:var(--card-pine)]">{fresh ? "Sealed and delivered" : "Santa only checks once"}</span>
         <div className="my-8"><WaxSeal status={result.status} score={result.score} max={result.max} animate={fresh} testId="quiz-result-wax-seal" /></div>
@@ -130,6 +130,7 @@ export default function TakeQuiz() {
         <div className="grid items-start gap-10 md:grid-cols-[auto_minmax(0,1fr)]">
           <SantaFrame
             says={step === total ? "That’s all of them. Ready to submit? I only check once." : says}
+            mood="meh"
             plaque="Quizmaster"
             className="md:sticky md:top-28"
             testId="quiz-santa"

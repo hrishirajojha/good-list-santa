@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { ArrowLeft, Crown } from "lucide-react";
 import { api, errMsg } from "@/lib/api";
-import { Spinner } from "@/components/Decor";
+import { SantaMood, Spinner } from "@/components/Decor";
 import { useAuth } from "@/context/AuthContext";
 
 function Column({ title, items, kind, meId, testId, maxFallback }) {
@@ -19,9 +19,20 @@ function Column({ title, items, kind, meId, testId, maxFallback }) {
     : kind === "bad"
     ? "Your Santa can give you anything they like. Your wishlist is still there if they\u2019re feeling kind."
     : null;
+  const moodForColumn = kind === "good" ? "good" : kind === "bad" ? "bad" : null;
   return (
     <div data-testid={testId}>
-      <h2 className={`m-0 border-b-2 pb-2 text-2xl font-extrabold ${border}`}>{title}</h2>
+      <div className="flex items-end gap-3">
+        {moodForColumn && (
+          <SantaMood
+            mood={moodForColumn}
+            size={64}
+            className="shrink-0"
+            testId={`${testId}-santa`}
+          />
+        )}
+        <h2 className={`m-0 flex-1 border-b-2 pb-2 text-2xl font-extrabold ${border}`}>{title}</h2>
+      </div>
       {rule && <p className="m-0 mt-2 text-sm italic" data-testid={`${testId}-rule`}>{rule}</p>}
       {items.length === 0 ? (
         <p className="mt-3 italic">{kind === "pending" ? "Everyone\u2019s been judged." : (kind === "quizmaster" ? "\u2014" : "Nobody. Yet.")}</p>
