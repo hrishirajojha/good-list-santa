@@ -394,19 +394,19 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .wish-tag::before { content: ""; position: absolute; left: 16px; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); transform: translateY(-50%); box-shadow: 0 0 0 3px rgba(232,182,76,.3); }
 
 /* ---------------------------------------------------------------- intro (copied behaviour from intro-reference.html) */
-.intro { position: relative; height: 560vh; }
-.stage { position: sticky; top: env(safe-area-inset-top, 0px); height: 100vh; height: 100svh; overflow: hidden; background: var(--night); }
-.stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; display: block; }
-.intro-end-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; display: block; opacity: 0; pointer-events: none; }
+.intro { position: relative; height: 560vh; background: #2B2420; }
+.stage { position: sticky; top: 0; left: 0; right: 0; width: 100%; height: 100vh; height: 100svh; height: 100dvh; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: #2B2420; }
+.stage video, .stage .intro-poster-bg, .stage .intro-end-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; display: block; background: #2B2420; }
+.intro-end-still { opacity: 0; pointer-events: none; }
 .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(18,13,10,.55)); }
 .scrim { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(42% 34% at 50% 44%, rgba(18,13,10,.72) 20%, transparent 100%); }
 @media (max-aspect-ratio: 1/1) { .scrim { background: radial-gradient(70% 30% at 50% 42%, rgba(18,13,10,.72) 20%, transparent 100%); } }
 .hint { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 1.05rem; font-style: italic; color: var(--gold-soft); text-shadow: 0 2px 12px rgba(18,13,10,.8); transition: opacity .4s ease; white-space: nowrap; }
 .hint .line { width: 1px; height: 46px; background: linear-gradient(var(--gold-soft), transparent); transform-origin: top; animation: drip 2.2s ease-in-out infinite; }
 @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
-.title { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; padding: 0 24px calc(max(10vh, 64px) + env(safe-area-inset-bottom, 0px)); text-align: center; pointer-events: none; }
-.title > h1 { align-self: center; }
-.title h1 { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: clamp(3rem, 9vw, 8.6rem); line-height: 1.1; letter-spacing: 0; color: var(--cream-text); }
+.title { position: absolute; inset: 0; display: block; padding: 0 24px; text-align: center; pointer-events: none; }
+.title > h1 { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; max-width: calc(100% - 48px); }
+.title h1 { font-family: var(--font-heading); font-weight: 700; font-size: clamp(3rem, 9vw, 8.6rem); line-height: 1.1; letter-spacing: 0; color: var(--cream-text); }
 
 /* Intro final-screen gold shimmer on "Secret Santa" */
 .intro-title { position: relative; display: inline-block; isolation: isolate; }
@@ -461,8 +461,9 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .caret { display: inline-block; width: .06em; height: .92em; margin-left: .04em; vertical-align: -.08em; background: var(--gold); border-radius: 2px; opacity: 0; }
 .caret.live { opacity: 1; animation: blink 1.06s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-.enter { pointer-events: auto; opacity: 0; visibility: hidden; transform: translateY(14px) scale(.96); transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
-.enter.show { opacity: 1; visibility: visible; transform: none; transition: opacity .35s ease, transform .5s cubic-bezier(.34, 1.7, .5, 1), visibility 0s; }
+.intro .enter { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); top: auto; z-index: 10; pointer-events: auto; opacity: 0; visibility: hidden; transform: translate(-50%, 14px) scale(.96); transition: opacity .3s ease, transform .3s ease, visibility 0s .3s; }
+.intro .enter.show { opacity: 1; visibility: visible; transform: translate(-50%, 0) scale(1); transition: opacity .35s ease, transform .5s cubic-bezier(.34, 1.7, .5, 1), visibility 0s; }
+.enter { pointer-events: auto; }
 @keyframes glow { 50% { box-shadow: 0 0 44px rgba(232,182,76,.75); } }
 .progress-line { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--gold-soft), var(--gold)); opacity: .8; }
 .loader { position: absolute; inset: 0; display: grid; place-items: center; background: var(--night); transition: opacity .8s ease, visibility 0s linear .8s; z-index: 3; }
@@ -470,7 +471,7 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .loader > div { display: flex; flex-direction: column; align-items: center; gap: 14px; color: var(--gold-soft); font-style: italic; font-size: 1.1rem; }
 .loader .bar { width: min(260px, 60vw); height: 2px; background: rgba(251,244,234,.15); border-radius: 2px; overflow: hidden; }
 .loader .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s ease; }
-.skip-intro { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 5; background: rgba(28, 15, 10, .55); color: #F3D9A4; padding: 6px 14px; border-radius: 999px; font: 700 .95rem var(--font-body); letter-spacing: 0; text-decoration: none; border: 1px solid rgba(243, 217, 164, 0.6); backdrop-filter: blur(4px); transition: color .2s ease, background-color .2s ease, border-color .2s ease; }
+.skip-intro { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 16px)); z-index: 20; background: rgba(28, 15, 10, .55); color: #F3D9A4; padding: 6px 14px; border-radius: 999px; font: 700 .95rem var(--font-body); letter-spacing: 0; text-decoration: none; border: 1px solid rgba(243, 217, 164, 0.6); backdrop-filter: blur(4px); transition: color .2s ease, background-color .2s ease, border-color .2s ease; pointer-events: auto; }
 .skip-intro:hover { color: #FFE9A8; background: rgba(28, 15, 10, .8); border-color: rgba(255, 233, 168, 0.85); }
 .skip-intro:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
@@ -1198,7 +1199,6 @@ body > .photo-bg .label-mono, .photo-bg > .page-inner > .label-mono,
 
   /* ---- Intro ---- */
   .title h1, .intro-title { font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1.05; max-width: 92vw; white-space: normal; }
-  .title { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
   .xmas-btn { --w: min(70vw, 280px); }
   .skip-intro { min-height: 44px; display: inline-flex; align-items: center; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right)); }
 

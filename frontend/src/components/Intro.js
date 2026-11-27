@@ -50,9 +50,8 @@ export default function Intro({ onEnter }) {
   const assets = assetsFor(kind);
 
   useEffect(() => {
-    const FILM_END = 0.97;
-    const STILL = [0.97, 1.0];
-    const T1 = [0.985, 1.0];
+    const STILL = [0.985, 1.0];
+    const T1 = [0.992, 1.0];
     const ENTER_AT = 1.0;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const intro = introRef.current;
@@ -71,25 +70,35 @@ export default function Intro({ onEnter }) {
     let duration = 15;
     let raf = 0;
     let current = 0;
-    let holdTime = 0; // last time we actually were able to seek to
     let waitingForBuffer = false;
+    let filmEnd = 0.9; // recomputed from real scroll distance so the last 30vh of scroll is for the end screen
+    let maxScroll = 1;
+    let finalFrameAt = 0; // timestamp when video first reached its final frame
+    let forceEnter = false;
+
+    const vvHeight = () => (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+    const recomputeLayout = () => {
+      const docH = document.documentElement.scrollHeight;
+      const vh = vvHeight();
+      maxScroll = Math.max(1, docH - vh);
+      const endMargin = 0.3 * vh; // 30vh of scroll after video ends
+      filmEnd = clamp(1 - endMargin / maxScroll, 0.5, 0.99);
+    };
+    recomputeLayout();
 
     const onMeta = () => { duration = v.duration || duration; };
     const onError = () => { if (alive) setFailed(true); };
     v.addEventListener("loadedmetadata", onMeta);
     v.addEventListener("error", onError);
-    // Kick play once to unlock seeking on iOS/Safari — pause immediately.
     const onCanPlay = () => {
       v.play().then(() => v.pause()).catch(() => {});
       v.removeEventListener("canplay", onCanPlay);
     };
     v.addEventListener("canplay", onCanPlay);
 
-    // How far can we actually seek to right now? Look at video.buffered.
     const bufferedEnd = () => {
       try {
         const b = v.buffered;
-        // Find the range that includes 0; return its end. If none, 0.
         for (let i = 0; i < b.length; i++) {
           if (b.start(i) <= 0.001) return b.end(i);
         }
@@ -99,9 +108,10 @@ export default function Intro({ onEnter }) {
     };
 
     function progress() {
-      const r = intro.getBoundingClientRect();
-      const span = intro.offsetHeight - window.innerHeight;
-      return span > 0 ? clamp(-r.top / span, 0, 1) : 0;
+      const st = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      // Treat anything within 24px of bottom as 100% so the end is always reachable.
+      if (maxScroll - st <= 24) return 1;
+      return clamp(st / maxScroll, 0, 1);
     }
     function typeLine(line, p, range) {
       const n = line.letters.length;
@@ -113,13 +123,11 @@ export default function Intro({ onEnter }) {
     function frame() {
       if (!alive) return;
       const p = progress();
-      const target = seg(p, 0, FILM_END) * Math.max(0, duration - 0.05);
+      const target = seg(p, 0, filmEnd) * Math.max(0, duration - 0.05);
 
-      // Ease about 12% of the remaining distance per frame.
       current += (target - current) * (reduce ? 1 : 0.12);
       if (Math.abs(target - current) < 0.001) current = target;
 
-      // Clamp the actual seek to what's downloaded.
       const maxSeekable = bufferedEnd();
       let seekTo = current;
       const overran = current > maxSeekable + 0.05;
@@ -131,13 +139,17 @@ export default function Intro({ onEnter }) {
       }
       if (!v.seeking && Math.abs(v.currentTime - seekTo) > 0.008) {
         v.currentTime = seekTo;
-        holdTime = seekTo;
       }
 
-      // Hint fades out after the first scroll.
+      // Time-based fallback: once the video has actually reached its final
+      // frame, show the title and Enter 600ms later even if the user has
+      // stopped scrolling or the progress calculation under-shoots.
+      const atFinal = duration > 0 && v.currentTime >= duration - 0.12;
+      if (atFinal && !finalFrameAt) finalFrameAt = performance.now();
+      const fallbackShow = finalFrameAt && (performance.now() - finalFrameAt) > 600;
+
       if (hintRef.current) hintRef.current.style.opacity = String(1 - seg(p, 0.01, 0.05));
 
-      // Thin gold loading line at the bottom, visible while waiting for buffer.
       if (loadingLineRef.current) {
         const dur = Math.max(0.001, duration - 0.05);
         const bufFrac = Math.min(1, maxSeekable / dur);
@@ -145,32 +157,57 @@ export default function Intro({ onEnter }) {
         loadingLineRef.current.style.opacity = waitingForBuffer ? "1" : "0";
       }
 
-      // Poster fades out as soon as the video has painted its first frame.
       if (posterImgRef.current) {
         posterImgRef.current.style.opacity = v.readyState >= 2 ? "0" : "1";
       }
 
-      // End-still crossfade and title/Enter.
-      if (endRef.current) endRef.current.style.opacity = String(seg(p, STILL[0], STILL[1]));
-      typeLine(title, p, T1);
-      if (enterRef.current) enterRef.current.classList.toggle("show", p >= (reduce ? T1[0] : ENTER_AT));
+      // Title/end-still progress: use p unless the fallback is active.
+      const effectiveP = fallbackShow || forceEnter ? 1 : p;
+      if (endRef.current) endRef.current.style.opacity = String(seg(effectiveP, STILL[0], STILL[1]));
+      typeLine(title, effectiveP, T1);
+      if (enterRef.current) enterRef.current.classList.toggle("show", effectiveP >= (reduce ? T1[0] : ENTER_AT));
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
 
-    // Swap source when orientation changes
+    // Handle resize and visualViewport changes (browser bar hiding/showing).
     let resizeTimer;
-    const onResize = () => {
+    const scheduleRecompute = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { const k = pickKind(); if (k !== kind) setKind(k); }, 250);
+      resizeTimer = setTimeout(() => {
+        recomputeLayout();
+        const k = pickKind();
+        if (k !== kind) setKind(k);
+      }, 150);
     };
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", scheduleRecompute);
+    window.addEventListener("orientationchange", scheduleRecompute);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", scheduleRecompute);
+      window.visualViewport.addEventListener("scroll", scheduleRecompute);
+    }
+
+    // Tap-anywhere safety: tapping the final screen forces Enter visible.
+    const onStageTap = (e) => {
+      const p = progress();
+      if (p < 0.8) return;
+      // Already handled by the Enter link itself if user tapped it.
+      if (e.target && e.target.closest(".enter")) return;
+      forceEnter = true;
+    };
+    intro.addEventListener("click", onStageTap);
 
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
       clearTimeout(resizeTimer);
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", scheduleRecompute);
+      window.removeEventListener("orientationchange", scheduleRecompute);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener("resize", scheduleRecompute);
+        window.visualViewport.removeEventListener("scroll", scheduleRecompute);
+      }
+      intro.removeEventListener("click", onStageTap);
       v.removeEventListener("loadedmetadata", onMeta);
       v.removeEventListener("error", onError);
       v.removeEventListener("canplay", onCanPlay);
