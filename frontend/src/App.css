@@ -735,7 +735,15 @@ b, strong { font-weight: 700; font-family: inherit; }
 
 /* --- Dark surfaces: photo-bg, header, velvet, intro, page body --- */
 .site-header .bar, body, .photo-bg, .tx-velvet, .tx-green, .tx-checker { color: var(--cream-text); }
-.photo-bg h1, .photo-bg h2, .photo-bg > .page-inner > p { color: var(--cream-text); }
+.photo-bg > .page-inner > h1, .photo-bg > .page-inner > h2, .photo-bg > .page-inner > p { color: var(--cream-text); }
+
+/* Quiz-taking card: question is an h2 on cream paper */
+.quiz-question { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.2; letter-spacing: .01em; color: var(--ink); text-transform: none; margin: 0; }
+@media (max-width: 640px) { .quiz-question { font-size: 24px; } }
+.quiz-group-sub { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--wine-text); margin: 0; }
+.quiz-written-by { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--wine-text); margin: 0; }
+.quiz-answers { margin-top: 24px; }
+.quiz-missing { color: var(--wine-text); font-style: italic; }
 .photo-bg .italic:not(.lace *):not(.parchment *) { color: var(--gold-soft); }
 
 /* Text over photo/video backgrounds gets a shadow for readability on bright spots */

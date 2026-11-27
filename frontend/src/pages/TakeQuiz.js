@@ -91,6 +91,7 @@ export default function TakeQuiz() {
 
   const total = quiz.questions.length;
   const q = quiz.questions[step];
+  const hasText = !!(q && (q.text || "").trim());
   const choose = (ansIdx) => {
     const next = [...answers];
     next[step] = ansIdx;
@@ -98,6 +99,14 @@ export default function TakeQuiz() {
     setSays("Noted.");
     clearTimeout(advanceRef.current);
     advanceRef.current = setTimeout(() => setStep((s) => Math.min(total, s + 1)), 650);
+  };
+  const skip = () => {
+    const next = [...answers];
+    // Skipping a missing question picks the lowest-scoring answer (Meh/Naughty) so nothing is lost.
+    next[step] = 0;
+    setAnswers(next);
+    clearTimeout(advanceRef.current);
+    setStep((s) => Math.min(total, s + 1));
   };
   const back = () => {
     clearTimeout(advanceRef.current);
@@ -123,6 +132,7 @@ export default function TakeQuiz() {
   };
 
   const leader = (group.members || []).find((m) => m.is_leader);
+  const leaderFirst = leader ? (leader.name || "").split(/\s+/)[0] : "";
 
   return (
     <div className="photo-bg photo-velvet page">
@@ -136,25 +146,44 @@ export default function TakeQuiz() {
             testId="quiz-santa"
           />
           <section className="lace lace-ribbons" aria-labelledby="q-head" data-testid="quiz-card">
-            <div className="mb-6 flex flex-col items-center gap-2">
+            <div className="mb-6 flex flex-col items-center gap-1 text-center">
               <Ornaments total={total} current={step} answered={answers} />
-              <span className="label-mono" data-testid="quiz-step-label">
+              <span className="label-mono mt-1" data-testid="quiz-step-label">
                 {step < total ? `Question ${step + 1} of ${total}` : `All ${total} answered`}
               </span>
-              {leader && <span className="text-sm italic text-[color:var(--wine-text)]">Written by {leader.name}</span>}
+              {leader && (
+                <p className="quiz-written-by" data-testid="quiz-written-by">
+                  Written by {leaderFirst}, your Quizmaster
+                </p>
+              )}
+              <p className="quiz-group-sub" data-testid="quiz-group-sub">{group.name}’s quiz</p>
             </div>
             {step < total ? (
               <div key={step} className="fade-up">
-                <span className="label-mono text-[color:var(--card-pine)]">Santa’s Good &amp; Bad list · {group.name}</span>
-                <h1 id="q-head" ref={headingRef} tabIndex={-1} className="m-0 mt-2 text-[clamp(1.6rem,4.4vw,2.3rem)] font-extrabold leading-tight outline-none" data-testid="quiz-question">{q.text}</h1>
-                <div className="mt-6 flex flex-col gap-3" role="group" aria-label="Answers">
-                  {q.answers.map((a, i) => (
-                    <button key={a.id} type="button" className="option" aria-pressed={answers[step] === i} onClick={() => choose(i)} data-testid={`quiz-option-${LETTERS[i].toLowerCase()}`}>
-                      <span className="letter" aria-hidden="true">{LETTERS[i]}</span>
-                      <span>{a.text}</span>
-                    </button>
-                  ))}
-                </div>
+                {hasText ? (
+                  <h2
+                    id="q-head"
+                    ref={headingRef}
+                    tabIndex={-1}
+                    className="quiz-question outline-none"
+                    data-testid="quiz-question"
+                  >{q.text}</h2>
+                ) : (
+                  <div className="quiz-missing" data-testid="quiz-question-missing">
+                    <h2 className="quiz-question" ref={headingRef} tabIndex={-1} id="q-head">This question went missing in the post. Skip it?</h2>
+                    <button type="button" className="btn btn-ghost btn-sm mt-3" onClick={skip} data-testid="quiz-skip-missing">Skip this question</button>
+                  </div>
+                )}
+                {hasText && (
+                  <div className="quiz-answers flex flex-col gap-3" role="group" aria-label="Answers">
+                    {q.answers.map((a, i) => (
+                      <button key={a.id} type="button" className="option" aria-pressed={answers[step] === i} onClick={() => choose(i)} data-testid={`quiz-option-${LETTERS[i].toLowerCase()}`}>
+                        <span className="letter" aria-hidden="true">{LETTERS[i]}</span>
+                        <span>{a.text}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
               <div className="fade-up text-center">
