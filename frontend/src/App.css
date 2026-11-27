@@ -1110,3 +1110,38 @@ body > .photo-bg .label-mono, .photo-bg > .page-inner > .label-mono,
 @media (max-width: 720px) { .qb-answer-row { grid-template-columns: 2.4rem 1fr; } .qb-answer-row .score-chip-group, .qb-answer-row .icon-btn-danger { grid-column: 1 / -1; } }
 .qb-letter { text-align: center; color: var(--pine); }
 .qb-problem { margin: 8px 0 0; padding: 8px 12px; background: rgba(196,30,58,.08); border-left: 3px solid var(--red); color: var(--red); font: 600 14px/1.35 var(--serif); border-radius: 4px; }
+
+/* ================================================================ Sparkle snowfall (Welcome page)
+ * Reuses the intro's four-point gold star + introTwinkle keyframes so the shimmer carries into the app. */
+.sparkle-star { display: block; fill: #FFF6D8; filter: drop-shadow(0 0 6px #FFD36B); }
+.sparkle-twinkle {
+  position: absolute; display: block; opacity: 0;
+  animation-name: introTwinkle; animation-iteration-count: infinite; animation-timing-function: ease-in-out;
+}
+/* Halo around the welcome heading */
+.welcome-head { position: relative; }
+.sparkle-halo { position: absolute; inset: -18px -4%; pointer-events: none; z-index: 0; }
+.welcome-head h1 { position: relative; z-index: 1; }
+/* Drifting stars behind content, fixed to the viewport */
+.sparkle-snowfall { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.welcome-page > .page-inner { position: relative; z-index: 1; }
+.sparkle-drop {
+  position: absolute; top: -24px; display: block;
+  animation-name: sparkleFall; animation-timing-function: linear; animation-iteration-count: infinite;
+  will-change: transform;
+}
+.sparkle-drop .sparkle-twinkle { position: relative; }
+@keyframes sparkleFall {
+  0%   { transform: translate3d(0, -4vh, 0); }
+  50%  { transform: translate3d(var(--sway, 16px), 52vh, 0); }
+  100% { transform: translate3d(0, 108vh, 0); }
+}
+@media (max-width: 640px) {
+  .sparkle-drop:nth-child(even) { display: none; }
+  .sparkle-halo .sparkle-twinkle:nth-child(2), .sparkle-halo .sparkle-twinkle:nth-child(5) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparkle-snowfall { display: none; }
+  .sparkle-twinkle { animation: none; opacity: .9; }
+  .sparkle-halo .sparkle-twinkle:nth-child(n+4) { display: none; }
+}

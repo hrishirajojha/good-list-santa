@@ -4,6 +4,7 @@ import { ArrowRight, LogIn, Users } from "lucide-react";
 import { HowItWorksGrid } from "@/components/HowItWorksTiles";
 import { useAuth } from "@/context/AuthContext";
 import { cleanHeading } from "@/lib/text";
+import { SparkleHalo, SparkleSnowfall } from "@/components/Sparkles";
 
 /**
  * Welcome page shown at /home — plain golden-bokeh page with normal header spacing.
@@ -14,8 +15,10 @@ export default function Home() {
   const firstName = cleanHeading(user?.name?.split(" ")[0] || "");
   return (
     <div className="photo-bg photo-golden page welcome-page" data-testid="welcome-page">
+      <SparkleSnowfall />
       <div className="page-inner welcome-inner">
         <header className="welcome-head">
+          <SparkleHalo />
           <h1 className="m-0 text-center leading-none">
               <span className="font-script block text-[clamp(3rem,6.5vw,5.4rem)] text-[color:var(--cream-text)]" style={{ textShadow: "0 0 30px rgba(232,182,76,.3)" }}>
               {user ? `Welcome back, ${firstName}` : "Welcome in"}
