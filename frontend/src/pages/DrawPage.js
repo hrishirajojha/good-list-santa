@@ -86,6 +86,7 @@ export default function DrawPage() {
           </ul>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { const svg = houseRef.current && houseRef.current.querySelector("svg"); if (!svg) return; svg.querySelectorAll("#sparkles circle").forEach((c) => { c.setAttribute("opacity", "0"); }); setTimeout(() => { if (houseRef.current) houseRef.current.setAttribute("data-spark-replay", String(Date.now())); }, 50); }} data-testid="house-watch-spark-again">Watch the spark again</button>
           <Link to={`/groups/${id}`} className="btn btn-ghost btn-sm" data-testid="draw-back-to-group-link">Back to {g.name}</Link>
         </div>
       </div>

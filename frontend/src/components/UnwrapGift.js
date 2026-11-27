@@ -91,12 +91,13 @@ export default function UnwrapGift({ open, onClose, match, group, onOpened, alre
     };
     const finishPaper = () => { if (stageLocal !== "paper") return; if (reduce) { finish(); return; } let i = 0; const total = 60; const step = () => { if (!alive) return; const t = i / total, a = t * Math.PI * 7, rr = (0.08 + 0.36 * t) * W; hole(W / 2 + Math.cos(a) * rr, H / 2 + Math.sin(a) * rr); render(); if (++i < total) requestAnimationFrame(step); else finish(); }; step(); };
 
-    // ---------- resetGift (ported verbatim) ----------
+    // ---------- resetGift (ported verbatim, plus .confetti sweep) ----------
     const resetGift = () => {
       cancelAnimationFrame(anim);
       stageLocal = "ribbon"; P = 0; pull = { x: 0, y: 0 }; drag = null; tearing = false;
       gift.classList.remove("untied", "done");
       gift.querySelectorAll(".flap, .puff").forEach((n) => n.remove());
+      unwrapRef.current && unwrapRef.current.querySelectorAll(".confetti").forEach((n) => n.remove());
       gift.querySelectorAll(".rib, .lid, #bowG").forEach((n) => { n.style.animation = "none"; void n.getBoundingClientRect(); n.style.animation = ""; });
       holes = 0; flaps = 0;
       setupPaper();

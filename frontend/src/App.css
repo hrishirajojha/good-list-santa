@@ -338,6 +338,7 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .choice { display: flex; flex-direction: column; gap: 10px; text-decoration: none; transition: transform .25s ease; min-height: 200px; }
 @media (hover: hover) { .choice:hover { transform: translateY(-4px) rotate(-.4deg); } }
 .choice b { display: block; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 2.4vw, 2.1rem); line-height: 1.1; letter-spacing: .01em; text-transform: uppercase; color: var(--wine, #7a1020); }
+.choice .step-label { display: block; font-family: var(--serif); font-weight: 600; font-size: 1rem; letter-spacing: 0; text-transform: none; color: rgba(122, 16, 32, 0.75); }
 .choice span { font-family: var(--serif); font-size: 1.0625rem; font-weight: 400; line-height: 1.6; color: var(--ink, #3a0a12); letter-spacing: 0; text-transform: none; }
 .choice span.inline-flex, .choice > span:last-child { font-family: var(--serif); font-weight: 700; font-size: 1rem; color: var(--red, #c41e3a); text-transform: none; letter-spacing: 0; }
 @media (hover: hover) { .choice:hover span.inline-flex, .choice:hover > span:last-child { text-decoration: underline; } }

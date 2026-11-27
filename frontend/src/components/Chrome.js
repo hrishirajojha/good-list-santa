@@ -5,9 +5,9 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetClose } from "@/com
 import { useAuth } from "@/context/AuthContext";
 
 export const NAV = [
-  { to: "/judge", label: "Judge my gift", id: "judge" },
   { to: "/groups", label: "Groups", id: "groups" },
   { to: "/wishlist", label: "My wishlist", id: "wishlist" },
+  { to: "/judge", label: "Judge my gift", id: "judge" },
 ];
 
 export function Header({ floating = false, hidden = false }) {

@@ -112,8 +112,8 @@ export function HowItWorksGrid() {
     <div className="feat-grid" data-testid="how-it-works-tiles">
       <HowItWorksTile tileKey="draw" />
       <HowItWorksTile tileKey="wishlists" />
-      <HowItWorksTile tileKey="verdict" />
       <HowItWorksTile tileKey="list" />
+      <HowItWorksTile tileKey="verdict" />
     </div>
   );
 }

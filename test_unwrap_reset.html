@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unwrap Reset Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #1a0a12;
+            color: #fff;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #2a1a22;
+            border-radius: 8px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .pass {
+            background: #2f6b45;
+        }
+        .fail {
+            background: #c41e3a;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            border: none;
+            background: #e8b64c;
+            color: #1a0a12;
+        }
+        button:hover {
+            background: #f5d98a;
+        }
+        #test-frame {
+            width: 100%;
+            height: 800px;
+            border: 2px solid #e8b64c;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Unwrap Gift Reset Flow Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button onclick="loadApp()">Load App</button>
+        <button onclick="runResetTest()">Run Reset Test</button>
+        <button onclick="clearResults()">Clear Results</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>App Frame</h2>
+        <iframe id="test-frame" src="about:blank"></iframe>
+    </div>
+    
+    <script>
+        function log(message, isPass = null) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = 'test-result' + (isPass === true ? ' pass' : isPass === false ? ' fail' : '');
+            div.textContent = message;
+            results.appendChild(div);
+            console.log(message);
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        function loadApp() {
+            const frame = document.getElementById('test-frame');
+            frame.src = 'https://good-list-santa--3qdn0mcy.preview.emergentagent.com/groups/a727a4d6-6cc3-4a25-9ade-a9209f868726/draw';
+            log('Loading app in iframe...');
+        }
+        
+        async function runResetTest() {
+            clearResults();
+            log('=== Starting Reset Flow Test ===');
+            
+            const frame = document.getElementById('test-frame');
+            const frameDoc = frame.contentDocument || frame.contentWindow.document;
+            
+            if (!frameDoc || frameDoc.location.href === 'about:blank') {
+                log('❌ App not loaded. Click "Load App" first.', false);
+                return;
+            }
+            
+            try {
+                // Wait for page to be ready
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Find and click user's window
+                log('Step 1: Looking for user window...');
+                const mineWindow = frameDoc.querySelector('.win.mine');
+                if (!mineWindow) {
+                    log('❌ User window not found', false);
+                    return;
+                }
+                log('✅ Found user window', true);
+                
+                // Click window
+                mineWindow.click();
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Check if dialog opened
+                const dialog = frameDoc.querySelector('[data-testid="unwrap-dialog"]');
+                if (!dialog) {
+                    log('❌ Unwrap dialog did not open', false);
+                    return;
+                }
+                log('✅ Unwrap dialog opened', true);
+                
+                // Complete first unwrap cycle
+                log('Step 2: Completing first unwrap cycle...');
+                
+                // Click Untie
+                const untieBtn = frameDoc.querySelector('[data-testid="unwrap-assist"]');
+                if (!untieBtn) {
+                    log('❌ Untie button not found', false);
+                    return;
+                }
+                untieBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                
+                // Click Tear
+                const tearBtn = frameDoc.querySelector('[data-testid="unwrap-assist"]');
+                if (!tearBtn) {
+                    log('❌ Tear button not found', false);
+                    return;
+                }
+                tearBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 4000));
+                
+                log('✅ First unwrap complete', true);
+                
+                // Find Unwrap again button
+                const unwrapAgainBtn = frameDoc.querySelector('[data-testid="unwrap-again"]');
+                if (!unwrapAgainBtn) {
+                    log('❌ Unwrap again button not found', false);
+                    return;
+                }
+                log('✅ Unwrap again button found', true);
+                
+                // Click Unwrap again and test reset
+                log('Step 3: Testing reset...');
+                unwrapAgainBtn.click();
+                await new Promise(resolve => setTimeout(resolve, 200));
+                
+                // Verify reset conditions
+                const gift = frameDoc.querySelector('.unwrap .gift');
+                const hint = frameDoc.querySelector('.unwrap .hint');
+                const actions = frameDoc.querySelector('.unwrap .actions');
+                
+                // Check classes
+                const hasUntied = gift.classList.contains('untied');
+                const hasDone = gift.classList.contains('done');
+                log(`  Classes: untied=${hasUntied}, done=${hasDone}`, !hasUntied && !hasDone);
+                
+                // Check flaps/puffs
+                const flaps = gift.querySelectorAll('.flap').length;
+                const puffs = gift.querySelectorAll('.puff').length;
+                log(`  Flaps: ${flaps}, Puffs: ${puffs}`, flaps === 0 && puffs === 0);
+                
+                // Check confetti
+                const confetti = frameDoc.querySelectorAll('.confetti').length;
+                log(`  Confetti: ${confetti}`, confetti === 0);
+                
+                // Check buttons
+                const buttons = actions.querySelectorAll('.link-btn');
+                const buttonTexts = Array.from(buttons).map(b => b.textContent.trim());
+                log(`  Buttons: ${buttons.length} (${buttonTexts.join(', ')})`, buttons.length === 1 && buttonTexts[0] === 'Untie it for me');
+                
+                // Check hint
+                const hintText = hint.textContent.trim();
+                log(`  Hint: "${hintText}"`, hintText === 'Pull the bow to untie the ribbon.');
+                
+                // Check paper canvas
+                const paperCanvas = frameDoc.querySelector('canvas.paper');
+                const ctx = paperCanvas.getContext('2d');
+                const centerX = Math.floor(paperCanvas.width / 2);
+                const centerY = Math.floor(paperCanvas.height / 2);
+                const pixel = ctx.getImageData(centerX, centerY, 1, 1).data;
+                const paperOpaque = pixel[3] > 0;
+                log(`  Paper opaque: ${paperOpaque}`, paperOpaque);
+                
+                log('=== Reset Test Complete ===');
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, false);
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
