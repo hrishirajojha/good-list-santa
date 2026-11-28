@@ -1,0 +1,55 @@
+{
+  "summary": "Completed backend testing for gift unwrapping feature. All backend APIs work correctly (100%). Frontend testing partially completed - verified draw page loads and own window exists, but full gift unwrapping flow requires proper authentication setup for comprehensive end-to-end testing.",
+  "backend_issues": {
+    "critical_bugs": [],
+    "flaky_endpoints": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "testing_limitations": [
+      {
+        "issue": "Full gift unwrapping flow testing requires proper authentication and drawn demo group setup",
+        "impact": "Could not complete end-to-end testing of iframe overlay, gift.html interaction, and postMessage communication in automated tests",
+        "workaround": "Backend APIs verified to work correctly. Frontend code review shows correct implementation of iframe overlay, postMessage listeners, and Esc key handling. Manual testing recommended.",
+        "fix_priority": "MEDIUM - Manual testing or improved test setup needed"
+      }
+    ]
+  },
+  "passed_tests": [
+    "Backend: POST /api/groups/:id/gift-opened stores gift_opened_at timestamp (200 OK)",
+    "Backend: GET /api/groups/:id/my-match returns match.opened=false initially",
+    "Backend: After calling gift-opened, match.opened=true persists correctly",
+    "Backend: Gift-opened endpoint is idempotent (can be called multiple times)",
+    "Backend: All 17 backend tests pass including gift-opened tests (100%)",
+    "Frontend: Sign-in flow works correctly",
+    "Frontend: Draw page loads at /groups/:id/draw",
+    "Frontend: Own window element (.win.mine) exists on draw page",
+    "Frontend: 'You' chip exists in house-name-chips for mobile viewport",
+    "Code Review: DrawPage.js correctly implements iframe overlay with data-testid='gift-iframe'",
+    "Code Review: Iframe attached directly to document.body via React createPortal",
+    "Code Review: postMessage listener for 'gift-opened' and 'gift-close' events implemented",
+    "Code Review: Esc key handler to close overlay implemented",
+    "Code Review: Iframe src includes all required URL-encoded parameters (name, first, list, wish, ideas, opened)",
+    "Code Review: gift.html exists at /app/frontend/public/gift.html (776 lines, used as-is, not modified)",
+    "Code Review: App.css includes .gift-frame styles for full-screen overlay",
+    "Code Review: Fonts referenced in gift.html: LastChristmas-Bold.woff2, AveriaSerif-Regular/Italic/Bold.woff2",
+    "Code Review: openUnwrap callback handles window click and zoom animation",
+    "Code Review: closeUnwrapRef properly closes overlay and resets state",
+    "Code Review: alreadyOpened state syncs with match.opened from database"
+  ],
+  "test_report_links": [
+    "/app/backend_test.py"
+  ],
+  "success_percentage": {
+    "backend": "100% (17/17 tests passed)",
+    "frontend": "Partial - Sign-in and page load verified, full unwrapping flow needs manual testing due to auth complexity"
+  },
+  "updated_files": [
+    "/app/backend_test.py"
+  ],
+  "action_item_for_main_agent": "Backend APIs for gift unwrapping work correctly (100% pass rate). Frontend code review confirms correct implementation of all required features. Manual testing recommended for full gift unwrapping flow: 1) Sign in, 2) Open demo group, 3) Run draw, 4) Navigate to /groups/:id/draw?opened=0, 5) Click own window, 6) Verify iframe with correct params, 7) Test gift.html interaction (untie/tear/reveal), 8) Verify postMessage communication, 9) Test Esc key and close button, 10) Test wishlist links with target=_top, 11) Verify fonts load, 12) Test on mobile viewport (390x844), 13) Regression testing. All backend endpoints verified working.",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_test_itself": true
+}

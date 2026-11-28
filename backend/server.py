@@ -802,7 +802,23 @@ async def my_match(group_id: str, user=Depends(current_user)):
         {"group_id": group_id, "santa_id": user["id"]}, {"_id": 0}
     ).to_list(100)
     match["claimed_wish_ids"] = [c["wish_id"] for c in claims]
+    match["opened"] = bool(a.get("gift_opened_at"))
     return {"drawn": True, "match": match, "group": group_public(g)}
+
+
+@api.post("/groups/{group_id}/gift-opened")
+async def gift_opened(group_id: str, user=Depends(current_user)):
+    """Record that this Santa has unwrapped their gift, so next visit it opens already revealed."""
+    await get_group_for_member(group_id, user)
+    a = await db.assignments.find_one({"group_id": group_id, "santa_id": user["id"]}, {"_id": 0})
+    if not a:
+        raise HTTPException(404, "No match found in this group")
+    if not a.get("gift_opened_at"):
+        await db.assignments.update_one(
+            {"group_id": group_id, "santa_id": user["id"]},
+            {"$set": {"gift_opened_at": datetime.now(timezone.utc).isoformat()}},
+        )
+    return {"ok": True, "opened": True}
 
 
 # ---------------------------------------------------------------- wishlist claims ("I'll get this")

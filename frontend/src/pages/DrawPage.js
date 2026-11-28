@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { api, errMsg } from "@/lib/api";
 import { Spinner } from "@/components/Decor";
 import buildScene from "@/lib/house/buildScene";
-import UnwrapGift from "@/components/UnwrapGift";
 import { useAuth } from "@/context/AuthContext";
 import { cleanHeading } from "@/lib/text";
 
-const OPENED_KEY = (gid) => `secretsanta.gift_opened.${gid}`;
 const NS = "http://www.w3.org/2000/svg";
 
 export default function DrawPage() {
@@ -21,6 +20,7 @@ export default function DrawPage() {
   const [showChips, setShowChips] = useState(false);
   const [alreadyOpened, setAlreadyOpened] = useState(false);
   const houseRef = useRef(null);
+  const closeUnwrapRef = useRef(() => {});
   const runIdRef = useRef(0);
   const flightIdRef = useRef(0);
   const landscapeRef = useRef(null);
@@ -32,8 +32,29 @@ export default function DrawPage() {
     Promise.all([api.get(`/groups/${id}/my-match`), api.get(`/groups/${id}`)])
       .then(([a, b]) => { setData(a.data); setGroup(b.data.group); setMembers(b.data.members || []); })
       .catch((e) => toast.error(errMsg(e)));
-    try { if (sessionStorage.getItem(OPENED_KEY(id)) === "1") setAlreadyOpened(true); } catch {}
   }, [id]);
+
+  // Opened state lives in the database (match.opened); refresh it whenever the match loads.
+  useEffect(() => { if (data?.match) setAlreadyOpened(!!data.match.opened); }, [data]);
+
+  // Messages from /gift.html inside the overlay iframe.
+  useEffect(() => {
+    if (!unwrapOpen) return;
+    const onMsg = (e) => {
+      if (e.origin !== window.location.origin) return;
+      const t = e.data && e.data.type;
+      if (t === "gift-opened") {
+        setAlreadyOpened(true);
+        api.post(`/groups/${id}/gift-opened`).catch(() => {});
+      } else if (t === "gift-close") {
+        closeUnwrapRef.current();
+      }
+    };
+    const onKey = (e) => { if (e.key === "Escape") closeUnwrapRef.current(); };
+    window.addEventListener("message", onMsg);
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("message", onMsg); window.removeEventListener("keydown", onKey); };
+  }, [unwrapOpen, id]);
 
   const g = group || data?.group;
   const myIndex = (members || []).findIndex((m) => m.id === user?.id || m.user_id === user?.id);
@@ -207,7 +228,7 @@ export default function DrawPage() {
   }, [buildAndWire, unwrapOpen, mates.length, g]);
 
   const closeUnwrap = () => { setUnwrapOpen(false); if (houseRef.current) { houseRef.current.style.transform = ""; houseRef.current.classList.remove("zoom"); } };
-  const onOpened = () => { try { sessionStorage.setItem(OPENED_KEY(id), "1"); } catch {}; setAlreadyOpened(true); };
+  closeUnwrapRef.current = closeUnwrap;
 
   if (!data || !g) return <div className="photo-bg photo-golden page"><Spinner label="Lighting the windows…" /></div>;
 
@@ -238,7 +259,39 @@ export default function DrawPage() {
         )}
         <Link to={`/groups/${id}`} className="house-back-link" data-testid="draw-back-to-group-link">Back to {g.name}</Link>
       </div>
-      <UnwrapGift open={unwrapOpen} onClose={closeUnwrap} match={data.match} group={g} onOpened={onOpened} alreadyOpened={alreadyOpened && unwrapOpen} groupId={id} />
+      {unwrapOpen && data.match && (() => {
+        const full = cleanHeading(data.match.name || "");
+        const first = full.split(" ")[0] || full;
+        const qs = new URLSearchParams(window.location.search);
+        const forceFresh = qs.get("unwrap") === "1" || qs.get("opened") === "0";
+        const origin = window.location.origin;
+        const params = new URLSearchParams({
+          name: full,
+          first,
+          list: data.match.status === "good" ? "good" : "bad",
+          wish: `${origin}/groups/${id}/match-wishlist`,
+          ideas: `${origin}/groups/${id}/match-wishlist#ideas`,
+          opened: alreadyOpened && !forceFresh ? "1" : "0",
+        });
+        return createPortal(
+          <iframe
+            key="gift-frame"
+            title="Your Secret Santa gift"
+            src={`/gift.html?${params.toString()}`}
+            className="gift-frame"
+            data-testid="gift-iframe"
+            onLoad={(e) => {
+              const f = e.currentTarget;
+              try { f.focus(); } catch {}
+              // Focus lives inside the iframe, so Esc must be heard there too (same origin).
+              try {
+                f.contentWindow.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeUnwrapRef.current(); });
+              } catch {}
+            }}
+          />,
+          document.body
+        );
+      })()}
     </div>
   );
 }

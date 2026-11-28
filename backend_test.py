@@ -447,6 +447,61 @@ class QuizRefactorTester:
         
         self.test("Wishlist claim features (Bad-list visibility)", _test)
 
+    def test_gift_opened_endpoint(self):
+        """Test POST /api/groups/{id}/gift-opened and match.opened field"""
+        def _test():
+            # Create a demo group with draw - use existing demo if already created
+            r = requests.post(f"{BASE_URL}/demo", json={}, headers=self.headers())
+            assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+            demo_group_id = r.json()["id"]
+            self.log(f"Using demo group {demo_group_id}")
+            
+            # Check if already drawn
+            r = requests.get(f"{BASE_URL}/groups/{demo_group_id}",headers=self.headers())
+            already_drawn = r.json().get("drawn", False)
+            
+            if not already_drawn:
+                # Run the draw
+                r = requests.post(f"{BASE_URL}/groups/{demo_group_id}/draw",
+                                json={"force": False}, headers=self.headers())
+                assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+                self.log("Draw completed")
+            else:
+                self.log("Demo already drawn")
+            
+            # Get my match - should have opened field
+            r = requests.get(f"{BASE_URL}/groups/{demo_group_id}/my-match", headers=self.headers())
+            assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+            data = r.json()
+            assert data["drawn"] == True, "Should be drawn"
+            assert "match" in data, "Should have match"
+            assert "opened" in data["match"], "Match should have opened field"
+            initial_opened = data["match"]["opened"]
+            self.log(f"Gift initially opened={initial_opened}")
+            
+            # Mark gift as opened
+            r = requests.post(f"{BASE_URL}/groups/{demo_group_id}/gift-opened",
+                            json={}, headers=self.headers())
+            assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+            assert r.json()["ok"] == True, "Should return ok: true"
+            assert r.json()["opened"] == True, "Should return opened: true"
+            self.log("Gift marked as opened")
+            
+            # Get my match again - should have opened=true now
+            r = requests.get(f"{BASE_URL}/groups/{demo_group_id}/my-match", headers=self.headers())
+            assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+            data = r.json()
+            assert data["match"]["opened"] == True, "Gift should be opened now"
+            self.log("Gift opened status persisted correctly")
+            
+            # Call gift-opened again - should be idempotent
+            r = requests.post(f"{BASE_URL}/groups/{demo_group_id}/gift-opened",
+                            json={}, headers=self.headers())
+            assert r.status_code == 200, f"Expected 200, got {r.status_code}"
+            self.log("Gift-opened endpoint is idempotent")
+        
+        self.test("Gift opened endpoint", _test)
+
     def run_all(self):
         """Run all tests"""
         print("=" * 60)
@@ -476,6 +531,7 @@ class QuizRefactorTester:
         self.test_demo_has_quiz()
         self.test_overview_no_quiz_field()
         self.test_wishlist_claim_features()
+        self.test_gift_opened_endpoint()
         
         print("\n" + "=" * 60)
         print(f"RESULTS: {self.tests_passed}/{self.tests_run} tests passed")
