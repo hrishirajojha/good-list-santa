@@ -283,6 +283,17 @@ export default function DrawPage() {
             onLoad={(e) => {
               const f = e.currentTarget;
               try { f.focus(); } catch {}
+              // gift.html gives the card buttons z-index 6, so they show through the wrapping
+              // paper. Hide them until the card is revealed (.gift.done) without editing the file.
+              try {
+                const doc = f.contentDocument;
+                if (doc && !doc.getElementById("ss-hide-card-actions")) {
+                  const st = doc.createElement("style");
+                  st.id = "ss-hide-card-actions";
+                  st.textContent = ".gift:not(.done) #cardActions, .gift:not(.done) .card a.wish { visibility: hidden !important; pointer-events: none !important; }";
+                  doc.head.appendChild(st);
+                }
+              } catch {}
               // Focus lives inside the iframe, so Esc must be heard there too (same origin).
               try {
                 f.contentWindow.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeUnwrapRef.current(); });

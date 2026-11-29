@@ -146,3 +146,11 @@
 - Verdict: Users can generate verdict, view history, and export/share a 1080×1350 PNG with correct fallbacks.
 - UX: Landing scroll intro matches reference behavior; mobile fallback works; reduce-motion respected.
 - Quality: No endpoint leaks full assignment mapping; accessibility and contrast checks pass; footer present on all pages.
+
+## Gift overlay switch (Status: COMPLETED)
+- Draw page now opens the user-supplied /gift.html (unchanged copy in frontend/public) in a full-screen iframe portalled to <body>, with name/first/list/wish/ideas/opened query params.
+- postMessage: gift-opened -> POST /api/groups/:id/gift-opened (assignment.gift_opened_at; my-match returns match.opened); gift-close and Esc close the overlay.
+- Old React UnwrapGift component and its CSS removed.
+- Card buttons hidden until reveal via a style injected from DrawPage on iframe load (gift.html itself untouched).
+- Verified in emulated desktop 1366x800 and phone 390x844; backend verified by testing agent iteration 16. Real-device testing not done.
+- Production (good-list-santa.emergent.host) needs a redeploy to pick up these changes.
