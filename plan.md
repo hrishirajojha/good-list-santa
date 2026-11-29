@@ -154,3 +154,7 @@
 - Card buttons hidden until reveal via a style injected from DrawPage on iframe load (gift.html itself untouched).
 - Verified in emulated desktop 1366x800 and phone 390x844; backend verified by testing agent iteration 16. Real-device testing not done.
 - Production (good-list-santa.emergent.host) needs a redeploy to pick up these changes.
+
+## Unwrap sounds (Status: COMPLETED in preview)
+- /app/frontend/src/lib/giftSounds.js: Web Audio synthesised ribbon rustle (bow drag), untie swoosh (#gift gains "untied"), paper tear crackles (paper drag) and a ~1 s tear run for "Tear it for me". Attached from DrawPage on iframe load; gift.html untouched; cleaned up when the overlay closes.
+- Verified trigger counts in emulated desktop; audio itself not listened to (headless). Needs redeploy for production.

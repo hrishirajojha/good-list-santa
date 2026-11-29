@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
 import { createPortal } from "react-dom";
+import { attachGiftSounds } from "@/lib/giftSounds";
 import { toast } from "sonner";
 import { api, errMsg } from "@/lib/api";
 import { Spinner } from "@/components/Decor";
@@ -21,6 +22,7 @@ export default function DrawPage() {
   const [alreadyOpened, setAlreadyOpened] = useState(false);
   const houseRef = useRef(null);
   const closeUnwrapRef = useRef(() => {});
+  const giftSoundsOffRef = useRef(null);
   const runIdRef = useRef(0);
   const flightIdRef = useRef(0);
   const landscapeRef = useRef(null);
@@ -227,7 +229,7 @@ export default function DrawPage() {
     return () => { window.removeEventListener("resize", onResize); clearTimeout(resizeTimerRef.current); };
   }, [buildAndWire, unwrapOpen, mates.length, g]);
 
-  const closeUnwrap = () => { setUnwrapOpen(false); if (houseRef.current) { houseRef.current.style.transform = ""; houseRef.current.classList.remove("zoom"); } };
+  const closeUnwrap = () => { if (giftSoundsOffRef.current) { giftSoundsOffRef.current(); giftSoundsOffRef.current = null; } setUnwrapOpen(false); if (houseRef.current) { houseRef.current.style.transform = ""; houseRef.current.classList.remove("zoom"); } };
   closeUnwrapRef.current = closeUnwrap;
 
   if (!data || !g) return <div className="photo-bg photo-golden page"><Spinner label="Lighting the windows…" /></div>;
@@ -293,6 +295,11 @@ export default function DrawPage() {
                   st.textContent = ".gift:not(.done) #cardActions, .gift:not(.done) .card a.wish { visibility: hidden !important; pointer-events: none !important; }";
                   doc.head.appendChild(st);
                 }
+              } catch {}
+              // Soft ribbon-rustle and paper-tear sounds, synthesised from the parent.
+              try {
+                if (giftSoundsOffRef.current) giftSoundsOffRef.current();
+                giftSoundsOffRef.current = attachGiftSounds(f);
               } catch {}
               // Focus lives inside the iframe, so Esc must be heard there too (same origin).
               try {
