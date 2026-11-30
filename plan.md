@@ -177,3 +177,8 @@
 ## Phase: Closed badge + stocking name tags — Status: COMPLETED (iteration_22)
 - GroupDetail header: .closed-badge with Lock icon "Group closed · names drawn" when g.drawn.
 - Stockings are buttons with shadcn Popover (side=bottom) showing full name on tap/click; title attr for desktop hover; keyboard focus ring.
+
+## Phase: Pre-redeploy hardening — Status: COMPLETED (deployment_agent: no blockers)
+- backend/.env EMAIL_FROM_NAME quoted; GET /health added; /api/groups N+1 removed; httpx + pillow pinned; mailer uses INTEGRATION_PROXY_URL.
+- Intro: 4K landscape (gitignored, not shipped) falls back to 1080p; non-video responses treated as failure.
+- User must click Deploy/Redeploy in Emergent to publish.

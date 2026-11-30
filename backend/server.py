@@ -451,13 +451,17 @@ async def group_list(user=Depends(current_user)):
     mems = await db.memberships.find({"user_id": user["id"]}, {"_id": 0}).to_list(200)
     gids = [m["group_id"] for m in mems]
     groups = await db.groups.find({"id": {"$in": gids}}, {"_id": 0}).sort("created_at", -1).to_list(200)
+    counts = {c["_id"]: c["n"] async for c in db.memberships.aggregate(
+        [{"$match": {"group_id": {"$in": gids}}}, {"$group": {"_id": "$group_id", "n": {"$sum": 1}}}])}
+    my_results = {r["group_id"]: r for r in await db.quiz_results.find(
+        {"group_id": {"$in": gids}, "user_id": user["id"]},
+        {"_id": 0, "group_id": 1, "status": 1, "score": 1, "max": 1}).to_list(200)}
     out = []
     for g in groups:
         gp = group_public(g)
-        gp["member_count"] = await db.memberships.count_documents({"group_id": g["id"]})
+        gp["member_count"] = counts.get(g["id"], 0)
         gp["is_organiser"] = g["organiser_id"] == user["id"]
-        q = None if gp["is_organiser"] else await db.quiz_results.find_one(
-            {"group_id": g["id"], "user_id": user["id"]}, {"_id": 0, "status": 1, "score": 1, "max": 1})
+        q = None if gp["is_organiser"] else my_results.get(g["id"])
         gp["my_quiz"] = {"status": q.get("status"), "score": q.get("score"), "max": q.get("max")} if q else None
         out.append(gp)
     return {"groups": out}
@@ -1076,6 +1080,11 @@ async def overview(user=Depends(current_user)):
             "wish_count": await db.wishes.count_documents({"user_id": user["id"]}),
             "verdict_count": await db.verdicts.count_documents({"user_id": user["id"]}),
             "group_count": await db.memberships.count_documents({"user_id": user["id"]})}
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
 
 app.include_router(api)

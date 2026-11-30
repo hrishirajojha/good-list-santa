@@ -105,6 +105,9 @@ export default function Intro({ onEnter }) {
       try {
         const res = await fetch(url, { signal: my.signal });
         if (!res.ok || !res.body) throw new Error("fetch");
+        // A missing file can come back as the SPA's index.html with 200: treat non-video as a failure.
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (ct && !ct.includes("video") && !ct.includes("octet-stream")) throw new Error("not-video");
         const total = +res.headers.get("content-length") || 0;
         const reader = res.body.getReader(), chunks = [];
         let got = 0;
@@ -121,6 +124,8 @@ export default function Intro({ onEnter }) {
       } catch (e) {
         clearTimeout(slowTimer);
         if (e && e.name === "AbortError") return;
+        // 4K landscape unavailable: fall back to the 1080p film instead of an error screen.
+        if (alive && my === ctrl && url.includes("landscape-4k") && !force1080) { force1080 = true; load(which, silent); return; }
         if (alive && !usingEmbed) embedded();
       }
     }
