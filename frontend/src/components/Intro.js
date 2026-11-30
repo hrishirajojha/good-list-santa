@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import SnowTitle from "./SnowTitle";
 
 /*
  * Scroll intro.
@@ -38,7 +39,8 @@ export default function Intro({ onEnter }) {
   const loadBarRef = useRef(null);
   const loadTextRef = useRef(null);
   const enterRef = useRef(null);
-  const titleRef = useRef(null);
+  const titleShowRef = useRef(null);
+  const [titleRunning, setTitleRunning] = useState(true);
 
   useEffect(() => {
     // The last 30vh of scroll is reserved for the end still + title + Enter;
@@ -54,8 +56,8 @@ export default function Intro({ onEnter }) {
     if (!intro || !v) return;
     const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
     const seg = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
-    const lineOf = (el) => ({ letters: [...el.querySelectorAll("span[data-l]")], caret: el.querySelector(".caret") });
-    const title = lineOf(titleRef.current);
+    const lineOf = () => null;
+    const title = null;
 
     let alive = true, ready = false, duration = 15, kind = null, usingEmbed = false;
     let objectUrl = null, ctrl = null, raf = 0, current = 0, loadedSrc = null, seekStart = 0, slowSeeks = 0;
@@ -162,12 +164,7 @@ export default function Intro({ onEnter }) {
       if (maxScroll - st <= 24) return 1;
       return clamp(st / maxScroll, 0, 1);
     }
-    function type(line, p, range) {
-      const n = line.letters.length;
-      const k = reduce ? (p >= t1[0] ? n : 0) : Math.round(seg(p, range[0], range[1]) * n);
-      line.letters.forEach((s, i) => s.classList.toggle("on", i < k));
-      line.caret.classList.toggle("live", !reduce && k > 0 && k < n);
-    }
+    function type(_line, _p, _range) { /* snow title now owns the headline — nothing to type */ }
     function frame() {
       if (!alive) return;
       const p = progress();
@@ -195,6 +192,7 @@ export default function Intro({ onEnter }) {
       if (endRef.current) endRef.current.style.opacity = String(seg(effectiveP, still[0], still[1]));
       type(title, effectiveP, t1);
       if (enterRef.current) enterRef.current.classList.toggle("show", effectiveP >= (reduce ? t1[0] : ENTER_AT));
+      if (titleShowRef.current) titleShowRef.current.classList.toggle("show", effectiveP >= (reduce ? t1[0] : ENTER_AT));
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
@@ -230,13 +228,11 @@ export default function Intro({ onEnter }) {
 
   const handleEnter = (e) => {
     e.preventDefault();
+    setTitleRunning(false);
     onEnter && onEnter();
   };
 
-  const letters = (text) =>
-    [...text].map((ch, i) => (
-      <span key={i} data-l="1" aria-hidden="true">{ch}</span>
-    ));
+  const letters = () => null;
 
   return (
     <section className="intro" id="intro" ref={introRef} aria-label="Snow globe intro" data-testid="intro-section">
@@ -246,43 +242,12 @@ export default function Intro({ onEnter }) {
         <img ref={endRef} className="intro-end-still" alt="" aria-hidden="true" data-testid="intro-end-still" />
         <div className="vignette" />
         <div className="title">
-          <h1 className="typed intro-title" ref={titleRef} data-text={TITLE} data-testid="intro-title">
-            <span className="sr-only">{TITLE}</span>
-            {letters(TITLE)}
-            <i className="caret" aria-hidden="true" />
-            <span className="intro-sparkles" aria-hidden="true">
-              {[
-                { l: "6%",   t: "-10%", s: 18, d: 2.4, dl: 0.0 },
-                { l: "22%",  t: "42%",  s: 14, d: 2.0, dl: 0.6 },
-                { l: "40%",  t: "-12%", s: 12, d: 2.8, dl: 1.1 },
-                { l: "52%",  t: "26%",  s: 16, d: 1.8, dl: 0.3 },
-                { l: "66%",  t: "58%",  s: 13, d: 2.6, dl: 1.4 },
-                { l: "78%",  t: "-8%",  s: 22, d: 3.2, dl: 0.9 },
-                { l: "90%",  t: "32%",  s: 14, d: 2.2, dl: 1.7 },
-                { l: "-2%",  t: "48%",  s: 12, d: 2.4, dl: 2.0 },
-                { l: "16%",  t: "72%",  s: 15, d: 2.6, dl: 0.4 },
-                { l: "48%",  t: "-16%", s: 20, d: 2.3, dl: 1.9 },
-                { l: "72%",  t: "76%",  s: 10, d: 2.8, dl: 1.2 },
-              ].map((p, i) => (
-                <svg
-                  key={i}
-                  className="intro-sparkle"
-                  viewBox="0 0 24 24"
-                  style={{
-                    left: p.l,
-                    top: p.t,
-                    width: p.s,
-                    height: p.s,
-                    animationDuration: `${p.d}s`,
-                    animationDelay: `${p.dl}s`,
-                  }}
-                  aria-hidden="true"
-                >
-                  <path d="M12 0l1.8 8.2 8.2 1.8-8.2 1.8L12 24l-1.8-10.2L2 12l8.2-1.8z" />
-                </svg>
-              ))}
-            </span>
-          </h1>
+          <h1 className="sr-only" data-testid="intro-title">{TITLE}</h1>
+          {titleRunning && (
+            <div ref={titleShowRef} className="snow-title-wrap" aria-hidden="true">
+              <SnowTitle visible={true} running={titleRunning} text={TITLE} />
+            </div>
+          )}
           <a className="enter xmas-btn" ref={enterRef} href="/home" onClick={handleEnter} data-testid="intro-enter-button">
             <span className="bulbs" aria-hidden="true" />
             <svg className="star" style={{ left: "7%", top: "30%" }} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3 7.5 8 .6-6.1 5.2 1.9 7.9L12 18l-6.8 4.2 1.9-7.9L1 9.1l8-.6z" /></svg>
