@@ -292,7 +292,7 @@ export default function DrawPage() {
                 if (doc && !doc.getElementById("ss-hide-card-actions")) {
                   const st = doc.createElement("style");
                   st.id = "ss-hide-card-actions";
-                  st.textContent = ".gift:not(.done) #cardActions, .gift:not(.done) .card a.wish { visibility: hidden !important; pointer-events: none !important; }";
+                  st.textContent = ".gift:not(.done) #cardActions, .gift:not(.done) .card a.wish { visibility: hidden !important; pointer-events: none !important; } .unwrap-pattern { display: none !important; }";
                   doc.head.appendChild(st);
                 }
               } catch {}

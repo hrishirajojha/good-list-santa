@@ -158,3 +158,10 @@
 ## Unwrap sounds (Status: COMPLETED in preview)
 - /app/frontend/src/lib/giftSounds.js: Web Audio synthesised ribbon rustle (bow drag), untie swoosh (#gift gains "untied"), paper tear crackles (paper drag) and a ~1 s tear run for "Tear it for me". Attached from DrawPage on iframe load; gift.html untouched; cleaned up when the overlay closes.
 - Verified trigger counts in emulated desktop; audio itself not listened to (headless). Needs redeploy for production.
+
+## Embossed wallpaper (Status: COMPLETED in preview)
+- .photo-bg: #3F0A14 + /backgrounds/bg-embossed-burgundy.png, repeat, 560px (phones too), scroll; one soft glow (radial 70%/60% at 50% 30%, rgba(110,22,38,.45)) behind headings.
+- Removed bg-burgundy-motifs* files/vars, knit-band.png, .knit-divider CSS and both Home dividers; sections spaced 96px (.section-gap). Header knit trim kept.
+- House keeps plain radial glow; gift.html's faint .unwrap-pattern hidden via style injected from DrawPage (file untouched).
+- Snow: 30 flakes, opacity 25–50%.
+- Contrast: axe 0 violations (wallpaper nodes "incomplete"); worst-case pixel math cream 10.7:1, gold-soft 9.0:1, gold 6.6:1.

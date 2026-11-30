@@ -518,55 +518,30 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .skip-intro:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 /* ================================================================ photo backgrounds (bokeh) + snow */
-/* ================================================================ Illustrated burgundy page background
- * One tiled motif across every content page. "photo-golden" / "photo-velvet" are kept as no-op
- * class hooks so existing JSX doesn't need a sweep — they inherit the same burgundy pattern.
+/* ================================================================ Embossed burgundy page background
+ * One tone-on-tone wallpaper across every content page. "photo-golden" / "photo-velvet" are kept as
+ * no-op class hooks so existing JSX doesn't need a sweep.
  */
 .photo-bg {
   position: relative;
   min-height: 100vh;
   color: var(--cream-text);
   isolation: isolate;
-  background-color: #3F0A14;
-  background-image: var(--u-bg-motifs-soft);
-  background-repeat: repeat;
+  background: #3F0A14 var(--u-bg-embossed) repeat;
   background-size: 560px 560px;
   background-attachment: scroll;
 }
+/* One soft glow on top of the wallpaper, behind the page headings */
 .photo-bg::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(70% 55% at 50% 30%, transparent, rgba(0,0,0,.35));
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: min(100vh, 1100px); z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 70% 60% at 50% 30%, rgba(110,22,38,0.45), rgba(110,22,38,0) 70%);
 }
-/* Legacy class hooks — now inert, pattern comes from .photo-bg */
-.photo-golden, .photo-velvet { /* intentionally empty; inherits .photo-bg background */ }
+/* Legacy class hooks: now inert, wallpaper comes from .photo-bg */
+.photo-golden, .photo-velvet { /* intentionally empty */ }
 
-/* Soft dark glow behind heading + CTA blocks so cream text stays readable on the pattern.
- * Applies to the first page-inner heading area (welcome-head and bare <h1> siblings). */
-.photo-bg .welcome-head,
-.photo-bg > .page-inner > h1,
-.photo-bg > .page-inner > header {
-  position: relative; isolation: isolate;
-}
-.photo-bg .welcome-head::before,
-.photo-bg > .page-inner > h1::before,
-.photo-bg > .page-inner > header::before {
-  content: ""; position: absolute; inset: -40px -10%; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(36,6,12,0.6), rgba(36,6,12,0) 70%);
-}
+/* Sections are separated by spacing instead of knitted bands */
+.section-gap { margin-top: 96px; }
 
-/* ---------------------------------------------------------------- Knitted divider (edge-to-edge) */
-.knit-divider {
-  display: block;
-  /* Break out of any max-width parent column so the band runs 100% of the viewport */
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  height: 84px;
-  background: var(--u-knit-band) repeat-x center / auto 84px;
-  box-shadow: 0 -6px 12px rgba(0,0,0,0.35), 0 6px 12px rgba(0,0,0,0.35);
-  border-radius: 0;
-  margin-top: 32px; margin-bottom: 32px;
-}
 /* Prevent horizontal scrollbar from the viewport-width breakout */
 html, body, .photo-bg, .page { overflow-x: clip; }
 @supports not (overflow-x: clip) { html, body, .photo-bg, .page { overflow-x: hidden; } }
@@ -1081,7 +1056,7 @@ body > .photo-bg .label-mono, .photo-bg > .page-inner > .label-mono,
   p { font-size: 16px; line-height: 1.6; }
   small, .text-xs, .text-sm, .label-mono, .field-label, .hint { font-size: max(14px, 1em) !important; }
   .page { padding: 20px 16px calc(56px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); min-height: calc(100svh - 74px); }
-  .photo-bg { background-size: 400px 400px; background-attachment: scroll; min-height: 100svh; }
+  .photo-bg { background-size: 560px 560px; background-attachment: scroll; min-height: 100svh; }
   .page-inner h1 .font-script, .welcome-head h1 .font-script, .page-inner > h1.font-script,
   .page-inner h1.font-script, h1.font-script { font-size: clamp(2.2rem, 9vw, 3rem) !important; line-height: 1.1; }
   .font-script { min-height: 0; }
@@ -1213,13 +1188,7 @@ body > .photo-bg .label-mono, .photo-bg > .page-inner > .label-mono,
 }
 
 /* ================================================================ Windows laptops & desktops
- * Permanent scrollbars: full-width bands use the scrollbar-free width (--vw, set from
- * documentElement.clientWidth in App.js) instead of 100vw, so they never cause a sideways scroll. */
-.knit-divider {
-  width: var(--vw, 100%);
-  margin-left: calc(50% - var(--vw, 100%) / 2);
-  margin-right: calc(50% - var(--vw, 100%) / 2);
-}
+ * Permanent scrollbars: thin burgundy scrollbar that never causes a sideways scroll. */
 html { scrollbar-color: #7A1020 #2A060D; scrollbar-width: thin; }
 html::-webkit-scrollbar { width: 10px; height: 10px; }
 html::-webkit-scrollbar-track { background: #2A060D; }
