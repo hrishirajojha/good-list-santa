@@ -418,7 +418,7 @@ async def members_of(group_id: str) -> list:
         u = users.get(m["user_id"])
         if not u:
             continue
-        is_leader = u["id"] == organiser_id
+        is_leader = u["id"] == organiser_id or m.get("role") == "organiser"
         q = quizzes.get(u["id"]) if not is_leader else None
         out.append({"id": u["id"], "name": u["name"], "initials": initials(u["name"]),
                     "role": m.get("role", "member"), "demo": u.get("demo", False),
@@ -456,6 +456,9 @@ async def group_list(user=Depends(current_user)):
         gp = group_public(g)
         gp["member_count"] = await db.memberships.count_documents({"group_id": g["id"]})
         gp["is_organiser"] = g["organiser_id"] == user["id"]
+        q = None if gp["is_organiser"] else await db.quiz_results.find_one(
+            {"group_id": g["id"], "user_id": user["id"]}, {"_id": 0, "status": 1, "score": 1, "max": 1})
+        gp["my_quiz"] = {"status": q.get("status"), "score": q.get("score"), "max": q.get("max")} if q else None
         out.append(gp)
     return {"groups": out}
 
@@ -793,6 +796,15 @@ async def my_match(group_id: str, user=Depends(current_user)):
              "score": a["recipient_score"], "max": a.get("recipient_max"),
              "is_leader": a.get("recipient_is_leader", False),
              "waved_through": a.get("waved_through", False)}
+    # Badge status uses the SAME logic as Santa's list (members_of quiz_status):
+    # organiser -> "quizmaster", quiz taken -> "good"/"bad", otherwise "pending". Never defaults to good.
+    mem = next((m for m in await members_of(group_id) if m["id"] == rec["id"]), None)
+    if rec["id"] == g.get("organiser_id") or (mem and mem["is_leader"]):
+        match["list_status"] = "quizmaster"
+    elif mem and mem["quiz_status"] in ("good", "bad"):
+        match["list_status"] = mem["quiz_status"]
+    else:
+        match["list_status"] = "pending"
     # Wishlist is visible to the assigned Santa for BOTH Good and Bad lists.
     # Good: it's the required source. Bad: it's optional, but still readable.
     match["wishlist"] = await wishes_of(rec["id"])

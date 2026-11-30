@@ -114,7 +114,7 @@ export default function App() {
         <ScrollTop />
         <RouteFlashExit />
         <Toaster
-          position="top-center"
+          position="bottom-center"
           toastOptions={{
             style: { background: "#FBF4EA", color: "#3A0A12", border: "1.5px solid #E8B64C", fontFamily: "Averia Serif, Georgia, serif", fontSize: "1rem" },
           }}

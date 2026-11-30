@@ -99,7 +99,7 @@ export default function MatchWishlist() {
           </h1>
           <p className="m-0 mt-2 italic text-[color:var(--gold-soft)]" data-testid="match-wishlist-rule">
             {good
-              ? "Your Santa shops from your wishlist."
+              ? "Pick something from their wishlist."
               : `Santa says anything goes for ${firstName}. Their wishlist is still here if you’d like a hint.`}
           </p>
         </header>
@@ -117,7 +117,7 @@ export default function MatchWishlist() {
 
           {wishes.length === 0 ? (
             <p className="m-0 mt-4 italic" data-testid="match-wishlist-empty">
-              {firstName} hasn’t added any wishes yet. {good ? "You could nudge the organiser to remind them." : "Pick something you think they’d like — or use the ideas below."}
+              {firstName} hasn’t added any wishes yet. {(match.is_leader || match.list_status === "quizmaster") ? "Drop them a hint." : good ? "You could nudge the organiser to remind them." : "Pick something you think they’d like — or use the ideas below."}
             </p>
           ) : (
             <ol className="m-0 mt-5 flex list-none flex-col gap-3 p-0" data-testid="match-wishlist-items">

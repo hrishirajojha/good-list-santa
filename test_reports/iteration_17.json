@@ -1,0 +1,27 @@
+{
+  "summary": "Frontend-only test of Judge share-card Blob fix + ErrorBoundary. Signed in as TEST_Judge, submitted gift, got verdict, opened share dialog, checked preview/download blob, simulated toBlob failure, regression on intro. All requested checks pass; no console errors.",
+  "backend_issues": {"critical_bugs": [], "flaky_endpoints": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"flow": "Judge history heading", "issue": "On 1920px desktop, the wrapped 'Everything Santa has judged for you' script heading has tight line-height and its second line visually touches/overlaps the 'No verdicts yet...' text below (empty state).", "affected_selectors": ["[data-testid='judge-verdict-showcase'] h2"], "fix_priority": "LOW"},
+      {"flow": "Share card image", "issue": "Rendered 1080x1350 card has a large empty area in the lower half of the parchment when text is short (cosmetic).", "affected_selectors": ["[data-testid='judge-share-preview']"], "fix_priority": "LOW"}
+    ]
+  },
+  "passed_tests": [
+    "Intro loads, snow-title-canvas present, Skip intro -> /home",
+    "Sign-in then /judge loads, only console warnings (PostHog bot filter, preload credentials mismatch); no errors/pageerrors",
+    "Verdict returned and judge-verdict-card shows score, headline, reasoning, sentence",
+    "Share opens judge-share-dialog; preview src blob:, naturalWidth 1080 x naturalHeight 1350",
+    "Download href blob:, download=santa-verdict-2-out-of-10.png, fetch -> image/png, 1.27MB",
+    "After share/close, verdict card, Judge another, history list remain visible",
+    "toBlob override returning null: toast 'Couldn't make the card' shown, no dialog, page intact, no white screen"
+  ],
+  "test_report_links": [],
+  "success_percentage": "frontend 100% of requested checks",
+  "updated_files": [],
+  "action_item_for_main_agent": "None required. Optional: fix low-priority heading line-height overlap in history section. Note: ErrorBoundary fallback itself (render-time throw) was not triggered; only the toBlob-null path was exercised. Test verdicts created by TEST_Judge were deleted.",
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true"
+}

@@ -193,7 +193,7 @@ export function Stocking({ member, index, isYou }) {
           </text>
         </svg>
       </div>
-      <span className="stocking-name">{isYou ? "You" : member.name}</span>
+      <span className="stocking-name" title={member.name} data-testid={`stocking-name-${index}`}>{isYou ? "You" : (String(member.name || "").trim().split(/\s+/)[0] || member.name)}</span>
       <span className="stocking-tag">{member.role === "organiser" ? "Organiser" : member.quiz_taken ? "Quiz done" : "No quiz yet"}</span>
     </li>
   );

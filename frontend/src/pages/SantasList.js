@@ -12,7 +12,7 @@ function Column({ title, items, kind, meId, testId, maxFallback }) {
     : kind === "bad"
     ? "border-[color:var(--red)] text-[color:var(--red)]"
     : kind === "quizmaster"
-    ? "border-[color:var(--gold)] text-[color:var(--gold-soft)]"
+    ? "border-[#6B4E0E] text-[#6B4E0E]"
     : "border-[color:var(--wine)]";
   const rule = kind === "good"
     ? "Your Santa shops from your wishlist."
@@ -41,7 +41,7 @@ function Column({ title, items, kind, meId, testId, maxFallback }) {
           {items.map((p) => (
             <li key={p.id} className="list-row" data-testid={`${testId}-row`}>
               <span className="font-serif-ss inline-flex items-center gap-2">
-                {kind === "quizmaster" && <Crown size={14} aria-hidden="true" className="text-[color:var(--gold-soft)]" />}
+                {kind === "quizmaster" && <Crown size={14} aria-hidden="true" className="text-[#6B4E0E]" />}
                 {p.id === meId ? `${p.name} (you)` : p.name}
               </span>
               <span className="dots" aria-hidden="true" />
@@ -119,7 +119,7 @@ export default function SantasList() {
             </div>
             <div className="mt-8 grid gap-8 md:grid-cols-2">
               <Column title="Quizmaster" items={data.quizmaster} kind="quizmaster" meId={user.id} testId="santas-list-quizmaster" maxFallback={data.max} />
-              <Column title="Not taken yet" items={data.pending} kind="pending" meId={user.id} testId="santas-list-pending" maxFallback={data.max} />
+              <Column title="Not taken yet" items={(data.pending || []).filter((p) => !(data.quizmaster || []).some((q) => q.id === p.id))} kind="pending" meId={user.id} testId="santas-list-pending" maxFallback={data.max} />
             </div>
             <p className="font-script m-0 mt-10 text-right text-4xl text-[color:var(--cream-text)]">Checked twice. — Santa</p>
           </div>

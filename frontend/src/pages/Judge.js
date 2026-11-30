@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Camera, X, Share2, Download, Link2, RotateCcw, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -7,26 +7,54 @@ import { copyText } from "@/lib/clipboard";
 import { shortDateTime } from "@/lib/format";
 import { renderVerdictCard, reaction } from "@/lib/shareCard";
 import { CandyBar, SantaFrame, Spinner } from "@/components/Decor";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const CLUES = ["Price tag still on", "Came in a gift bag", "Handwritten note", "Smells like a regift", "From my wishlist"];
 const THINKING = ["Checking it twice…", "Sniffing for regift…", "Consulting the elves…", "Weighing the wrapping…", "Adjusting my spectacles…"];
 
 function resizeImage(file, max = 1024) {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const s = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * s);
-      c.height = Math.round(img.height * s);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg", 0.85));
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("image"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * s);
+        c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = () => reject(new Error("image"));
+      img.src = String(reader.result || "");
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
-    img.src = url;
+    reader.readAsDataURL(file);
   });
+}
+
+const isPngDataUrl = (u) => typeof u === "string" && u.startsWith("data:image/png");
+
+// Decode a data URL into a Blob for the native share sheet (navigator.share needs a File).
+function dataUrlToBlob(dataUrl) {
+  const [head, b64] = dataUrl.split(",");
+  const mime = (head.match(/data:([^;]+)/) || [])[1] || "image/png";
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+function PlainVerdict({ v }) {
+  return (
+    <article className="lace lace-berry" data-testid="judge-verdict-fallback">
+      <p className="m-0 text-xl italic">“{String(v?.description ?? "")}”</p>
+      <p className="m-0 mt-3 text-3xl font-extrabold" data-testid="judge-verdict-fallback-score">{Number(v?.score) || 0}/10</p>
+      {v?.headline && <p className="m-0 mt-3 text-xl font-extrabold">{String(v.headline)}</p>}
+      {v?.reasoning && <p className="m-0 mt-2 text-lg">{String(v.reasoning)}</p>}
+      {v?.sentence && <p className="m-0 mt-3 italic">The sentence: {String(v.sentence)}</p>}
+    </article>
+  );
 }
 
 function VerdictCard({ v }) {
@@ -34,7 +62,7 @@ function VerdictCard({ v }) {
     <article className="lace lace-berry fade-up" data-testid="judge-verdict-card">
       <span className="label-mono text-[color:var(--card-pine)]">The verdict · {shortDateTime(v.created_at)}</span>
       <blockquote className="m-0 mt-3 border-l-4 border-[color:var(--gold)] pl-4 text-xl italic leading-snug" data-testid="judge-verdict-gift">“{v.description}”</blockquote>
-      {v.clues.length > 0 && <p className="label-mono m-0 mt-3">Clues: {v.clues.join(" · ")}</p>}
+      {Array.isArray(v.clues) && v.clues.length > 0 && <p className="label-mono m-0 mt-3">Clues: {v.clues.join(" · ")}</p>}
       <div className="mt-6 flex items-end gap-3">
         <span className="candy-text text-[5.5rem] leading-[.9]" data-testid="judge-verdict-score">{v.score}/10</span>
         <span className="label-mono pb-2">effort</span>
@@ -59,7 +87,7 @@ export default function Judge() {
   const inFlight = useRef(false);
   const [verdict, setVerdict] = useState(null);
   const [history, setHistory] = useState(null);
-  const [shareBlob, setShareBlob] = useState(null);
+  const [shareImg, setShareImg] = useState(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
   const fileRef = useRef(null);
@@ -77,13 +105,17 @@ export default function Judge() {
   }, [busy]);
 
   useEffect(() => {
-    setShareBlob(null);
+    setShareImg(null);
     if (!verdict) return;
-    renderVerdictCard(verdict, origin).then(setShareBlob).catch(() => {});
+    let alive = true;
+    renderVerdictCard(verdict, origin)
+      .then((b) => { if (alive && isPngDataUrl(b)) setShareImg(b); })
+      .catch(() => {});
+    return () => { alive = false; };
   }, [verdict, origin]);
 
-  const previewUrl = useMemo(() => (shareBlob ? URL.createObjectURL(shareBlob) : null), [shareBlob]);
-  useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
+  // The share card is a data URL string; use it directly (no object URLs to create or revoke).
+  const previewUrl = isPngDataUrl(shareImg) ? shareImg : null;
 
   const toggle = (c) => setClues((xs) => (xs.includes(c) ? xs.filter((x) => x !== c) : [...xs, c]));
 
@@ -131,7 +163,9 @@ export default function Judge() {
     if (!verdict) return;
     setSharing(true);
     try {
-      const blob = shareBlob || (await renderVerdictCard(verdict, origin));
+      const dataUrl = isPngDataUrl(shareImg) ? shareImg : await renderVerdictCard(verdict, origin);
+      if (!isPngDataUrl(dataUrl)) throw new Error("share-card: not a PNG data URL");
+      const blob = dataUrlToBlob(dataUrl);
       const file = new File([blob], `santa-verdict-${verdict.score}-out-of-10.png`, { type: "image/png" });
       const text = `Santa judged my Secret Santa gift: ${verdict.score}/10. Get yours judged: ${origin}`;
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -142,7 +176,7 @@ export default function Judge() {
           if (e?.name === "AbortError") return;
         }
       }
-      if (!shareBlob) setShareBlob(blob);
+      if (!isPngDataUrl(shareImg)) setShareImg(dataUrl);
       setShareOpen(true);
     } catch {
       toast.error("Couldn't make the card. Please try again.");
@@ -218,6 +252,11 @@ export default function Judge() {
               <button type="button" className="btn btn-red" onClick={() => submit()} data-testid="judge-showcase-retry-button">Try again</button>
             </div>
           ) : verdict ? (
+            <ErrorBoundary
+              name="verdict-card"
+              resetKey={verdict.id || verdict.score}
+              fallback={<PlainVerdict v={verdict} />}
+            >
             <div className="grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_260px]">
               <div>
                 <VerdictCard v={verdict} />
@@ -228,6 +267,7 @@ export default function Judge() {
               </div>
               <SantaFrame says={reaction(verdict.score)} mood={verdictSantaMood} plaque="Case closed" testId="judge-verdict-santa" />
             </div>
+            </ErrorBoundary>
           ) : (
             <p className="m-0 text-center text-xl italic text-[color:var(--cream-text)]" data-testid="judge-showcase-empty">The verdict will appear here, signed and sealed.</p>
           )}
@@ -268,6 +308,7 @@ export default function Judge() {
             <DialogTitle className="font-serif-ss text-2xl font-extrabold">Your verdict card</DialogTitle>
             <DialogDescription className="font-serif-ss text-base text-[color:var(--ink)]">This device can’t share images directly, so download it or copy the link.</DialogDescription>
           </DialogHeader>
+          <ErrorBoundary name="share-dialog" resetKey={previewUrl || "none"} testId="judge-share-fallback">
           {previewUrl && <img src={previewUrl} loading="lazy" decoding="async" alt="Verdict card preview" className="mx-auto w-full max-w-[320px] rounded-lg shadow-lg" data-testid="judge-share-preview" />}
           <div className="flex flex-wrap justify-center gap-3">
             {previewUrl && (
@@ -275,6 +316,7 @@ export default function Judge() {
             )}
             <button className="btn btn-pine" onClick={async () => (await copyText(origin)) ? toast.success("Link copied. Spread the judgement.") : toast.error("Couldn't copy the link.")} data-testid="judge-copy-link-button"><Link2 size={16} aria-hidden="true" /> Copy link</button>
           </div>
+          </ErrorBoundary>
         </DialogContent>
       </Dialog>
     </div>

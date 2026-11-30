@@ -1,0 +1,32 @@
+{
+  "summary": "Tested all 10 fixes end-to-end via public URL with throwaway TEST_ users (3-member group, quiz, draw). All items passed; no console/page errors captured.",
+  "backend_issues": {"critical_bugs": [], "flaky_endpoints": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GroupDetail post-draw 'Your to-do list' card (member view, 1920px)", "issue": "Inner cream panel looks clipped/mismatched against the lace border (the 'Names are drawn. Your gift is waiting' row and the Santa's list button appear to extend past/below the cream panel). Cosmetic only, may be pre-existing.", "selector": "[data-testid=group-my-status]", "fix_priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_tests": [
+    "Judge: verdict without photo and with JPG photo - card renders, no blank page, no TypeError/pageerror",
+    "Judge: History 'View' on both past verdicts renders verdict card; Share dialog preview src is blob:",
+    "Backend: my-match list_status = quizmaster/good/bad correct for organiser/good/bad recipients",
+    "Backend: GET /api/groups my_quiz null for organiser/not-taken, {status,score,max} after quiz",
+    "Gift reveal as member whose recipient is organiser: iframe #status = 'Quizmaster' before and after tear; Good/Bad badges match list_status for other members",
+    "Bow: #ss-bow-hit injected; dragging loopL and loopR (not tail) untied ribbon; 'Tear it for me' completes card",
+    "Santa's list: Quizmaster h2 and icon color rgb(107,78,14); organiser under Quizmaster, not under 'Not taken yet'; pending shows 'Everyone's been judged.' when all non-organiser members took quiz; pending list excludes organiser pre-quiz (API)",
+    "Match wishlist: good subtitle 'Pick something from their wishlist.'; organiser recipient empty state ends 'Drop them a hint.'; bad-list text intact",
+    "Wishlist: not-taken -> link /groups/<id>/quiz; taken -> 'Good list · 6/6'; organiser -> 'Quizmaster'; multiple groups -> link /groups",
+    "Toaster data-y-position=bottom, x=center, toast rendered at bottom-center (y 974-1056 of 1080)",
+    "Group page after draw: heading 'Group closed', invite card 138px vs to-do 330px",
+    "Stockings: first name only with title=full name",
+    "Footer link href exact + target=_blank"
+  ],
+  "test_report_links": ["/app/tests/setup_iter18.py", "/app/tests/step2_iter18.py"],
+  "success_percentage": "backend 100%, frontend 100%",
+  "updated_files": ["/app/tests/setup_iter18.py", "/app/tests/step2_iter18.py"],
+  "action_item_for_main_agent": "None required. Test data left in DB: users/groups prefixed TEST_ (TEST_Group <ts>, TEST_Group2) - there is no delete-group API so they were not removed; TEST_ verdicts were deleted. Not tested: toast stacking over nav on mobile viewport.",
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true"
+}

@@ -165,3 +165,11 @@
 - House keeps plain radial glow; gift.html's faint .unwrap-pattern hidden via style injected from DrawPage (file untouched).
 - Snow: 30 flakes, opacity 25–50%.
 - Contrast: axe 0 violations (wallpaper nodes "incomplete"); worst-case pixel math cream 10.7:1, gold-soft 9.0:1, gold 6.6:1.
+
+## Phase: Bug-fix batch (10 items) — Status: Implemented, verifying with testing agent
+1 Judge: share card returns Blob (canvas.toBlob); guarded createObjectURL; ErrorBoundary around verdict (fallback = text-only verdict) and share dialog; v.clues hardened.
+2 Gift badge: backend my-match returns list_status (same as Santa's list: quizmaster/good/bad/pending); DrawPage sets #status text in iframe (Quizmaster / On the Good list / On the Bad list / Not judged yet). gift.html unchanged.
+3 Santa's list: Quizmaster heading + crown #6B4E0E; pending excludes quizmaster (frontend filter + backend leader also by role organiser).
+4 Match wishlist: subtitle "Pick something from their wishlist."; organiser empty state "Drop them a hint."
+5 Wishlist: /groups now returns my_quiz; button -> /groups/:id/quiz, result "Bad list · 1/6", Quizmaster for organiser, /groups when several groups.
+6 Toasts bottom-center. 7 Bow: transparent hit rect injected into #bowG. 8 Group closed card self-start. 9 Stocking first names + title. 10 Footer link exact URL.

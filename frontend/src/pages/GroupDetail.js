@@ -213,11 +213,11 @@ export default function GroupDetail() {
           </section>
 
           {/* Invite */}
-          <section className="lace lace-quilt" data-testid="group-invite-card">
+          <section className={`lace lace-quilt${g.drawn ? " self-start" : ""}`} data-testid="group-invite-card">
             <span className="label-mono text-[color:var(--card-pine)]">Invite the team</span>
-            <h2 className="m-0 mt-1 text-2xl font-extrabold">Share the code</h2>
+            <h2 className="m-0 mt-1 text-2xl font-extrabold" data-testid="group-invite-heading">{g.drawn ? "Group closed" : "Share the code"}</h2>
             {g.drawn ? (
-              <p className="mt-3 italic">Names are drawn, so this group is closed to new joiners.</p>
+              <p className="m-0 mt-3 italic" data-testid="group-closed-note">Names are drawn, so this group is closed to new joiners.</p>
             ) : (
               <>
                 <p className="m-0 mt-4 select-all text-center font-mono text-[clamp(2.2rem,8vw,3rem)] tracking-[.3em] text-[color:var(--burgundy)]" data-testid="groups-invite-code-text">{g.invite_code}</p>

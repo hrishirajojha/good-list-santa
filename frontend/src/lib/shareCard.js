@@ -146,6 +146,7 @@ export async function renderVerdictCard(v, siteUrl) {
   ctx.font = '400 22px "Averia Serif", Georgia, serif';
   ctx.fillText(siteUrl.replace(/^https?:\/\//, ""), W / 2, H - 58);
 
+  // Returns a PNG data URL string (used directly as <img src> and download href).
   return cv.toDataURL("image/png");
 }
 

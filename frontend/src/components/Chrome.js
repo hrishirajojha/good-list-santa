@@ -99,7 +99,7 @@ export function Footer() {
   return (
     <footer data-testid="global-footer">
       <div className="site-footer">
-        <p><a href="https://app.emergent.sh/home?utm_source=viral_build&amp;utm_medium=organic_viral_build" target="_blank" rel="noopener noreferrer" data-testid="footer-emergent-link">Built with Emergent</a></p>
+        <p><a href="https://app.emergent.sh/?utm_source=viral_build&utm_medium=organic_viral_build" target="_blank" rel="noopener noreferrer" data-testid="footer-emergent-link">Built with Emergent</a></p>
       </div>
     </footer>
   );

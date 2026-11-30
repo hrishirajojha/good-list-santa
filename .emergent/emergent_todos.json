@@ -1,30 +1,46 @@
 [
   {
-    "content": "Add unicode-range to Last Christmas @font-face to exclude digits + punctuation so Averia Serif takes over automatically",
+    "content": "1 Judge crash: Blob fix + boundary fallback shows verdict text",
     "status": "completed"
   },
   {
-    "content": "Make every heading stack explicitly list 'Last Christmas', 'Averia Serif', Georgia, serif; set numbers to Averia Serif 700",
+    "content": "2 Gift reveal badge uses Santa's list status logic",
     "status": "completed"
   },
   {
-    "content": "Fix the 'Get the verdict' tile letter (envelope): Santa's verdict / 3/10 / headline at correct sizes, 2-line clamp, taller letter",
+    "content": "3 Santa's list contrast + exclude QM",
     "status": "completed"
   },
   {
-    "content": "Knit-band divider: break out of max-width to span 100vw across all usages; add overflow-x: clip to page wrapper",
+    "content": "4 Match wishlist copy",
     "status": "completed"
   },
   {
-    "content": "Verify burgundy motifs background actually renders on every photo-bg page (not covered by overlays)",
+    "content": "5 My wishlist quiz link/result",
     "status": "completed"
   },
   {
-    "content": "Intro final: gold shimmer on Secret Santa title, twinkling sparkles, gold Enter label, bordered Skip intro, reduced-motion fallback, readability glow",
+    "content": "6 Toasts bottom-center",
     "status": "completed"
   },
   {
-    "content": "testing_agent verification across all three fixes on desktop and phone",
+    "content": "7 Gift bow drag target",
+    "status": "completed"
+  },
+  {
+    "content": "8 Group closed card",
+    "status": "completed"
+  },
+  {
+    "content": "9 Stocking first names + title",
+    "status": "completed"
+  },
+  {
+    "content": "10 Emergent footer link",
+    "status": "completed"
+  },
+  {
+    "content": "Testing agent verification",
     "status": "in_progress"
   }
 ]

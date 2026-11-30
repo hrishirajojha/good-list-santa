@@ -7,14 +7,14 @@ import { SantaFrame, Spinner } from "@/components/Decor";
 
 export default function Wishlist() {
   const [items, setItems] = useState(null);
-  const [quiz, setQuiz] = useState(undefined);
+  const [groups, setGroups] = useState(undefined);
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api.get("/wishlist").then((r) => setItems(r.data.items)).catch((e) => { toast.error(errMsg(e)); setItems([]); });
-    api.get("/quiz/me").then((r) => setQuiz(r.data.result)).catch(() => setQuiz(null));
+    api.get("/groups").then((r) => setGroups(r.data.groups || [])).catch(() => setGroups(null));
   }, []);
 
   const add = async (e) => {
@@ -53,8 +53,16 @@ export default function Wishlist() {
           <SantaFrame says={says} plaque="Mail Room" />
           <div className="lace lace-sugar w-full" data-testid="wishlist-privacy-note">
             <p className="m-0 flex items-start gap-2"><EyeOff size={18} className="mt-1 shrink-0" aria-hidden="true" /> <span>Only your Secret Santa can see this. If you’re on the <b>Good list</b>, they shop from it. If you’re on the <b>Bad list</b>, it’s optional, but they can still peek.</span></p>
-            {quiz === null && <Link to="/quiz" className="btn btn-red btn-sm mt-4 w-full box-border" data-testid="wishlist-take-quiz-link">Take the quiz</Link>}
-            {quiz && <p className="label-mono m-0 mt-3 text-[color:var(--card-pine)]">You’re on the {quiz.status === "good" ? "Good" : "Bad"} list ({quiz.score}/12)</p>}
+            {(() => {
+              if (!groups) return null;
+              if (groups.length > 1) return <Link to="/groups" className="btn btn-red btn-sm mt-4 w-full box-border" data-testid="wishlist-take-quiz-link">Take the quiz</Link>;
+              if (groups.length === 0) return <Link to="/groups" className="btn btn-red btn-sm mt-4 w-full box-border" data-testid="wishlist-take-quiz-link">Take the quiz</Link>;
+              const g = groups[0];
+              if (g.is_organiser) return <p className="label-mono m-0 mt-3 text-[color:var(--card-pine)]" data-testid="wishlist-quiz-result">Quizmaster</p>;
+              const q = g.my_quiz;
+              if (q) return <p className="label-mono m-0 mt-3 text-[color:var(--card-pine)]" data-testid="wishlist-quiz-result">{q.status === "good" ? "Good" : "Bad"} list · {q.score}/{q.max}</p>;
+              return <Link to={`/groups/${g.id}/quiz`} className="btn btn-red btn-sm mt-4 w-full box-border" data-testid="wishlist-take-quiz-link">Take the quiz</Link>;
+            })()}
           </div>
         </aside>
 

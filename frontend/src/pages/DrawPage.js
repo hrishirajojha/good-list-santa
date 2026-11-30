@@ -270,7 +270,7 @@ export default function DrawPage() {
         const params = new URLSearchParams({
           name: full,
           first,
-          list: data.match.status === "good" ? "good" : "bad",
+          list: data.match.list_status === "bad" || (!data.match.list_status && data.match.status === "bad") ? "bad" : "good",
           wish: `${origin}/groups/${id}/match-wishlist`,
           ideas: `${origin}/groups/${id}/match-wishlist#ideas`,
           opened: alreadyOpened && !forceFresh ? "1" : "0",
@@ -294,6 +294,23 @@ export default function DrawPage() {
                   st.id = "ss-hide-card-actions";
                   st.textContent = ".gift:not(.done) #cardActions, .gift:not(.done) .card a.wish { visibility: hidden !important; pointer-events: none !important; } .unwrap-pattern { display: none !important; }";
                   doc.head.appendChild(st);
+                }
+                // Badge uses the same status as Santa's list (backend list_status).
+                const LS = data.match.list_status;
+                const badge = LS === "quizmaster" ? "Quizmaster" : LS === "good" ? "On the Good list" : LS === "bad" ? "On the Bad list" : "Not judged yet";
+                const stEl = doc.getElementById("status");
+                if (stEl) stEl.textContent = badge;
+                // Make the whole bow + both tails one drag target: a transparent hit area inside
+                // #bowG (inherits its pointer-events, so it switches off once the ribbon is untied).
+                const bowG = doc.getElementById("bowG");
+                if (bowG && !doc.getElementById("ss-bow-hit")) {
+                  const hit = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
+                  hit.setAttribute("id", "ss-bow-hit");
+                  hit.setAttribute("x", "62"); hit.setAttribute("y", "-78");
+                  hit.setAttribute("width", "236"); hit.setAttribute("height", "190");
+                  hit.setAttribute("rx", "40");
+                  hit.setAttribute("fill", "transparent");
+                  bowG.insertBefore(hit, bowG.firstChild);
                 }
               } catch {}
               // Soft ribbon-rustle and paper-tear sounds, synthesised from the parent.
