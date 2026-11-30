@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only verification of two small fixes on PREVIEW. (1) DrawPage already-opened reveal: big gold bow hidden, small red bow visible, card text uncovered on desktop 1920 and mobile 390x844; fresh path (drag + assist untie/tear) and 'Unwrap again' still behave. (2) Judge 'Judge another' button: cream outline/text, readable on checker bg, same height as Share, hover/focus/click OK.",
+  "backend_issues": {"critical_bugs": [], "flaky_endpoints": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Judge verdict card (mobile 390px)", "issue": "Verdict card right edge is at x=452 on a 390px viewport (document scrollWidth is 390, so the overflow is clipped). Text such as '— Santa' and body lines are cut off on the right. Not caused by this change; noticed during testing.", "selector": "[data-testid=judge-verdict-card]", "fix_priority": "MEDIUM"},
+      {"component": "Judge 'Judge another' icon", "issue": "RotateCcw icon renders as a filled blob rather than a rotate-arrow glyph, because the '.btn svg { fill: currentColor }' rule fills the lucide stroke icon. Existing global CSS, minor cosmetic.", "selector": "[data-testid=judge-another-button] svg", "fix_priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_tests": [
+    "Already-opened path desktop: .gift has class 'done', #bowsvg computed display none, .card .topbow opacity 1, elementFromPoint at 'You're Santa for' text hits an element inside .card (not the bow)",
+    "Already-opened path mobile 390x844 (is_mobile/has_touch): same results, screenshot shows only the small red bow on top of the card, text uncovered",
+    "'Unwrap again' in reveal resets .gift (class removed, big bow display block, 'Untie it for me' shown)",
+    "Fresh path ?opened=0: starts with big bow and badge visible; bow drag gives 'gift untied'; 'Untie it for me' and 'Tear it for me' assist reach 'gift untied done' with bow display none and topbow opacity 1; layout matches the already-opened reveal",
+    "Judge another: color and border-color rgb(251,244,234), 2px border, transparent bg",
+    "Contrast: the brightest background pixel under the button box is about 8.7:1 at 1920 and 7.2:1 at 390 (needs 4.5:1)",
+    "Judge another vs Share: height 48px = 48px (44px = 44px on mobile), font-size 16px, padding 9.6px 20.8px, weight 700",
+    "Hover: cream fill with dark ink text rgb(58,10,18)",
+    "Focus-visible: 3px gold outline rgb(232,182,76)",
+    "Click: verdict cleared and form reset, textarea empty",
+    "Share button still red (rgb(196,30,58) bg, white text)",
+    "Verdict card renders (LLM verdict returned)",
+    "No console errors on either page"
+  ],
+  "test_report_links": [],
+  "action_item_for_main_agent": "Both requested fixes verified; no changes needed. Optional, out of scope: fix mobile overflow of the verdict card on /judge at 390px, and the filled RotateCcw icon. Test data left in preview DB: user TEST_Gift (test_gift_1796035126898@example.com), its 'Design Team' demo group 127b1014-210a-41ef-a8c7-8a39ec84526b and one TEST_ verdict.",
+  "updated_files": [],
+  "success_percentage": "frontend: 100% of the requested checks passed (2 unrelated minor findings noted)",
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true"
+}

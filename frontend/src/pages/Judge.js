@@ -262,7 +262,7 @@ export default function Judge() {
                 <VerdictCard v={verdict} />
                 <div className="mt-6 flex flex-wrap gap-3">
                   <button className="btn btn-red" onClick={share} disabled={sharing} data-testid="judge-share-button"><Share2 size={18} aria-hidden="true" /> {sharing ? "Wrapping the card…" : "Share"}</button>
-                  <button className="btn btn-cream" onClick={() => { setVerdict(null); setDesc(""); setClues([]); setPhoto(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} data-testid="judge-another-button"><RotateCcw size={16} aria-hidden="true" /> Judge another</button>
+                  <button className="btn btn-outline-light" onClick={() => { setVerdict(null); setDesc(""); setClues([]); setPhoto(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} data-testid="judge-another-button"><RotateCcw size={16} aria-hidden="true" /> Judge another</button>
                 </div>
               </div>
               <SantaFrame says={reaction(verdict.score)} mood={verdictSantaMood} plaque="Case closed" testId="judge-verdict-santa" />
