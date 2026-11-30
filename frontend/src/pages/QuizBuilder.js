@@ -74,7 +74,7 @@ function ScoreChips({ value, onChange, disabled, testPrefix }) {
   );
 }
 
-function TemplateCard({ t, added, onAdd }) {
+function TemplateCard({ t, added, onAdd, locked = false }) {
   return (
     <article className={`tmpl-card ${added ? "is-added" : ""}`} data-testid={`template-${t.id}`}>
       <header className="tmpl-head">
@@ -82,7 +82,7 @@ function TemplateCard({ t, added, onAdd }) {
         {added ? (
           <span className="tmpl-added" aria-live="polite">Added ✓</span>
         ) : (
-          <button type="button" className="btn btn-red btn-sm" onClick={() => onAdd(t)} data-testid={`template-add-${t.id}`}>
+          <button type="button" className="btn btn-red btn-sm" onClick={() => onAdd(t)} disabled={locked} aria-disabled={locked || undefined} data-testid={`template-add-${t.id}`}>
             <Plus size={14} aria-hidden="true" /> Add
           </button>
         )}
@@ -390,7 +390,7 @@ export default function QuizBuilder() {
                   <p className="m-0 italic">No templates match that search.</p>
                 ) : (
                   visibleTemplates.map((t) => (
-                    <TemplateCard key={t.id} t={t} added={addedIds.has(t.id)} onAdd={addQuestionFromTemplate} />
+                    <TemplateCard key={t.id} t={t} added={addedIds.has(t.id)} onAdd={addQuestionFromTemplate} locked={locked} />
                   ))
                 )}
               </div>
@@ -471,11 +471,13 @@ export default function QuizBuilder() {
           </>
         )}
 
+        {mode !== "preview" && (
         <div className="qb-savebar sticky bottom-4 mt-10 flex flex-wrap items-center justify-end gap-3 rounded-full bg-[color:var(--night)] px-4 py-3 shadow-lg">
           <span className="mr-auto text-sm italic text-[color:var(--cream-text)]">{dirty ? "Unsaved changes" : (published ? "Published" : "Saved")}{anyProblem && " · fix the questions marked in red before publishing"}</span>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => save({ thenPublish: false })} disabled={busy || locked} data-testid="quiz-save-button">Save draft</button>
           <button type="button" className="btn btn-red" onClick={() => save({ thenPublish: true })} disabled={busy || locked || anyProblem} data-testid="quiz-publish-button"><Send size={16} aria-hidden="true" /> {published ? "Save & re-notify" : "Publish quiz"}</button>
         </div>
+        )}
       </div>
     </div>
   );

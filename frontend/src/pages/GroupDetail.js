@@ -73,7 +73,8 @@ export default function GroupDetail() {
   const quizMax = g.quiz_max || 0;
   const missingQuiz = quizPublished ? g.members.filter((m) => !m.is_leader && !m.quiz_taken) : [];
   const noWishes = g.members.filter((m) => m.wish_count === 0);
-  const pendingInvites = (g.invites || []).filter((i) => !i.joined);
+  // The fake (demo) invite row only ever appears inside demo groups.
+  const pendingInvites = (g.invites || []).filter((i) => !i.joined && (!i.demo || g.demo));
   const link = `${window.location.origin}/join/${g.invite_code}`;
   const enough = g.members.length >= g.min_members;
   const d = daysUntil(g.exchange_date);
@@ -210,7 +211,7 @@ export default function GroupDetail() {
                 <Link to="/wishlist" className="btn btn-ghost btn-sm" data-testid="group-wishlist-link">{me?.wish_count ? "Edit wishlist" : "Write wishlist"}</Link>
               </li>
               <li className="flex flex-wrap items-center justify-between gap-2">
-                <span>{g.drawn ? "Names are drawn. Your gift is waiting." : "Waiting for the organiser to draw names"}</span>
+                <span>{g.drawn ? "Names are drawn. Your gift is waiting." : g.is_organiser ? "Everyone’s in? Draw names from the Organiser’s desk below." : "Waiting for the organiser to draw names"}</span>
                 {g.drawn && <Link to={`/groups/${id}/draw`} className="btn btn-red btn-sm" data-testid="group-open-gift-link"><Gift size={16} aria-hidden="true" /> Open your gift</Link>}
               </li>
             </ul>

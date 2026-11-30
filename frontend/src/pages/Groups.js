@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { CalendarDays, Users, Sparkles, Crown } from "lucide-react";
 import { format } from "date-fns";
@@ -102,12 +102,51 @@ function JoinGroup() {
 
 export default function Groups() {
   const [groups, setGroups] = useState(null);
+  const [demoUnlocked, setDemoUnlocked] = useState(false);
   const [demoBusy, setDemoBusy] = useState(false);
   const nav = useNavigate();
+  const [params] = useSearchParams();
+  const demoParam = params.get("demo") === "1";
 
   useEffect(() => {
-    api.get("/groups").then((r) => setGroups(r.data.groups)).catch((e) => { toast.error(errMsg(e)); setGroups([]); });
+    api.get("/groups")
+      .then((r) => { setGroups(r.data.groups); setDemoUnlocked(!!r.data.demo_unlocked); })
+      .catch((e) => { toast.error(errMsg(e)); setGroups([]); });
   }, []);
+
+  // Opened with ?demo=1: show the demo card and remember it for this person's later visits.
+  useEffect(() => {
+    if (!demoParam) return;
+    setDemoUnlocked(true);
+    api.post("/demo/unlock").catch(() => {});
+  }, [demoParam]);
+
+  const realGroups = (groups || []).filter((g) => !g.demo);
+  const demoGroups = (groups || []).filter((g) => g.demo);
+  const showDemoCard = demoParam || demoUnlocked;
+
+  const renderGroup = (g) => {
+    const d = daysUntil(g.exchange_date);
+    return (
+      <li key={g.id}>
+        <Link to={`/groups/${g.id}`} className="lace lace-quilt lace-compact block no-underline transition-transform hover:-translate-y-1" data-testid={`groups-item-${g.id}`}>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="label-mono text-[color:var(--card-pine)]">{g.demo ? "Demo group" : g.is_organiser ? "You organise this" : "Member"}</span>
+              <h3 className="m-0 mt-1 text-2xl font-extrabold">{g.name}</h3>
+            </div>
+            <span className={`label-mono rounded-full px-3 py-1 ${g.drawn ? "bg-[color:var(--pine)] text-[color:var(--cream-text)]" : "bg-[color:var(--blush)] text-[color:var(--ink)]"}`}>{g.drawn ? "Drawn" : "Open"}</span>
+          </div>
+          <p className="m-0 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[.98rem]">
+            <span className="inline-flex items-center gap-1"><Users size={16} aria-hidden="true" /> {plural(g.member_count, "member")}</span>
+            <span>Budget {money(g.budget, g.currency)}</span>
+            <span>{niceDate(g.exchange_date)}{d != null && d >= 0 ? ` · ${d === 0 ? "today!" : `${d} days to go`}` : ""}</span>
+          </p>
+          {g.is_organiser && <span className="mt-2 inline-flex items-center gap-1 text-sm italic text-[color:var(--red)]"><Crown size={14} aria-hidden="true" /> Organiser tools inside</span>}
+        </Link>
+      </li>
+    );
+  };
 
   const openDemo = async () => {
     setDemoBusy(true);
@@ -127,44 +166,33 @@ export default function Groups() {
         <PageTitle script="Your groups" plain="Every office has one. Some have three." testId="groups-title" />
         {groups === null ? (
           <Spinner />
-        ) : groups.length === 0 ? (
-          <p className="mb-10 text-center text-lg italic text-[color:var(--gold-soft)]" data-testid="groups-empty">No groups yet. Start one, join one, or try the demo below.</p>
+        ) : realGroups.length === 0 ? (
+          <p className="mb-10 text-center text-lg italic text-[color:var(--gold-soft)]" data-testid="groups-empty">{showDemoCard ? "No groups yet. Start one, join one, or try the demo below." : "No groups yet. Start one or join one."}</p>
         ) : (
           <ul className="m-0 mb-12 grid list-none gap-7 p-0 md:grid-cols-2" data-testid="groups-list">
-            {groups.map((g) => {
-              const d = daysUntil(g.exchange_date);
-              return (
-                <li key={g.id}>
-                  <Link to={`/groups/${g.id}`} className="lace lace-quilt lace-compact block no-underline transition-transform hover:-translate-y-1" data-testid={`groups-item-${g.id}`}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <span className="label-mono text-[color:var(--card-pine)]">{g.demo ? "Demo group" : g.is_organiser ? "You organise this" : "Member"}</span>
-                        <h3 className="m-0 mt-1 text-2xl font-extrabold">{g.name}</h3>
-                      </div>
-                      <span className={`label-mono rounded-full px-3 py-1 ${g.drawn ? "bg-[color:var(--pine)] text-[color:var(--cream-text)]" : "bg-[color:var(--blush)] text-[color:var(--ink)]"}`}>{g.drawn ? "Drawn" : "Open"}</span>
-                    </div>
-                    <p className="m-0 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[.98rem]">
-                      <span className="inline-flex items-center gap-1"><Users size={16} aria-hidden="true" /> {plural(g.member_count, "member")}</span>
-                      <span>Budget {money(g.budget, g.currency)}</span>
-                      <span>{niceDate(g.exchange_date)}{d != null && d >= 0 ? ` · ${d === 0 ? "today!" : `${d} days to go`}` : ""}</span>
-                    </p>
-                    {g.is_organiser && <span className="mt-2 inline-flex items-center gap-1 text-sm italic text-[color:var(--red)]"><Crown size={14} aria-hidden="true" /> Organiser tools inside</span>}
-                  </Link>
-                </li>
-              );
-            })}
+            {realGroups.map(renderGroup)}
           </ul>
+        )}
+        {demoGroups.length > 0 && (
+          <section className="mb-12" aria-labelledby="groups-demo-heading" data-testid="groups-demo-section">
+            <h2 id="groups-demo-heading" className="groups-demo-heading" data-testid="groups-demo-heading">Demo</h2>
+            <ul className="m-0 grid list-none gap-7 p-0 md:grid-cols-2" data-testid="groups-demo-list">
+              {demoGroups.map(renderGroup)}
+            </ul>
+          </section>
         )}
         <div className="grid gap-8 md:grid-cols-2">
           <CreateGroup onCreated={(g) => nav(`/groups/${g.id}`)} />
           <div className="flex flex-col gap-8">
             <JoinGroup />
+            {showDemoCard && (
             <div className="lace lace-quilt" data-testid="groups-demo-card">
               <span className="label-mono text-[color:var(--cream-text)]">Demo mode</span>
               <h2 className="m-0 mt-1 flex items-center gap-2 text-2xl font-extrabold"><Sparkles size={20} aria-hidden="true" /> Try the Design Team</h2>
               <p className="m-0 mt-2">A ready-made group of 8 (you, Ananya, Rohit, Meera, Kabir, Zoya, Arjun and Priya) with wishlists and quiz results filled in. Perfect for a walkthrough.</p>
               <button className="btn btn-cream mt-4" onClick={openDemo} disabled={demoBusy} data-testid="groups-open-demo-button">{demoBusy ? "Setting the table…" : "Open the demo group"}</button>
             </div>
+            )}
           </div>
         </div>
       </div>

@@ -63,5 +63,12 @@ BAD_LIST_IDEAS = [
     "A single festive sock",
     "A motivational cat poster",
     "Beautifully wrapped office stationery",
-    "A 2025 diary",
+    "A {next_year} diary",
 ]
+
+
+def bad_list_ideas() -> list:
+    """Light-hearted ideas with the diary year always set to next year."""
+    from datetime import datetime, timezone
+    ny = datetime.now(timezone.utc).year + 1
+    return [i.replace("{next_year}", str(ny)) for i in BAD_LIST_IDEAS]

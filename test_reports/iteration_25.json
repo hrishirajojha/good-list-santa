@@ -1,0 +1,12 @@
+{
+  "summary": "Tested demo-hiding changes on preview via API script (/app/tests/test_demo_hide.py, 21/21 pass) and Playwright. Demo card hidden for fresh users, unlocked via ?demo=1 and persists server-side across reload/new token/new browser context. Demo groups appear only under 'Demo' heading (groups-demo-list), never in groups-list. Privacy verified: another user gets 404 on demo code lookup, join, detail, santas-list, my-match, quiz; /join/{demoCode} shows 'doesn't match any group'; no membership created. Real group has no Reset demo/(demo) invite row; real join flow works. Owner can reset demo. No console errors.",
+  "backend_issues": {"critical_bugs": [], "flaky_endpoints": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [{"flow": "/groups with demo group but no real groups", "issue": "Minor copy: empty text reads 'No groups yet. Start one, join one, or try the demo below.' even though the user already has a demo group under the Demo heading (and the demo card is shown below). Cosmetic only.", "affected_selectors": ["[data-testid=groups-empty]"]}]},
+  "passed_tests": ["Fresh user: no demo card/section, correct empty text", "?demo=1 unlock persists (nav, reload, re-signin, new context)", "Demo group only under Demo section; real group only in groups-list", "U2 privacy: list, code lookup 404, join 404, detail/santas-list/my-match/quiz 404, join page error", "Real group: no reset demo, no (demo) invite row, normal pending invite, join 200", "Owner reset demo works; reset on real group returns 400", "No console errors"],
+  "test_report_links": ["/app/tests/test_demo_hide.py"],
+  "action_item_for_main_agent": "",
+  "updated_files": ["/app/tests/test_demo_hide.py"],
+  "success_percentage": "backend 100%, frontend 100%",
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true"
+}

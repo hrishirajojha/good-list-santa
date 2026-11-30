@@ -26,7 +26,7 @@ from starlette.middleware.cors import CORSMiddleware
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-from quiz_data import EXAMPLE_QUESTIONS, DEFAULT_PASS_PCT, BAD_LIST_IDEAS  # noqa: E402
+from quiz_data import EXAMPLE_QUESTIONS, DEFAULT_PASS_PCT, bad_list_ideas  # noqa: E402
 from quiz_templates import QUIZ_TEMPLATES, CATEGORIES as TEMPLATE_CATEGORIES  # noqa: E402
 from demo_data import DEMO_MEMBERS, DEMO_PENDING_INVITE, DEMO_EMAIL_DOMAIN  # noqa: E402
 from santa_ai import judge_gift  # noqa: E402
@@ -376,6 +376,9 @@ async def get_group_for_member(group_id: str, user: dict) -> dict:
     g = await db.groups.find_one({"id": group_id}, {"_id": 0})
     if not g:
         raise HTTPException(404, "Group not found")
+    # Demo groups are private to the person who created them.
+    if g.get("demo") and g["organiser_id"] != user["id"]:
+        raise HTTPException(404, "Group not found")
     if not await db.memberships.find_one({"group_id": group_id, "user_id": user["id"]}):
         raise HTTPException(403, "You're not in this group")
     return g
@@ -451,6 +454,8 @@ async def group_list(user=Depends(current_user)):
     mems = await db.memberships.find({"user_id": user["id"]}, {"_id": 0}).to_list(200)
     gids = [m["group_id"] for m in mems]
     groups = await db.groups.find({"id": {"$in": gids}}, {"_id": 0}).sort("created_at", -1).to_list(200)
+    # Never list someone else's demo group.
+    groups = [g for g in groups if not g.get("demo") or g["organiser_id"] == user["id"]]
     counts = {c["_id"]: c["n"] async for c in db.memberships.aggregate(
         [{"$match": {"group_id": {"$in": gids}}}, {"$group": {"_id": "$group_id", "n": {"$sum": 1}}}])}
     my_results = {r["group_id"]: r for r in await db.quiz_results.find(
@@ -464,13 +469,22 @@ async def group_list(user=Depends(current_user)):
         q = None if gp["is_organiser"] else my_results.get(g["id"])
         gp["my_quiz"] = {"status": q.get("status"), "score": q.get("score"), "max": q.get("max")} if q else None
         out.append(gp)
-    return {"groups": out}
+    has_demo = any(g.get("demo") for g in groups)
+    return {"groups": out, "demo_unlocked": bool(user.get("demo_unlocked")) or has_demo}
+
+
+@api.post("/demo/unlock")
+async def demo_unlock(user=Depends(current_user)):
+    """Opened /groups?demo=1: remember it so the demo card keeps showing for this person."""
+    await db.users.update_one({"id": user["id"]}, {"$set": {"demo_unlocked": True}})
+    return {"demo_unlocked": True}
 
 
 @api.get("/groups/code/{code}")
 async def group_by_code(code: str):
     g = await db.groups.find_one({"invite_code": code.strip().upper()}, {"_id": 0})
-    if not g:
+    # Demo invite codes behave like unknown codes for everyone (demo groups are private).
+    if not g or g.get("demo"):
         raise HTTPException(404, "That code doesn't match any group. Check for typos?")
     org = await db.users.find_one({"id": g["organiser_id"]}, {"_id": 0})
     return {"id": g["id"], "name": g["name"], "organiser_name": org["name"] if org else "",
@@ -485,7 +499,7 @@ async def group_join(body: JoinIn, user=Depends(current_user)):
     if not g:
         raise HTTPException(404, "That code doesn't match any group. Check for typos?")
     if g.get("demo") and g["organiser_id"] != user["id"]:
-        raise HTTPException(403, "That's a demo group. Start your own, it takes ten seconds")
+        raise HTTPException(404, "That code doesn't match any group. Check for typos?")
     existing = await db.memberships.find_one({"group_id": g["id"], "user_id": user["id"]})
     if existing:
         return {"group_id": g["id"], "already": True}
@@ -812,7 +826,7 @@ async def my_match(group_id: str, user=Depends(current_user)):
     # Wishlist is visible to the assigned Santa for BOTH Good and Bad lists.
     # Good: it's the required source. Bad: it's optional, but still readable.
     match["wishlist"] = await wishes_of(rec["id"])
-    match["ideas"] = [] if a["recipient_status"] == "good" else BAD_LIST_IDEAS
+    match["ideas"] = [] if a["recipient_status"] == "good" else bad_list_ideas()
     # Claims this Santa has made against the recipient's wishes
     claims = await db.wish_claims.find(
         {"group_id": group_id, "santa_id": user["id"]}, {"_id": 0}
@@ -926,6 +940,8 @@ async def _seed_demo_members(g: dict, creator: dict) -> None:
 
 @api.post("/demo")
 async def demo_start(user=Depends(current_user)):
+    if not user.get("demo_unlocked"):
+        await db.users.update_one({"id": user["id"]}, {"$set": {"demo_unlocked": True}})
     g = await db.groups.find_one({"organiser_id": user["id"], "demo": True}, {"_id": 0})
     if g:
         return group_public(g)

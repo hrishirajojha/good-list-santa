@@ -1,0 +1,28 @@
+{
+  "summary": "Tested the 4 polish changes on PREVIEW with TEST_ users (API setup + Playwright). All 4 changes work as specified. Two unrelated issues noticed: a console error on the draw page and a mobile layout overflow in the quiz library.",
+  "backend_issues": {"critical_bugs": [], "flaky_endpoints": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "QuizBuilder mobile Templates tab", "issue": "quiz-library card is 828px wide in a 390px viewport (same when unlocked). 'Santa's favourites' / 'Surprise me' labels and template Add buttons are clipped off the right edge. Probably pre-existing, not caused by this change.", "selector": "[data-testid=quiz-library]", "fix_priority": "MEDIUM"},
+      {"component": "DrawPage (/groups/{id}/draw)", "issue": "Console error x3: '<rect> attribute height: A negative value is not valid. (-185)'. Not related to this change.", "selector": "/groups/:id/draw", "fix_priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_tests": [
+    "Organiser pre-draw to-do line is exactly 'Everyone’s in? Draw names from the Organiser’s desk below.'",
+    "Member pre-draw line still 'Waiting for the organiser to draw names'",
+    "After draw both organiser and member see 'Names are drawn. Your gift is waiting.'",
+    "Unlocked editor: template-add-* (26), quiz-favourites and quiz-surprise are enabled and add questions",
+    "Locked editor (after member submit) on desktop and on the mobile Templates tab: all 26 template-add-* buttons, quiz-favourites and quiz-surprise are disabled. Normal click is blocked and force-click does not change the question count (10 of 10). PUT quiz while locked returns 409",
+    "Preview mode: .qb-savebar, quiz-save-button and quiz-publish-button are not rendered (draft and locked states). On desktop and mobile the last question's answers are fully visible, with space below and nothing covering them. Back to edit restores the save bar and Save draft works ('Saved.')",
+    "Bad-list recipient: GET /my-match ideas = ['A single festive sock','A motivational cat poster','Beautifully wrapped office stationery','A 2027 diary'], no 2025. /match-wishlist ideas list shows 'A 2027 diary'; /draw page has no '2025'",
+    "No console errors on the group page, quiz editor, quiz-take and match-wishlist pages"
+  ],
+  "test_report_links": [],
+  "success_percentage": "backend: 100%, frontend: 100% for requested changes (2 unrelated observations)",
+  "updated_files": [],
+  "action_item_for_main_agent": "Requested polish is verified. Optional, unrelated to this change: (1) fix the mobile overflow of .qb-library in QuizBuilder (card is 828px wide on a 390px viewport; likely a grid child needs min-w-0), (2) fix the negative SVG <rect> height console error on DrawPage. TEST_ groups and users were left in the preview DB (no delete endpoint was used).",
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true"
+}
