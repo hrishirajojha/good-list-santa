@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const MOODS = ["good", "meh", "bad"];
 const MOOD_ALT = {
@@ -159,8 +160,19 @@ const STOCKING_COLOURS = [
 export function Stocking({ member, index, isYou }) {
   const c = STOCKING_COLOURS[index % STOCKING_COLOURS.length];
   const pid = `vel-${index}`;
+  const fullName = String(member.name || "").trim();
+  const shortName = isYou ? "You" : (fullName.split(/\s+/)[0] || fullName);
   return (
     <li className="stocking-item" data-testid="group-member-stocking">
+      <Popover>
+      <PopoverTrigger asChild>
+      <button
+        type="button"
+        className="stocking-btn"
+        title={fullName}
+        aria-label={`${fullName}${isYou ? " (you)" : ""}. Show full name`}
+        data-testid={`stocking-button-${index}`}
+      >
       <svg className="swag" viewBox="0 0 96 26" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 4 Q48 26 96 4" stroke="#E8B64C" strokeWidth="3" fill="none" />
         <path d="M0 4 Q48 26 96 4" stroke="#fff1c4" strokeWidth="1" strokeDasharray="2 6" fill="none" />
@@ -193,8 +205,14 @@ export function Stocking({ member, index, isYou }) {
           </text>
         </svg>
       </div>
-      <span className="stocking-name" title={member.name} data-testid={`stocking-name-${index}`}>{isYou ? "You" : (String(member.name || "").trim().split(/\s+/)[0] || member.name)}</span>
+      <span className="stocking-name" data-testid={`stocking-name-${index}`}>{shortName}</span>
       <span className="stocking-tag">{member.role === "organiser" ? "Organiser" : member.quiz_taken ? "Quiz done" : "No quiz yet"}</span>
+      </button>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" sideOffset={6} collisionPadding={12} className="stocking-pop" data-testid={`stocking-fullname-${index}`}>
+        <span className="stocking-pop-name">{fullName}{isYou ? " (you)" : ""}</span>
+      </PopoverContent>
+      </Popover>
     </li>
   );
 }

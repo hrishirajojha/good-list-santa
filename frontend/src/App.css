@@ -278,6 +278,17 @@ textarea.ss-input { min-height: 110px; resize: vertical; line-height: 1.5; }
 .stocking-item:nth-child(2n) .hang { animation-delay: -1.7s; animation-duration: 5.6s; }
 .stocking-item:nth-child(3n) .hang { animation-delay: -3.1s; }
 @keyframes sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+/* Stocking as a tap target: phones can't hover, so a tap opens the full-name tag */
+.stocking-btn { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0 0 6px; margin: 0; background: none; border: 0; border-radius: 14px; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: 44px; }
+.stocking-btn:hover .stocking-name, .stocking-btn[data-state="open"] .stocking-name { color: var(--gold-soft); }
+.stocking-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.stocking-btn:active .hang svg { transform: scale(.97); }
+.stocking-btn .hang svg { transition: transform .15s ease; }
+.stocking-pop { width: auto; max-width: min(260px, 80vw); padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(232,182,76,.55); background: rgba(251,244,234,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #3A0A12; box-shadow: 0 8px 24px rgba(18,6,8,.35); text-align: center; }
+.stocking-pop-name { font: 700 .95rem/1.3 var(--font-body); overflow-wrap: anywhere; }
+/* Padlock badge in the group header once names are drawn */
+.closed-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(232,182,76,.6); background: rgba(43,8,16,.55); color: var(--cream-text); font: 700 .875rem/1.2 var(--font-body); letter-spacing: 0; }
+.closed-badge svg { color: var(--gold); }
 .stocking-name { margin-top: 4px; font: 400 .95rem var(--serif); color: var(--cream-text); text-align: center; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stocking-tag { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-soft); }
 

@@ -173,3 +173,7 @@
 4 Match wishlist: subtitle "Pick something from their wishlist."; organiser empty state "Drop them a hint."
 5 Wishlist: /groups now returns my_quiz; button -> /groups/:id/quiz, result "Bad list · 1/6", Quizmaster for organiser, /groups when several groups.
 6 Toasts bottom-center. 7 Bow: transparent hit rect injected into #bowG. 8 Group closed card self-start. 9 Stocking first names + title. 10 Footer link exact URL.
+
+## Phase: Closed badge + stocking name tags — Status: COMPLETED (iteration_22)
+- GroupDetail header: .closed-badge with Lock icon "Group closed · names drawn" when g.drawn.
+- Stockings are buttons with shadcn Popover (side=bottom) showing full name on tap/click; title attr for desktop hover; keyboard focus ring.

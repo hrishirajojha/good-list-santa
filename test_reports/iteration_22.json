@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only test of Closed Group badge and tappable stocking name popovers. Created TEST_ group (3 members, quiz published, 1 member took quiz), tested before/after draw on desktop 1920x1080 and mobile 390x844 (touch). All requirements pass; only a minor cosmetic overlap on mobile.",
+  "backend_issues": {},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "Stocking popover on mobile (390x844)",
+        "issue": "Popover (side=top) for stockings overlaps and covers the 'Group closed' badge (and sits tight against the subtitle) when the group is drawn; it intercepts taps on the badge while open. Cosmetic only; outside tap still closes it.",
+        "selector": "[data-testid^='stocking-fullname-'] / [data-testid='group-closed-badge']",
+        "fix_priority": "LOW"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_tests": [
+    "Badge absent before draw; present after draw with 1 svg padlock and text 'Group closed · names drawn'; light text on dark maroon (good contrast), single line, no horizontal overflow on 390px",
+    "Stocking names show first name only; self shows 'You'; tags Organiser / Quiz done / No quiz yet render",
+    "title attr = full name on each stocking-button-N",
+    "Desktop click opens popover with full name; Esc closes it",
+    "Keyboard: Tab moves focus to next stocking, 3px solid outline visible, Enter and Space open popover",
+    "Mobile tap opens popover with full two-word name; tapping another stocking switches (only 1 popover open); self popover shows '(you)'; tapping elsewhere closes it",
+    "Touch target 96x181 (>=44x44)",
+    "No page errors / console errors (only PostHog bot warning + canvas warning)",
+    "Group page cards (to-do, 'Group closed' invite card) render unchanged"
+  ],
+  "test_report_links": [],
+  "success_percentage": "frontend: 100% functional (1 low cosmetic note)",
+  "updated_files": [],
+  "action_item_for_main_agent": "Optional: on mobile, consider side=bottom or collisionPadding for the stocking popover so it does not cover the closed badge. Note: Garland is only used in GroupDetail (JoinPage does not use it), so no regression there. Test data created with TEST_ prefix: group id 065d1d34-10fc-4469-bc40-09cc2020ba57 (and one earlier orphan TEST_Closed group); no deletion API used.",
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true"
+}

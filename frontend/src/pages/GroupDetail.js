@@ -171,6 +171,11 @@ export default function GroupDetail() {
           <p className="label-mono m-0 mt-2 text-[color:var(--cream-text)]" data-testid="group-meta">
             Budget {money(g.budget, g.currency)} · Exchange {niceDate(g.exchange_date)}{d != null && d >= 0 ? ` · ${d} days to go` : ""} · {plural(g.members.length, "stocking")}
           </p>
+          {g.drawn && (
+            <span className="closed-badge" data-testid="group-closed-badge">
+              <Lock size={14} aria-hidden="true" /> Group closed · names drawn
+            </span>
+          )}
         </header>
 
         <Garland members={g.members} meId={user.id} />
