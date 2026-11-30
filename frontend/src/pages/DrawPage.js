@@ -36,6 +36,51 @@ export default function DrawPage() {
       .catch((e) => toast.error(errMsg(e)));
   }, [id]);
 
+  // Badge status comes from the SAME source as Santa's list (/santas-list), falling back to the
+  // backend's list_status (computed with the same logic). Never defaults to Good list.
+  const [listStatus, setListStatus] = useState(null);
+  const giftFrameRef = useRef(null);
+  // The gift frame stays invisible until onLoad has installed the badge guard + text, so the
+  // file's built-in "On the Good list" can never flash (already-opened gifts reveal instantly).
+  const [frameReady, setFrameReady] = useState(false);
+  useEffect(() => {
+    if (!data?.match) return;
+    const fallback = ["quizmaster", "good", "bad", "pending"].includes(data.match.list_status) ? data.match.list_status : "pending";
+    const rid = data.match.id;
+    api.get(`/groups/${id}/santas-list`)
+      .then((r) => {
+        const sl = r.data || {};
+        const has = (k) => Array.isArray(sl[k]) && sl[k].some((m) => m && m.id === rid);
+        setListStatus(rid ? (has("quizmaster") ? "quizmaster" : has("good") ? "good" : has("bad") ? "bad" : has("pending") ? "pending" : fallback) : fallback);
+      })
+      .catch(() => setListStatus(fallback));
+  }, [data, id]);
+
+  // Write the badge into the gift iframe; re-assert if gift.html resets it (it defaults to "On the Good list").
+  const applyBadge = (frame, ls) => {
+    try {
+      const doc = frame && frame.contentDocument;
+      const el = doc && doc.getElementById("status");
+      if (!el || !ls) return;
+      const text = ls === "quizmaster" ? "Quizmaster" : ls === "good" ? "On the Good list" : ls === "bad" ? "On the Bad list" : "Not judged yet";
+      const set = () => {
+        if (el.textContent !== text) el.textContent = text;
+        el.classList.toggle("bad", ls === "bad");
+        el.setAttribute("data-ss-status", ls);
+        el.classList.add("ss-ready");
+      };
+      set();
+      if (!el.__ssObs) {
+        el.__ssObs = new MutationObserver(() => { const cur = el.getAttribute("data-ss-status"); if (cur && el.textContent !== el.__ssText) set(); });
+      }
+      el.__ssText = text;
+      el.__ssObs.disconnect();
+      el.__ssObs.observe(el, { childList: true, characterData: true, subtree: true });
+    } catch { /* cross-document access failed; badge stays hidden rather than wrong */ }
+  };
+  useEffect(() => { if (unwrapOpen && listStatus) applyBadge(giftFrameRef.current, listStatus); }, [listStatus, unwrapOpen]);
+  useEffect(() => { if (!unwrapOpen) setFrameReady(false); }, [unwrapOpen]);
+
   // Opened state lives in the database (match.opened); refresh it whenever the match loads.
   useEffect(() => { if (data?.match) setAlreadyOpened(!!data.match.opened); }, [data]);
 
@@ -281,6 +326,7 @@ export default function DrawPage() {
             title="Your Secret Santa gift"
             src={`/gift.html?${params.toString()}`}
             className="gift-frame"
+            style={{ opacity: frameReady ? 1 : 0, transition: "opacity .2s ease" }}
             data-testid="gift-iframe"
             onLoad={(e) => {
               const f = e.currentTarget;
@@ -295,11 +341,15 @@ export default function DrawPage() {
                   st.textContent = ".gift:not(.done) #cardActions, .gift:not(.done) .card a.wish { visibility: hidden !important; pointer-events: none !important; } .unwrap-pattern { display: none !important; }";
                   doc.head.appendChild(st);
                 }
-                // Badge uses the same status as Santa's list (backend list_status).
-                const LS = data.match.list_status;
-                const badge = LS === "quizmaster" ? "Quizmaster" : LS === "good" ? "On the Good list" : LS === "bad" ? "On the Bad list" : "Not judged yet";
-                const stEl = doc.getElementById("status");
-                if (stEl) stEl.textContent = badge;
+                // Badge: same source as Santa's list. Hidden until the real status is written.
+                if (doc && !doc.getElementById("ss-badge-guard")) {
+                  const bg = doc.createElement("style");
+                  bg.id = "ss-badge-guard";
+                  bg.textContent = ".card #status:not(.ss-ready) { visibility: hidden !important; }";
+                  doc.head.appendChild(bg);
+                }
+                giftFrameRef.current = f;
+                applyBadge(f, listStatus);
                 // Make the whole bow + both tails one drag target: a transparent hit area inside
                 // #bowG (inherits its pointer-events, so it switches off once the ribbon is untied).
                 const bowG = doc.getElementById("bowG");
@@ -313,6 +363,7 @@ export default function DrawPage() {
                   bowG.insertBefore(hit, bowG.firstChild);
                 }
               } catch {}
+              setFrameReady(true);
               // Soft ribbon-rustle and paper-tear sounds, synthesised from the parent.
               try {
                 if (giftSoundsOffRef.current) giftSoundsOffRef.current();

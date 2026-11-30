@@ -792,7 +792,7 @@ async def my_match(group_id: str, user=Depends(current_user)):
     if not a:
         return {"drawn": True, "match": None, "group": group_public(g)}
     rec = await db.users.find_one({"id": a["recipient_id"]}, {"_id": 0})
-    match = {"name": rec["name"], "initials": initials(rec["name"]), "status": a["recipient_status"],
+    match = {"id": rec["id"], "name": rec["name"], "initials": initials(rec["name"]), "status": a["recipient_status"],
              "score": a["recipient_score"], "max": a.get("recipient_max"),
              "is_leader": a.get("recipient_is_leader", False),
              "waved_through": a.get("waved_through", False)}

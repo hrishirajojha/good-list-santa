@@ -1,0 +1,31 @@
+{
+  "summary": "Created group with TEST_ users A(organiser),B(passed),C(failed),D(not taken); drew with force. Backend my-match has match.id + list_status, matches /santas-list column for all 4 members (A->D pending, B->C bad, C->A quizmaster, D->B good). UI (Playwright, rAF sampling inside gift iframe): fresh unwrap path (?opened=0, untie + tear via assist buttons) final badge correct for all 4 (Quizmaster / Not judged yet / On the Bad list with .bad / On the Good list) and 'On the Good list' never really visible on wrong recipients (before guard install the status has zero rect/ opacity 0 / covered by paper canvas). Santa's list page renders Quizmaster column with organiser. Esc closes overlay. BUT already-opened path (reload /draw without ?opened=0) has an intermittent brief faint flash of default 'On the Good list' for Quizmaster/Not-judged recipients before the guard is applied.",
+  "backend_issues": {"critical_bugs": [], "flaky_endpoints": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "DrawPage gift iframe (already-opened path)",
+        "issue": "When opened=1 gift.html adds .done immediately on DOM-interactive and fades the card in; the #ss-badge-guard style and badge text are only installed in the iframe onLoad (readyState complete, ~100-300ms later). In 1 of 3 runs for organiser recipient the card was at opacity ~0.15 showing 'On the Good list' before switching to 'Quizmaster'. Across the 2 recipients (A: Not judged yet, C: Quizmaster) the automated sampler caught 1-2 frames of wrong visible text on reload path. Fresh-unwrap path is clean.",
+        "selector": "[data-testid=gift-iframe] #status",
+        "fix_priority": "MEDIUM"
+      }
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed_tests": [
+    "GET /my-match includes match.id and list_status for all 4 members",
+    "list_status equals santas-list column (quizmaster/good/bad/pending) for all members",
+    "Draw without force returns 409 when D has not taken quiz; force draw works",
+    "Fresh unwrap badge: Quizmaster (C->A), Not judged yet (A->D), On the Bad list with .bad (B->C), On the Good list (D->B)",
+    "Reload (already-opened) path final badge correct for all 4",
+    "Esc closes gift overlay",
+    "Santa's list page still shows Quizmaster column with organiser"
+  ],
+  "test_report_links": ["/tmp/setup.py"],
+  "success_percentage": "backend 100%, frontend ~90% (final states all correct; transient flash on reopen path)",
+  "updated_files": [],
+  "action_item_for_main_agent": "Optional: close the early-flash gap on the already-opened path by installing #ss-badge-guard (and badge text) before first paint - e.g. keep the iframe visibility:hidden (or opacity 0) until onLoad has applied the badge, or inject the guard from a DOMContentLoaded listener on iframe.contentWindow / poll contentDocument right after mount. Also benign console error repeated in gift iframe: '<rect> attribute height: A negative value is not valid (-185)' (from gift.html / ss-bow-hit sizing in unchanged file; low priority). Test data (TEST_ group + 4 TEST_ users) left in DB; no delete API used.",
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true"
+}

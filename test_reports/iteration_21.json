@@ -1,0 +1,26 @@
+{
+  "summary": "Verified Quizmaster contrast fix on Santa's list (organiser + member), quizmaster excluded from Not-taken-yet, and the gift-iframe flash fix on the already-opened /draw path (rAF sampling every frame, 3 reloads + 3 same-page reopens for recipient=Quizmaster and recipient=Not judged yet, plus extra 10 runs). No defects found.",
+  "backend_issues": {"critical_bugs": [], "flaky_endpoints": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"flow": "/draw house header", "issue": "Long group names make the script h1 title overlap the subtitle line ('A window for each of you...') at 1920x1080 (minor, pre-existing)", "affected_selectors": ["[data-testid=draw-title]", ".house-sub"]}
+    ]
+  },
+  "passed_tests": [
+    "Quizmaster h2 and crown svg color rgb(107,78,14); contrast vs rgb(246,234,210) = 6.47:1 (>=4.5) as organiser and member",
+    "Organiser only in Quizmaster column, never in Not taken yet; pending shows only non-taken member",
+    "All non-organisers taken -> pending reads 'Everyone’s been judged.' with 0 rows (organiser and member views)",
+    "Reopen path (reload /draw without ?opened): 0 wrong frames and 0 raw 'On the Good list' frames in ~1000 sampled frames; recipient=Quizmaster and recipient=Not judged yet; 3 reloads + 3 same-page reopens each, plus 5 extra runs each",
+    "Fresh path badges: Quizmaster, Not judged yet, On the Bad list (.bad), On the Good list",
+    "Bow drag unties, assist tears paper -> .gift.done, Esc closes overlay, iframe opacity reaches 1"
+  ],
+  "test_report_links": [],
+  "success_percentage": "backend: 100% (no backend changes needed), frontend: 100%",
+  "updated_files": [],
+  "action_item_for_main_agent": "",
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true",
+  "notes": "Created TEST_ groups/users (not deleted: no delete API used). One non-reproducible harness-level failure: a single click on .win.mine right after page load did not open the overlay (1 of ~25 attempts; not reproduced in 10 further runs), likely click racing the house rebuild when data loads."
+}
