@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend-only test on PREVIEW of 'Copy demo link' and gift countdown ribbon. All new behaviour passes on desktop 1920 and phone 390x844. One minor, pre-existing contrast issue found in the demo card.",
+  "backend_issues": {"critical_bugs": [], "flaky_endpoints": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"flow": "/groups?demo=1 demo card", "issue": "'Demo mode' label (label-mono, color rgb(251,244,234)) is cream on the cream inner panel, so it is effectively invisible (contrast ~1:1). Pre-existing, not from this change; use a dark/pine colour like the sibling cards.", "affected_selectors": ["[data-testid=groups-demo-card] .label-mono"]},
+      {"flow": "Gift reveal, group where recipient hasn't taken quiz", "issue": "Info only: backend accepts past/today exchange dates on create (no validation), which is what made edge-case testing possible. Badge shows 'Not judged yet' for force-drawn non-quiz recipients (expected from santas-list pending)", "affected_selectors": ["#status"]}
+    ]
+  },
+  "passed_tests": [
+    "Fresh user on plain /groups: no demo card and no copy button",
+    "/groups?demo=1: card shows Open the demo group + Copy demo link side by side on desktop (same row, 48px tall)",
+    "Phone 390px: buttons wrap into two full-width rows, each 44px tall",
+    "Copy demo link: clipboard.readText() == '<preview origin>/groups?demo=1'; success toast 'Demo link copied. Share it with colleagues.' appears bottom-center",
+    "Opening copied URL as a different fresh user (390px context) shows the demo card",
+    "Countdown 12 days ahead: '12 days until the exchange' (matches local date), placed between #msg and #cardActions, gold rgb(232,182,76) bg / dark rgb(58,10,18) text (~8:1 contrast), no overlap with action button or holly (desktop and mobile)",
+    "Countdown visibility hidden while .gift lacks 'done' (before reveal), visible after reveal",
+    "Already-opened path (reopen /draw without ?opened=0) shows the ribbon immediately and visible",
+    "Edge cases: tomorrow -> '1 day until the exchange'; today -> 'Exchange day is today!'; yesterday (past) -> no ribbon rendered",
+    "Regression: badge text Quizmaster / Not judged yet correct, big bow hidden on reveal, real mouse drag on bow untied ribbon (gift class 'untied'), Esc closes iframe, no console errors (excluding known <rect> warning)"
+  ],
+  "test_report_links": ["/app/tests/setup_iter26.py"],
+  "action_item_for_main_agent": "Optional: fix invisible 'Demo mode' label colour in Groups.js demo card (cream text on cream panel). Nothing else required.",
+  "updated_files": ["/app/tests/setup_iter26.py"],
+  "success_percentage": "backend n/a (not tested), frontend 100% of requested checks",
+  "should_call_test_agent_after_fix": "false",
+  "should_main_agent_test_itself": "true"
+}

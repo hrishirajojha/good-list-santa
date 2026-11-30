@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { CalendarDays, Users, Sparkles, Crown } from "lucide-react";
+import { CalendarDays, Users, Sparkles, Crown, Link2 } from "lucide-react";
 import { format } from "date-fns";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { api, errMsg } from "@/lib/api";
+import { copyText } from "@/lib/clipboard";
 import { money, niceDate, plural, daysUntil } from "@/lib/format";
 import { PageTitle, Spinner } from "@/components/Decor";
 
@@ -187,10 +188,22 @@ export default function Groups() {
             <JoinGroup />
             {showDemoCard && (
             <div className="lace lace-quilt" data-testid="groups-demo-card">
-              <span className="label-mono text-[color:var(--cream-text)]">Demo mode</span>
+              <span className="label-mono text-[color:var(--card-pine)]" data-testid="groups-demo-label">Demo mode</span>
               <h2 className="m-0 mt-1 flex items-center gap-2 text-2xl font-extrabold"><Sparkles size={20} aria-hidden="true" /> Try the Design Team</h2>
               <p className="m-0 mt-2">A ready-made group of 8 (you, Ananya, Rohit, Meera, Kabir, Zoya, Arjun and Priya) with wishlists and quiz results filled in. Perfect for a walkthrough.</p>
-              <button className="btn btn-cream mt-4" onClick={openDemo} disabled={demoBusy} data-testid="groups-open-demo-button">{demoBusy ? "Setting the table…" : "Open the demo group"}</button>
+              <div className="mt-4 flex flex-wrap gap-3">
+              <button className="btn btn-cream" onClick={openDemo} disabled={demoBusy} data-testid="groups-open-demo-button">{demoBusy ? "Setting the table…" : "Open the demo group"}</button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={async () => ((await copyText(`${window.location.origin}/groups?demo=1`))
+                  ? toast.success("Demo link copied. Share it with colleagues.")
+                  : toast.error("Couldn't copy the link."))}
+                data-testid="groups-copy-demo-link-button"
+              >
+                <Link2 size={16} aria-hidden="true" /> Copy demo link
+              </button>
+              </div>
             </div>
             )}
           </div>

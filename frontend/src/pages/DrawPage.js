@@ -8,6 +8,7 @@ import { Spinner } from "@/components/Decor";
 import buildScene from "@/lib/house/buildScene";
 import { useAuth } from "@/context/AuthContext";
 import { cleanHeading } from "@/lib/text";
+import { daysUntil } from "@/lib/format";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -361,6 +362,26 @@ export default function DrawPage() {
                   hit.setAttribute("rx", "40");
                   hit.setAttribute("fill", "transparent");
                   bowG.insertBefore(hit, bowG.firstChild);
+                }
+                // Gift countdown ribbon on the reveal card: days until the group's exchange.
+                const dLeft = daysUntil(g?.exchange_date);
+                const msgEl = doc.getElementById("msg");
+                if (msgEl && dLeft != null && dLeft >= 0 && !doc.getElementById("ss-countdown")) {
+                  if (!doc.getElementById("ss-countdown-style")) {
+                    const cs = doc.createElement("style");
+                    cs.id = "ss-countdown-style";
+                    cs.textContent = ".ss-countdown { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 2px; padding: 5px 20px; background: #E8B64C; color: #3A0A12; font: 700 0.8rem/1.2 var(--body); letter-spacing: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%); box-shadow: inset 0 -2px 0 rgba(122,16,32,.18); } .ss-countdown svg { width: 14px; height: 14px; flex: none; } .gift:not(.done) .ss-countdown { visibility: hidden; }";
+                    doc.head.appendChild(cs);
+                  }
+                  const rib = doc.createElement("span");
+                  rib.id = "ss-countdown";
+                  rib.className = "ss-countdown";
+                  rib.setAttribute("data-testid", "gift-countdown");
+                  rib.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+                  const label = doc.createElement("span");
+                  label.textContent = dLeft === 0 ? "Exchange day is today!" : `${dLeft} ${dLeft === 1 ? "day" : "days"} until the exchange`;
+                  rib.appendChild(label);
+                  msgEl.insertAdjacentElement("afterend", rib);
                 }
               } catch {}
               setFrameReady(true);
