@@ -59,7 +59,7 @@ function TileArt({ kind }) {
           <text x="100" y="138" textAnchor="middle" fontFamily="Averia Serif, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">You{"’"}re</text>
           <text x="100" y="150" textAnchor="middle" fontFamily="Averia Serif, Georgia, serif" fontWeight="600" fontSize="9" fill="#3a0a12">Santa for</text>
           <rect x="84" y="158" width="32" height="9" rx="2" fill="#3a0a12" />
-          <text x="100" y="190" textAnchor="middle" fontFamily="Last Christmas, Averia Serif, Georgia, serif" fontWeight="700" fontSize="14" fill="#7a1020">Shh!</text>
+          <text x="100" y="190" textAnchor="middle" fontFamily="Averia Serif, Georgia, serif" fontWeight="700" fontSize="14" fill="#7a1020">Shh!</text>
         </g></g>
         <g transform="translate(100 34)">
           <path d="M0 0 C-14 -22 -40 -18 -34 -2 C-30 8 -12 6 0 0 Z M0 0 C14 -22 40 -18 34 -2 C30 8 12 6 0 0 Z" fill="#fbf4ea" stroke="#7a1020" strokeWidth="3" />
