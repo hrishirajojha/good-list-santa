@@ -85,3 +85,9 @@ android-sdk/
 **/.emergent/recordings/
 frontend/node_modules/.cache/default-development/0.pack
 frontend/public/videos/intro-landscape-4k.mp4
+.env
+.env.*
+*.env
+credentials.json
+*.key
+.credentials
